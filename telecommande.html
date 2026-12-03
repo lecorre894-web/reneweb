@@ -1,0 +1,171 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05060c"><title>René Web · Télécommande</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#05060c;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation}
+#bg{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;transition:background .4s}
+#bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55))}
+.stars{position:absolute;inset:0;z-index:1;background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 140px,#fff,transparent),radial-gradient(1.5px 1.5px at 200px 60px,#cde,transparent),radial-gradient(1px 1px at 300px 210px,#fff,transparent),radial-gradient(1px 1px at 150px 330px,#fff,transparent),radial-gradient(1.5px 1.5px at 340px 420px,#fff,transparent),radial-gradient(1px 1px at 60px 520px,#fff,transparent),radial-gradient(1px 1px at 260px 640px,#fff,transparent);background-size:380px 700px;opacity:0}
+body.cosmos .stars{opacity:1}
+#app{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;gap:11px;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));overflow-y:auto}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--a);box-shadow:0 0 10px var(--a)}
+.off .dot{background:#f44;box-shadow:0 0 10px #f44}
+.glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.val{display:flex;gap:12px;align-items:center}
+.vl{display:flex;flex-direction:column;gap:6px;width:46%}
+.batt{position:relative;height:22px;border:2px solid var(--a);border-radius:6px;padding:2px;display:flex;gap:2px;box-shadow:0 0 10px -2px var(--a)}
+.batt:after{content:"";position:absolute;right:-7px;top:5px;width:4px;height:8px;border-radius:0 2px 2px 0;background:var(--a)}
+.batt i{flex:1;border-radius:2px;background:rgba(255,255,255,.12);transition:background .08s}
+.batt i.on{background:var(--a);box-shadow:0 0 6px var(--a)}
+.batt span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;letter-spacing:3px;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}
+#bVal{height:42px;border-radius:12px;border:0;font-weight:800;letter-spacing:2px;font-size:13px;background:var(--a);color:#000;box-shadow:0 0 18px -2px var(--a);opacity:.35;transition:opacity .2s}
+.pret #bVal{opacity:1}
+#vtxt{flex:1;font-size:11px;line-height:1.45;color:#c5cbe0}
+#vtxt b{color:#fff;font-size:13px}
+.now{display:flex;align-items:center;gap:13px;padding:12px}
+#logo{width:58px;height:58px;flex:0 0 58px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;background:var(--a);color:#000;box-shadow:0 0 20px var(--a);overflow:hidden}
+#logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+#nom{font-size:17px;font-weight:700;line-height:1.2;max-height:42px;overflow:hidden}
+#info{font-size:11px;color:#c5cbe0;margin-top:3px}
+.cc{font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.2)}
+.live{font-size:9px;font-weight:700;background:#e0243a;padding:2px 6px;border-radius:5px;margin-left:6px;vertical-align:middle}
+.srch{display:flex;align-items:center;gap:8px;padding:0 14px;height:48px;position:relative;z-index:30}
+.srch i{font-style:normal;color:var(--a);font-size:18px}
+#q{flex:1;background:none;border:0;outline:0;color:#fff;font-size:15px;user-select:text;-webkit-user-select:text}
+#q::placeholder{color:#aab}
+#qx{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:8px;font-size:11px;padding:4px 9px}
+#sug{position:absolute;left:0;right:0;top:54px;z-index:40;padding:6px;background:#0b0d1a!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid var(--a)!important;box-shadow:0 14px 40px rgba(0,0,0,.85),0 0 16px -6px var(--a);max-height:52vh;overflow-y:auto;display:none}
+#sug.on{display:block}
+#sug div{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:12px;font-size:13px}
+#sug div.sel{background:rgba(255,255,255,.14)}
+#sug em{font-style:normal;width:32px;height:32px;flex:0 0 32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;background:var(--a);color:#000;overflow:hidden}
+#sug em img{width:100%;height:100%;object-fit:contain;background:#fff}
+#sug small{margin-left:auto;font-size:10px;color:#aab;white-space:nowrap}
+#dial{align-self:center;width:min(60vw,230px);aspect-ratio:1;border-radius:50%;position:relative;padding:5px;background:conic-gradient(from var(--rot,200deg),transparent 0 10%,var(--a) 30%,transparent 55%,var(--b) 75%,transparent 95%);box-shadow:0 0 40px -6px var(--a);touch-action:none}
+#dial .in{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.16),rgba(10,12,25,.92) 70%);border:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#dnum{font-size:40px;font-weight:200;letter-spacing:2px}
+.lab{font-size:9px;letter-spacing:3px;color:#aab;text-align:center;max-width:70%}
+.pend #dnum,.pend #dlab{color:var(--a);text-shadow:0 0 8px var(--a)}
+.ar{position:absolute;font-size:20px;color:var(--a);text-shadow:0 0 8px var(--a);width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0}
+.ar.u{top:4px;left:50%;margin-left:-22px}.ar.d{bottom:4px;left:50%;margin-left:-22px}.ar.l{left:2px;top:50%;margin-top:-22px}.ar.r{right:2px;top:50%;margin-top:-22px}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.b{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:9px;letter-spacing:1px;color:#d6dbef;border-radius:16px}
+.b i{font-style:normal;font-size:20px;color:var(--a);text-shadow:0 0 10px var(--a)}
+.b.yt i{color:#ff2a2a;text-shadow:0 0 10px #ff2a2a}
+.b.act{border-color:var(--a);box-shadow:0 0 12px -2px var(--a)}
+.vrow{display:flex;gap:10px;align-items:center}
+#bMute{width:46px;height:46px;flex:0 0 46px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+#bMute.on{background:rgba(255,40,60,.3);border-color:#ff3b55;box-shadow:0 0 14px -3px #ff3b55}
+.vol{flex:1;padding:10px 14px;display:flex;align-items:center;gap:12px;font-size:12px}
+#vol{flex:1;accent-color:var(--a);height:28px}
+#bFs{height:54px;border-radius:27px;border:0;font-weight:800;letter-spacing:3px;font-size:14px;background:linear-gradient(90deg,var(--a),var(--b));color:#000;box-shadow:0 0 26px -4px var(--a)}
+#pl{display:none;flex-direction:column;gap:6px}
+.yt #pl{display:flex}
+#pl .h{font-size:10px;letter-spacing:2px;color:#e8dcc8;display:flex;justify-content:space-between}
+#strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.card{flex:0 0 132px;scroll-snap-align:start;border-radius:14px;overflow:hidden;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.16)}
+.card.on{border-color:var(--a);box-shadow:0 0 14px var(--a)}.card.sel{border-color:#fff}
+.th{height:74px;background-size:cover;background-position:center;position:relative}
+.th span{position:absolute;right:5px;bottom:4px;font-size:9px;background:rgba(0,0,0,.75);padding:1px 4px;border-radius:4px}
+.card p{font-size:10px;padding:6px 7px;line-height:1.25;height:38px;overflow:hidden}
+.theme{display:flex;justify-content:center;gap:12px;align-items:center;font-size:10px;letter-spacing:2px;color:#aab;flex-wrap:wrap}
+.theme b{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.3)}
+.theme b.on{border-color:#fff;box-shadow:0 0 10px #fff}
+.theme button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#ddd;font-size:10px;border-radius:10px;padding:5px 9px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:rgba(0,0,0,.85);border:1px solid var(--a);padding:9px 16px;border-radius:14px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+button{font:inherit;color:inherit;cursor:pointer}
+.glass.b,.glass#bMute{border:1px solid rgba(255,255,255,.18)}
+</style></head><body class="cosmos">
+<div id="bg"><div class="stars"></div></div>
+<div id="app">
+ <div class="top" id="top"><span><span class="dot"></span><span id="cnx">CONNEXION…</span></span><span id="heure"></span></div>
+ <div class="val" id="valz"><div class="vl"><div class="batt" id="batt"><i></i><i></i><i></i><i></i><i></i><span>VALIDER</span></div><button id="bVal">✔ VALIDER</button></div><div id="vtxt">Glisse la molette ou choisis une chaîne : rien ne change sur la télé tant que tu n'as pas <b>appuyé 1 s sur VALIDER</b>.</div></div>
+ <div class="glass now"><div id="logo">RW</div><div style="min-width:0"><div id="nom">René Web</div><div id="info">en attente…</div></div></div>
+ <div class="glass srch"><i>⌕</i><input id="q" placeholder="Chercher une chaîne, une radio, un pays…" autocomplete="off" enterkeyhint="search"><button id="qx">✕</button><div class="glass" id="sug"></div></div>
+ <div id="dial"><div class="in"><div class="lab" id="dlab">CHAÎNE</div><div id="dnum">—</div><div class="lab" id="dsub">GLISSE POUR ZAPPER</div></div><button class="ar u" data-d="1">▲</button><button class="ar d" data-d="-1">▼</button><button class="ar l" data-d="-1">◀</button><button class="ar r" data-d="1">▶</button></div>
+ <div class="btns"><button class="glass b" id="bPP"><i>▶❚❚</i>PLAY/PAUSE</button><button class="glass b" id="bTV"><i>▣</i>TV</button><button class="glass b" id="bRad"><i>◉</i>RADIO</button><button class="glass b yt" id="bYT"><i>▶</i>YOUTUBE</button><button class="glass b" id="bFav"><i>★</i>FAVORI</button><button class="glass b" id="bVoix"><i>🎤</i>VOIX</button></div>
+ <div class="vrow"><button class="glass" id="bMute"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff"/><path id="mx" d="M16 9l6 6M22 9l-6 6" stroke="#ff3b55" stroke-width="2.4" stroke-linecap="round" opacity=".35"/></svg></button><div class="glass vol"><span>VOL</span><input type="range" id="vol" min="0" max="100" value="80"><span id="volt">80</span></div></div>
+ <button id="bFs">⛶ PLEIN ÉCRAN</button>
+ <div id="pl"><div class="h"><span>▶ PLAYLIST · GLISSE ⟷</span><span id="pln">0 TITRE</span></div><div id="strip"></div></div>
+ <div class="theme" id="theme">THÈME</div>
+</div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),K=new URLSearchParams(location.search).get('k')||'';
+const LS=(k,d)=>{try{const v=localStorage.getItem('rwt_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},SS=(k,v)=>{try{localStorage.setItem('rwt_'+k,JSON.stringify(v))}catch(e){}};
+let VALID=LS('valid',true),autoT=null;
+const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n||12)}catch(e){}};
+const toast=(t,ms)=>{const d=$('#toast');d.textContent=t;d.classList.add('on');clearTimeout(d._t);d._t=setTimeout(()=>d.classList.remove('on'),ms||2200)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=(p,b)=>fetch(p+(p.includes('?')?'&':'?')+'k='+encodeURIComponent(K),b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{}).then(r=>{if(r.status===403)throw new Error('code');return r.json()});
+const cmd=b=>api('/cmd',b).catch(e=>toast(e.message==='code'?'Code périmé : rescanne le QR code':'PC injoignable'));
+/* thèmes */
+const TH={cosmos:{a:'#33e1ff',b:'#6a7bff',bg:'radial-gradient(ellipse at 70% 20%,#1b3a7a 0,#070b1f 55%,#02030a 100%)'},neon:{a:'#ff3df2',b:'#7b3dff',bg:'linear-gradient(180deg,#14002b 0,#2a0045 45%,#ff2e88 80%,#ffb03a 100%)'},or:{a:'#f2c14e',b:'#ff8a3d',bg:'linear-gradient(180deg,#3a1d0e 0,#a0522d 35%,#e08a4a 55%,#3b2a24 75%,#120c0a 100%)'},rouge:{a:'#ff4b5c',b:'#ff9a3d',bg:'radial-gradient(ellipse at 30% 10%,#5a0d1a 0,#1a0509 60%,#070102 100%)'},vert:{a:'#3cf08a',b:'#1fc7d4',bg:'radial-gradient(ellipse at 60% 15%,#0d4a33 0,#04170f 60%,#010604 100%)'}};
+let th=LS('theme','cosmos'),fond=LS('fond','theme');
+function appliqueTheme(){const T=TH[th]||TH.cosmos;document.body.style.setProperty('--a',T.a);document.body.style.setProperty('--b',T.b);document.body.className=document.body.className.replace(/\b(cosmos|neon|or|rouge|vert)\b/g,'').trim()+' '+th;
+ const bg=$('#bg');if(fond==='bing')bg.style.background='url("/fond?k='+encodeURIComponent(K)+'") center/cover';else if(fond==='perso'&&LS('photo',null))bg.style.background='url("'+LS('photo','')+'") center/cover';else bg.style.background=T.bg;
+ document.querySelector('meta[name=theme-color]').content=T.a;
+ $('#theme').innerHTML='THÈME '+Object.keys(TH).map(n=>`<b data-t="${n}" class="${n===th?'on':''}" style="background:${TH[n].a}"></b>`).join('')+` <button id="fB">${fond==='bing'?'✔ ':''}Fond Bing</button><button id="fP">${fond==='perso'?'✔ ':''}Ma photo</button><button id="fT">${fond==='theme'?'✔ ':''}Fond thème</button>`;
+ $('#theme').querySelectorAll('b').forEach(b=>b.onclick=()=>{th=b.dataset.t;SS('theme',th);vib();appliqueTheme()});
+ $('#theme').insertAdjacentHTML('beforeend',`<button id="fV">${VALID?'🔒 Validation : oui':'👆 Tactile direct'}</button>`);$('#fV').onclick=()=>{VALID=!VALID;SS('valid',VALID);appliqueTheme();toast(VALID?'Validation : appui 1 s sur VALIDER':'Tactile direct : un toucher suffit')};$('#valz').style.display=VALID?'':'none';
+ $('#fB').onclick=()=>{fond='bing';SS('fond',fond);appliqueTheme()};$('#fT').onclick=()=>{fond='theme';SS('fond',fond);appliqueTheme()};
+ $('#fP').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,1080/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);try{SS('photo',c.toDataURL('image/jpeg',.8));fond='perso';SS('fond',fond);appliqueTheme()}catch(e){toast('Photo trop lourde')}};im.src=URL.createObjectURL(f)};i.click()}}
+appliqueTheme();
+/* état */
+let E=null,mode='tv',YT=[],YI=-1,pend=null,off=0;
+const ini=n=>(n||'?').replace(/[^\p{L}\p{N} ]/gu,'').split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';
+const logo=(el,c)=>{el.innerHTML=c&&c.logo?`<img src="${esc(c.logo)}" onerror="this.parentNode.textContent='${esc(ini(c&&c.n))}'">`:esc(ini(c&&c.n))};
+function rend(){document.body.classList.toggle('yt',mode==='yt');$('#bYT').classList.toggle('act',mode==='yt');const rad=!!(E&&E.tv&&E.tv.c&&E.tv.c.t==='radio');$('#bRad').classList.toggle('act',mode==='tv'&&rad);$('#bTV').classList.toggle('act',mode==='tv'&&!rad);
+ if(mode==='yt'){const y=E&&E.yt,v=YT[YI];$('#logo').innerHTML='▶';$('#logo').style.background='#ff2a2a';$('#nom').innerHTML=esc(v?v.t:'YouTube')+'<span class="live">YOUTUBE</span>';$('#info').textContent=YT.length?(YI+1)+' / '+YT.length+' · lecture auto du suivant':'tape ou dicte un titre';
+  $('#dlab').textContent='PISTE';if(!pend)$('#dnum').textContent=YT.length?String(YI+1).padStart(2,'0')+'/'+String(YT.length).padStart(2,'0'):'—';$('#q').placeholder='Chercher sur YouTube…';
+  if(y){$('#bMute').classList.toggle('on',!!y.m);$('#mx').setAttribute('opacity',y.m?1:.35);if(!volTouche){$('#vol').value=Math.round((y.vo??1)*100);$('#volt').textContent=$('#vol').value}}}
+ else{$('#logo').style.background='';const t=E&&E.tv,c=t&&t.c;logo($('#logo'),c);$('#nom').innerHTML=c?esc(c.n)+`<span class="live">${c.t==='radio'?'RADIO':'DIRECT'}</span>`:'René WebTV';$('#info').innerHTML=c?`${esc(c.g)} <span class="cc">${esc(c.cc||'—')}</span> · ${esc(t.e||'')}`:(t?'choisis une chaîne':'la TV s’ouvrira au premier choix');
+  $('#dlab').textContent=c&&c.t==='radio'?'RADIO':'CHAÎNE';if(!pend)$('#dnum').textContent=c?String(c.no).padStart(4,'0'):'—';$('#q').placeholder='Chercher une chaîne, une radio, un pays…';
+  if(t){$('#bMute').classList.toggle('on',!!t.mu);$('#mx').setAttribute('opacity',t.mu?1:.35);if(!volTouche){$('#vol').value=t.vo;$('#volt').textContent=t.vo}}}
+ $('#bPP i').textContent='▶❚❚';}
+async function poll(){try{E=await api('/etat');$('#top').classList.remove('off');$('#cnx').textContent='CONNECTÉ · '+(E.pc||'PC');if(E.yt&&E.yt.L){YT=E.yt.L;YI=E.yt.i}if(E.mode&&!pend&&!modeForce)mode=E.mode;rend();rendStrip()}catch(e){$('#top').classList.add('off');$('#cnx').textContent=e.message==='code'?'CODE PÉRIMÉ · RESCANNE':'PC INJOIGNABLE'}}
+let modeForce=0;setInterval(poll,1500);poll();setInterval(()=>{const d=new Date();$('#heure').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')},5000);
+/* aperçu + validation */
+function apercu(p){pend=p;if(!VALID){document.body.classList.add('pend');$('#dnum').textContent=p.num;$('#dsub').textContent=p.dial?'ZAPPE…':'LANCEMENT…';clearTimeout(autoT);autoT=setTimeout(valide,p.dial?900:0);vib(8);return}document.body.classList.add('pend');$('#valz').classList.add('pret');$('#vtxt').innerHTML='APERÇU · <b>'+esc(p.n)+'</b><br>appuie 1 s sur VALIDER pour changer<br>sinon rien ne bouge';$('#dnum').textContent=p.num;$('#dsub').textContent='EN ATTENTE DE VALIDATION';clearTimeout(window.__pt);window.__pt=setTimeout(annule,8000);vib(8)}
+function annule(){pend=null;off=0;document.body.classList.remove('pend');$('#valz').classList.remove('pret');$('#vtxt').innerHTML='Glisse la molette ou choisis une chaîne : rien ne change sur la télé tant que tu n\'as pas <b>appuyé 1 s sur VALIDER</b>.';$('#dsub').textContent='GLISSE POUR ZAPPER';jauge(0);rend();rendStrip()}
+function jauge(f){$('#batt').querySelectorAll('i').forEach((x,i)=>x.classList.toggle('on',f*5>i+.01))}
+let hT=null,h0=0;
+function tenir(e){e.preventDefault();if(!pend){toast('Choisis d’abord une chaîne (molette, recherche ou playlist)');return}h0=Date.now();clearTimeout(window.__pt);const tick=()=>{const f=Math.min(1,(Date.now()-h0)/1000);jauge(f);if(f>=1){hT=null;valide();return}hT=requestAnimationFrame(tick)};hT=requestAnimationFrame(tick)}
+function lache(){if(hT){cancelAnimationFrame(hT);hT=null;jauge(0);if(pend)window.__pt=setTimeout(annule,6000)}}
+$('#bVal').addEventListener('pointerdown',tenir);['pointerup','pointerleave','pointercancel'].forEach(t=>$('#bVal').addEventListener(t,lache));
+async function valide(){clearTimeout(autoT);const p=pend;vib([20,40,20]);if(!p)return;if(p.yt!=null){mode='yt';await cmd({a:'ytjoue',i:p.yt});YI=p.yt}else{mode='tv';await cmd({a:'aller',x:p.k})}annule();toast('✔ '+p.n);setTimeout(poll,600)}
+/* molette */
+function pas(d){if(mode==='yt'){if(!YT.length)return;let i=(pend&&pend.yt!=null?pend.yt:YI)+d;i=(i+YT.length)%YT.length;apercu({dial:1,yt:i,n:YT[i].t,num:String(i+1).padStart(2,'0')+'/'+String(YT.length).padStart(2,'0')});rendStrip();return}
+ const V=E&&E.tv&&E.tv.V;if(!V||!V.length){toast('Choisis d’abord une chaîne');return}off=Math.max(-12,Math.min(12,off+d));if(off===0){annule();return}const c=V[12+off];if(!c)return;apercu({dial:1,k:c.k,n:c.n,num:String(c.no).padStart(4,'0')})}
+document.querySelectorAll('.ar').forEach(b=>b.onclick=e=>{e.stopPropagation();pas(+b.dataset.d)});
+{const D=$('#dial');let a0=null,acc=0;const ang=e=>{const r=D.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
+ D.addEventListener('pointerdown',e=>{if(e.target.closest('.ar'))return;a0=ang(e);acc=0;D.setPointerCapture(e.pointerId)});
+ D.addEventListener('pointermove',e=>{if(a0==null)return;let a=ang(e),d=a-a0;if(d>180)d-=360;if(d<-180)d+=360;a0=a;acc+=d;D.style.setProperty('--rot',(200+acc)+'deg');/*mouvement franc : 40° par cran*/while(acc>=40){acc-=40;pas(1)}while(acc<=-40){acc+=40;pas(-1)}});
+ ['pointerup','pointercancel'].forEach(t=>D.addEventListener(t,()=>{a0=null}))}
+/* recherche */
+let qT=null;
+let qDer='';const tape=()=>{const q=$('#q').value.trim();if(q===qDer)return;qDer=q;clearTimeout(qT);if(!q){$('#sug').classList.remove('on');return}const S=$('#sug');if(mode!=='yt'){S.innerHTML='<div style="font-size:11px;color:#aab">recherche de « '+esc(q)+' »…</div>';S.classList.add('on')}qT=setTimeout(()=>cherche(q),mode==='yt'?700:300)};['input','keyup','change','compositionend'].forEach(t=>$('#q').addEventListener(t,tape));$('.srch i').onclick=()=>{qDer='';tape()};
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(qT);const q=$('#q').value.trim();if(q)cherche(q);$('#q').blur()}});
+$('#qx').onclick=()=>{$('#q').value='';qDer='';$('#sug').classList.remove('on')};
+async function cherche(q){qDer=q;if(mode==='yt'){toast('Recherche YouTube…',1200);try{const r=await api('/yt?q='+encodeURIComponent(q));if(!r.L||!r.L.length){toast('Aucun résultat YouTube');return}YT=r.L;YI=-1;modeForce=1;setTimeout(()=>modeForce=0,4000);$('#sug').classList.remove('on');rendStrip();apercu({yt:0,n:YT[0].t,num:'01/'+String(YT.length).padStart(2,'0')});rendStrip()}catch(e){toast('YouTube injoignable')}return}
+ try{const L=await api('/cherche?q='+encodeURIComponent(q));const S=$('#sug');if(!L.length){S.innerHTML='<div>rien trouvé</div>';S.classList.add('on');return}
+  S.innerHTML=`<div style="font-size:10px;letter-spacing:2px;color:#aab;padding:4px 8px">${L.length} RÉSULTAT${L.length>1?'S':''} · TOUCHE POUR L’APERÇU</div>`+L.map((c,i)=>`<div data-i="${i}"><em>${c.logo?`<img src="${esc(c.logo)}" onerror="this.remove()">`:esc(ini(c.n))}</em>${esc(c.n)}<small>${c.t==='radio'?'RADIO':'TV'} · ${esc(c.cc||'—')}</small></div>`).join('');S.classList.add('on');
+  S.querySelectorAll('[data-i]').forEach(d=>d.onclick=()=>{const c=L[+d.dataset.i];S.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');apercu({k:c.k,n:c.n,num:String(c.no).padStart(4,'0')});$('#q').blur();setTimeout(()=>S.classList.remove('on'),400)})}catch(e){toast('PC injoignable')}}
+/* playlist */
+function rendStrip(){$('#pln').textContent=YT.length+(YT.length>1?' TITRES':' TITRE');const s=$('#strip'),sig=YT.map(v=>v.id).join()+'|'+YI+'|'+(pend&&pend.yt);if(s._sig===sig)return;s._sig=sig;
+ s.innerHTML=YT.map((v,i)=>`<div class="card${i===YI?' on':''}${pend&&pend.yt===i?' sel':''}" data-i="${i}"><div class="th" style="background-image:url('${esc(v.img)}')">${v.d?`<span>${esc(v.d)}</span>`:'<span style="background:#e0243a">DIRECT</span>'}</div><p>${esc(v.t)}</p></div>`).join('');
+ s.querySelectorAll('.card').forEach(d=>d.onclick=()=>{const i=+d.dataset.i;apercu({yt:i,n:YT[i].t,num:String(i+1).padStart(2,'0')+'/'+String(YT.length).padStart(2,'0')});rendStrip()})}
+/* boutons directs */
+$('#bPP').onclick=()=>{vib();cmd({a:'pp',m:mode})};
+$('#bMute').onclick=()=>{vib();cmd({a:'mute',m:mode}).then(()=>setTimeout(poll,300))};
+let volTouche=0;$('#vol').oninput=()=>{volTouche=1;$('#volt').textContent=$('#vol').value;clearTimeout(window.__vt);window.__vt=setTimeout(()=>{cmd({a:'vol',m:mode,x:+$('#vol').value});setTimeout(()=>volTouche=0,1500)},120)};
+$('#bFs').onclick=()=>{vib(20);cmd({a:'fs',m:mode})};
+$('#bFav').onclick=()=>{vib();if(mode==='yt'){toast('Favori : disponible pour la TV et la radio');return}cmd({a:'fav'}).then(()=>toast('★ favori mis à jour'))};
+const bascule=t=>{vib();mode='tv';modeForce=1;setTimeout(()=>modeForce=0,4000);annule();rend();toast(t==='tv'?'📺 TV…':'📻 Radio…');cmd({a:t}).then(()=>setTimeout(poll,800))};$('#bTV').onclick=()=>bascule('tv');$('#bRad').onclick=()=>bascule('radio');
+$('#bYT').onclick=()=>{vib();mode=mode==='yt'?'tv':'yt';modeForce=1;setTimeout(()=>modeForce=0,4000);annule();rend();rendStrip();if(mode==='yt'&&!YT.length){$('#q').focus();toast('Tape ou dicte un titre YouTube')}};
+$('#bVoix').onclick=()=>{vib();const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR&&window.isSecureContext){const r=new SR();r.lang='fr-FR';r.onresult=e=>{const t=e.results[0][0].transcript;$('#q').value=t;cherche(t)};r.onerror=()=>toast('Micro indisponible');r.start();toast('🎤 je t’écoute…');return}$('#q').focus();toast('🎤 Touche le micro de ton clavier pour dicter',3200)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+</script></body></html>

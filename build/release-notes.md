@@ -1,5 +1,7 @@
-## René Web 8.2.2
-- Mises à jour automatiques : notification « Nouvelle version disponible » avec le détail des nouveautés, installation au redémarrage.
-- Radios de secours : 5 000 radios embarquées, la radio n'est plus jamais vide si l'annuaire tombe en panne.
-- Robot de départ : sur une installation neuve, le robot démarre depuis 8 sites de confiance.
-- Page spatiale : le bandeau Voyager indique l'antenne pointée même sans signal actif.
+## René Web 8.3.0
+- Télécommande : scanne le QR code (accueil, icône 📱) avec ton téléphone sur le même Wi-Fi, sans appli ni compte.
+- Molette pour zapper, recherche écrite ou dictée, play/pause, coupe-son, volume, plein écran, favoris, radio.
+- Mode YouTube : tape un titre, la playlist défile en bas et s'enchaîne toute seule.
+- Tactile sûr : glisser ne fait qu'un aperçu, la chaîne change après 1 s d'appui sur VALIDER.
+- Thèmes Cosmos, Néon, Or, Rouge, Vert, avec fond Bing du jour ou ta propre photo.
+- Au premier lancement, Windows peut demander d'autoriser René Web sur le réseau : accepte pour les réseaux privés.

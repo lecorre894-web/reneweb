@@ -359,3 +359,76 @@ app.whenReady().then(()=>{try{if(!app.isPackaged)return;let U;try{U=require('ele
  U.autoDownload=true;U.autoInstallOnAppQuit=true;
  U.on('update-downloaded',i=>{try{const {Notification:N}=require('electron');let no=i.releaseNotes;if(Array.isArray(no))no=no.map(x=>x.note||'').join(' ');no=String(no||'').replace(/<[^>]+>/g,' ').replace(/[#*>`_-]+/g,' ').replace(/\s+/g,' ').trim();if(no.length>150)no=no.slice(0,147)+'…';const n=new N({title:'Nouvelle version disponible',body:'René Web '+i.version+(no?' — '+no:'')+'\nClique ici pour redémarrer et l’installer (sinon à la fermeture).'});n.on('click',()=>{try{U.quitAndInstall()}catch(e){}});n.show()}catch(e){}});
  const v=()=>U.checkForUpdates().catch(()=>{});setTimeout(v,30000);setInterval(v,6*3600000)}catch(e){}});
+
+/*v8.3 telecommande René Web : QR code, meme Wi-Fi, aucune appli, aucun compte*/{const http=require('http'),os=require('os'),fs=require('fs'),crypto=require('crypto');const PORT=8740;
+ const KF=()=>path.join(app.getPath('userData'),'telecommande.json');let K='';
+ const cle=neuf=>{if(!neuf){try{const j=JSON.parse(fs.readFileSync(KF(),'utf8'));if(j.k&&j.k.length>=16)return K=j.k}catch(e){}}K=crypto.randomBytes(12).toString('hex');try{fs.writeFileSync(KF(),JSON.stringify({k:K}))}catch(e){}return K};
+ const ip=()=>{const L=[];for(const [n,a] of Object.entries(os.networkInterfaces()))for(const x of a||[])if(x.family==='IPv4'&&!x.internal&&!/vEthernet|WSL|VirtualBox|VMware|Hyper-V|Loopback|Bluetooth/i.test(n))L.push(x.address);const r=a=>/^192\.168\./.test(a)?0:/^10\./.test(a)?1:/^172\.(1[6-9]|2\d|3[01])\./.test(a)?2:3;L.sort((a,b)=>r(a)-r(b));return L[0]||'127.0.0.1'};
+ const pause=ms=>new Promise(r=>setTimeout(r,ms));
+ const wcDe=rx=>webContents.getAllWebContents().find(w=>{try{return !w.isDestroyed()&&rx.test(w.getURL())}catch(e){return false}});
+ const tvWc=()=>wcDe(/webtv\.html/),ytWc=()=>wcDe(/^https:\/\/(www|m)\.youtube\.com\//);
+ const JSTV=`window.rwTele=(a,x)=>{try{const v=document.getElementById('lecteur'),A=window.__a,rad=!!(cur&&cur.t==='radio');const mini=c=>c&&({k:c.t+c.no,n:c.n,no:c.no,t:c.t,cc:c.cc||'',logo:c.logo||'',g:c.g||''});
+  if(a==='pret')return TV.length>0;
+  if(a==='etat'){const L=cur&&cur.__L&&cur.__L.length?cur.__L:TV;const i=cur?L.indexOf(cur):-1;const V=[];if(i>=0)for(let d=-12;d<=12;d++)V.push(mini(L[((i+d)%L.length+L.length)%L.length]));const m=rad?A:v;let vo=1;try{vo=parseFloat(localStorage.getItem('rwVol')??'1')}catch(e){}if(rad&&A)vo=A.volume;return {c:mini(cur),p:m?m.paused:true,mu:!!(m&&m.muted),vo:Math.round((isNaN(vo)?1:vo)*100),e:(document.getElementById('etat')||{}).textContent||'',V}}
+  if(a==='aller'){const c=trouve(x);if(c)regarde(c);return !!c}
+  if(a==='pp'){const m=rad?A:v;if(!m)return;if(m.paused)m.play().catch(()=>{});else m.pause();return}
+  if(a==='stop'){if(v)v.pause();if(A)A.pause();return}
+  if(a==='mute'){const m=rad?A:v;const s=!(m&&m.muted);if(v)v.muted=s;if(A)A.muted=s;return}
+  if(a==='vol'){const f=Math.max(0,Math.min(1,x/100));if(window.__rwVol)window.__rwVol(f);if(A)A.volume=f;return}
+  if(a==='fs'){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else{const e=rad?document.getElementById('radioimg'):document.getElementById('ecran');if(e&&e.requestFullscreen)e.requestFullscreen().catch(()=>{})}return}
+  if(a==='fav'){const b=document.getElementById('bFav');if(b)b.click();return}
+  if(a==='cherche'){const N=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');const q=N(x).trim();if(!q)return [];const Q=q.length===2?q.toUpperCase():null;const R=[];for(const c of tout()){const n=N(c.n);let s=n.startsWith(q)?0:(' '+n).includes(' '+q)?1:n.includes(q)?3:(Q&&c.cc===Q)?2:-1;if(s<0)continue;if(c.cc!=='FR')s+=0.5;R.push([s,c])}R.sort((a,b)=>a[0]-b[0]||(a[1].t===b[1].t?0:a[1].t==='tv'?-1:1));if(q.length>=3)try{rwRadioCherche(x)}catch(e){}return R.slice(0,40).map(r=>mini(r[1]))}
+  if(a==='radio'||a==='tv'){const k=histo.find(h=>h.startsWith(a));const c=(k&&trouve(k))||(a==='radio'?RADIO[0]:TV[0]);if(c)regarde(c);return}
+ }catch(e){return {err:String(e&&e.message||e)}}};0`;
+ app.on('web-contents-created',(e,wc)=>{wc.on('dom-ready',()=>{try{if(/webtv\.html/.test(wc.getURL()))wc.executeJavaScript(JSTV).catch(()=>{})}catch(x){}})});
+ const montreTV=async()=>{try{await W.webContents.executeJavaScript('window.rwTvo&&rwTvo("");0')}catch(e){}};
+ async function tv(ouvrir){let w=tvWc();if(!w&&!ouvrir)return null;if(ouvrir)await montreTV();for(let i=0;i<60&&!(w=tvWc());i++)await pause(250);if(!w)return null;
+  for(let i=0;i<80;i++){try{if(await w.executeJavaScript('!!(window.rwTele&&rwTele("pret"))'))return w;await w.executeJavaScript(JSTV).catch(()=>{})}catch(e){}await pause(250)}return w}
+ const tvJs=async(w,a,x,geste)=>{if(!w)return null;try{return await w.executeJavaScript('window.rwTele?rwTele('+JSON.stringify(a)+','+JSON.stringify(x??null)+'):null',!!geste)}catch(e){return null}};
+ /* YouTube : recherche sans cle d API, lecture dans l onglet YouTube, enchainement automatique */
+ let MODE='tv',YT=[],YI=-1,ytT=0,ytE=null,ytFin=0;
+ const UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/'+process.versions.chrome+' Safari/537.36';
+ async function ytCherche(q){const r=await fetch('https://www.youtube.com/results?hl=fr&gl=FR&search_query='+encodeURIComponent(q),{headers:{'User-Agent':UA,'Accept-Language':'fr-FR,fr;q=0.9','Cookie':'SOCS=CAI; CONSENT=YES+'}});const h=await r.text();
+  const i=h.indexOf('ytInitialData');if(i<0)return [];const d0=h.indexOf('{',i);let n=0,j=d0,s=false,esc=false;for(;j<h.length;j++){const c=h[j];if(s){if(esc)esc=false;else if(c==='\\')esc=true;else if(c==='"')s=false;continue}if(c==='"')s=true;else if(c==='{')n++;else if(c==='}'){n--;if(!n)break}}
+  let d;try{d=JSON.parse(h.slice(d0,j+1))}catch(e){return []}return ytListe(d)}
+ const ytListe=d=>{const out=[],vu=new Set();
+  const walk=o=>{if(!o||typeof o!=='object'||out.length>=24)return;const v=o.videoRenderer;if(v&&v.videoId&&!vu.has(v.videoId)){vu.add(v.videoId);out.push({id:v.videoId,t:((v.title&&v.title.runs)||[]).map(x=>x.text).join('')||(v.title&&v.title.simpleText)||'',d:(v.lengthText&&v.lengthText.simpleText)||'',c:(v.ownerText&&v.ownerText.runs&&v.ownerText.runs[0]&&v.ownerText.runs[0].text)||'',img:'https://i.ytimg.com/vi/'+v.videoId+'/mqdefault.jpg'});return}for(const k in o)walk(o[k])};walk(d);return out};
+ /*secours : vraie page YouTube dans une fenetre cachee, avec la session du navigateur*/async function ytCache(q){const w=new BrowserWindow({show:false,width:1200,height:900,webPreferences:{session:session.defaultSession}});try{w.webContents.setAudioMuted(true);await w.loadURL('https://www.youtube.com/results?hl=fr&search_query='+encodeURIComponent(q));for(let i=0;i<30;i++){const t=await w.webContents.executeJavaScript('window.ytInitialData?JSON.stringify(window.ytInitialData):null').catch(()=>null);if(t){const L=ytListe(JSON.parse(t));if(L.length)return L}await pause(400)}return []}catch(e){return []}finally{try{w.destroy()}catch(e){}}}
+ const ytJs=async(code,geste)=>{const w=ytWc();if(!w)return null;try{return await w.executeJavaScript(code,!!geste)}catch(e){return null}};
+ const VID="(document.querySelector('video.html5-main-video')||document.querySelector('video'))";
+ async function ytJoue(i){if(!YT[i])return;YI=i;MODE='yt';ytT=Date.now();ytFin=0;const w=tvWc();if(w)tvJs(w,'stop');const u='https://www.youtube.com/watch?v='+YT[i].id;try{await W.webContents.executeJavaScript('window.rwYT&&rwYT('+JSON.stringify(u)+');0')}catch(e){}}
+ setInterval(async()=>{if(MODE!=='yt'||!YT.length)return;ytE=await ytJs(`(()=>{const v=${VID};const id=new URLSearchParams(location.search).get('v');if(!v)return {id};return {id,t:v.currentTime,d:v.duration,e:v.ended,p:v.paused,m:v.muted,vo:v.volume,pub:!!document.querySelector('.ad-showing')}})()`);
+  if(!ytE||Date.now()-ytT<6000)return;const cur=YT[YI];if(!cur)return;
+  if(ytE.id===cur.id&&!ytE.pub&&ytE.d>0&&ytE.t>=ytE.d-1.2){ytFin=Date.now()}
+  if(ytE.id===cur.id&&ytE.e&&!ytE.pub){if(YI<YT.length-1)ytJoue(YI+1);return}
+  /*YouTube a enchaine tout seul sur une autre video juste apres la fin de la notre : on reprend notre playlist*/if(ytE.id&&ytE.id!==cur.id&&ytFin&&Date.now()-ytFin<20000&&!YT.some(v=>v.id===ytE.id)){if(YI<YT.length-1)ytJoue(YI+1);ytFin=0}},1500);
+ /* serveur de la telecommande */
+ const envoie=(res,code,type,corps)=>{res.writeHead(code,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(corps)};
+ const json=(res,o)=>envoie(res,200,'application/json; charset=utf-8',JSON.stringify(o??null));
+ const local=req=>{const a=req.socket.remoteAddress||'';return a==='127.0.0.1'||a==='::1'||a==='::ffff:127.0.0.1'};
+ const pageQR=()=>{const u='http://'+ip()+':'+PORT+'/t?k='+K;let svg='';try{const q=require('./qrcode.js')(0,'M');q.addData(u);q.make();svg=q.createSvgTag({cellSize:8,margin:3})}catch(e){svg='<p>QR indisponible : '+e.message+'</p>'}
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Télécommande René Web</title><style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 70% 20%,#1b3a7a 0,#070b1f 55%,#02030a 100%);color:#fff;font-family:system-ui,Segoe UI,sans-serif;text-align:center}h1{font-weight:300;letter-spacing:6px;margin:0}h1 b{font-weight:800}.qr{background:#fff;padding:14px;border-radius:22px;box-shadow:0 0 50px -6px #33e1ff}.qr svg{display:block;width:300px;height:300px}p{color:#b8c3dd;max-width:560px;line-height:1.5;margin:0}code{color:#33e1ff;font-size:15px}button{background:#33e1ff;color:#000;border:0;border-radius:14px;padding:10px 18px;font-weight:700;cursor:pointer}</style></head><body><h1>RENÉ WEB · <b>TÉLÉCOMMANDE</b></h1><div class="qr">${svg}</div><p>Scanne ce code avec l’appareil photo de ton téléphone, <b>connecté au même Wi-Fi que ce PC</b>. Aucune appli, aucun compte.</p><p><code>${u}</code></p><p style="font-size:13px">Au premier lancement, Windows peut demander d’autoriser René Web sur le réseau : accepte pour les réseaux privés.<br>Le code reste valable ; « Nouveau code » déconnecte tous les téléphones déjà appairés.</p><button onclick="fetch('/qr/neuf',{method:'POST'}).then(()=>location.reload())">↻ Nouveau code</button></body></html>`};
+ const corps=req=>new Promise(ok=>{let b='';req.on('data',c=>{b+=c;if(b.length>20000)req.destroy()});req.on('end',()=>{try{ok(JSON.parse(b||'{}'))}catch(e){ok({})}})});
+ async function etat(){const w=tvWc();const o={mode:MODE,pc:os.hostname().slice(0,20)};if(w)o.tv=await tvJs(w,'etat');o.yt={L:YT,i:YI,m:ytE&&ytE.m,vo:ytE&&ytE.vo,p:ytE&&ytE.p};return o}
+ const clicReel=async(w,sel,dbl)=>{if(!w)return false;let r=null;try{r=await w.executeJavaScript(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e)return null;e.scrollIntoView({block:'center'});const b=e.getBoundingClientRect();if(!b.width)return null;return {x:Math.round(b.left+b.width/2),y:Math.round(b.top+b.height/2)}})()`)}catch(e){}if(!r)return false;try{if(W.isMinimized())W.restore();W.show();W.focus();w.focus()}catch(e){}await pause(150);for(let c=1;c<=(dbl?2:1);c++){w.sendInputEvent({type:'mouseDown',x:r.x,y:r.y,button:'left',clickCount:c});w.sendInputEvent({type:'mouseUp',x:r.x,y:r.y,button:'left',clickCount:c})}return true};
+ const pleinEcran=async(w,sel,dbl)=>{if(!w)return null;let fs=false;try{fs=await w.executeJavaScript('!!document.fullscreenElement')}catch(e){}if(fs){try{await w.executeJavaScript('document.exitFullscreen().catch(()=>{});0')}catch(e){}return 'sortie'}return (await clicReel(w,sel,dbl))?'entree':null};
+ async function commande(b){const a=b.a,m=b.m==='yt'?'yt':'tv';
+  if(a==='ytjoue'){await ytJoue(+b.i||0);return true}
+  if(a==='aller'||a==='radio'||a==='tv'){MODE='tv';ytJs(VID+'&&'+VID+'.pause()');const w=await tv(true);return tvJs(w,a,b.x)}
+  if(m==='yt'){const g=a==='fs';if(a==='pp')return ytJs(`(()=>{const v=${VID};if(v){if(v.paused)v.play();else v.pause()}})()`);if(a==='mute')return ytJs(`(()=>{const v=${VID};if(v)v.muted=!v.muted})()`);
+   if(a==='vol')return ytJs(`(()=>{const v=${VID};if(v){v.muted=false;v.volume=${Math.max(0,Math.min(100,+b.x||0))/100}}})()`);if(g){const w=ytWc();if(w){try{await W.webContents.executeJavaScript('window.rwYT&&0')}catch(e){}}return pleinEcran(w,'video.html5-main-video',true)}return null}
+  if(a==='fs'){const w=await tv(true);await pause(300);return pleinEcran(w,'#bPlein',false)}
+  if(['pp','mute','vol','fav'].includes(a)){const w=await tv(false);return tvJs(w,a,b.x)}return null}
+ const fondBing=()=>{try{const d=path.join(app.getPath('userData'),'fonds');const L=fs.readdirSync(d).filter(n=>/^bing_.*\.jpe?g$/i.test(n)).sort().reverse();return L.length?path.join(d,L[0]):null}catch(e){return null}};
+ const srv=http.createServer(async(req,res)=>{try{const U=new URL(req.url,'http://x');const p=U.pathname;
+  if(p==='/qr'||p==='/qr/neuf'){if(!local(req))return envoie(res,403,'text/plain','interdit');if(p==='/qr/neuf'){if(req.method!=='POST')return envoie(res,405,'text/plain','');cle(true);return json(res,1)}return envoie(res,200,'text/html; charset=utf-8',pageQR())}
+  if(!K||U.searchParams.get('k')!==K)return envoie(res,403,'application/json','{"err":"code"}');
+  if(p==='/t')return envoie(res,200,'text/html; charset=utf-8',fs.readFileSync(path.join(__dirname,'telecommande.html')));
+  if(p==='/etat')return json(res,await etat());
+  if(p==='/cherche'){const w=await tv(!tvWc());return json(res,(await tvJs(w,'cherche',U.searchParams.get('q')))||[])}
+  if(p==='/yt'){let L=[];const q=U.searchParams.get('q')||'';try{L=await ytCherche(q)}catch(e){}if(!L.length)L=await ytCache(q);if(L.length){YT=L;YI=-1}return json(res,{L})}
+  if(p==='/fond'){const f=fondBing();if(!f)return envoie(res,404,'text/plain','');return envoie(res,200,'image/jpeg',fs.readFileSync(f))}
+  if(p==='/cmd'&&req.method==='POST')return json(res,await commande(await corps(req)));
+  envoie(res,404,'text/plain','')}catch(e){try{envoie(res,500,'text/plain','erreur')}catch(x){}}});
+ srv.on('error',e=>{try{console.log('telecommande : port '+PORT+' indisponible ('+e.code+')')}catch(x){}});
+ app.whenReady().then(()=>{cle(false);try{srv.listen(PORT,'0.0.0.0')}catch(e){}})}
