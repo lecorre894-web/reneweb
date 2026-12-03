@@ -7,6 +7,7 @@ const NOM='ReneRobot/5.0 (+robot personnel)';
 const GEANTS=/(^|\.)(google|youtube|facebook|instagram|snapchat|snap|linkedin|twitter|x|tiktok|pinterest|amazon|apple|microsoft|doubleclick|youronlinechoices)\.[a-z.]+$/;
 const PASPAGE=/\.(xml|jpe?g|png|gif|webp|svg|pdf|zip|gz|mp[34]|avi|mov|webm|css|js|ico|woff2?|exe|apk)$/i;
 const ETR=/^(?!fr\.)(?:[a-z0-9-]+\.)(?:m\.)?(?:wikipedia|wiktionary|wikibooks|wikiquote|wikisource|wikinews|wikiversity|wikivoyage)\.org$|^(?:commons|species|meta|incubator)\.wikimedia\.org$|(^|\.)wikidata\.org$/;
+/*v8.2 sites de depart pour une installation neuve*/const DEPARTS=['https://fr.wikipedia.org/wiki/Wikip%C3%A9dia:Accueil_principal','https://fr.wikinews.org/wiki/Accueil','https://fr.wikisource.org/wiki/Wikisource:Accueil','https://www.nasa.gov/','https://meteofrance.com/','https://www.service-public.fr/','https://www.futura-sciences.com/','https://www.numerama.com/'];
 const DEF={pages:100,mo:20,profondeur:3,delai:1,timeout:8,max_page:3e6,par_site:15,frais:7,pre_heures:6};
 let BASE=null,C=null,STOP=false;const DERNIER=new Map(),ROBOTS=new Map();
 const dort=ms=>new Promise(r=>setTimeout(r,ms));
@@ -106,7 +107,7 @@ class Robot{
    try{for(const u of R){if(!this.budget(part)){this.log(this.tag+'■ budget atteint');break}await this.visite(u,0,false,'◆ ')}}catch(e){this.log(this.tag+'■ arrêt : '+e.message)}}}
  async explore(){let n=0;for(const {url,prof,prio} of qa('select url,prof,prio from file')){if(!this.mien(url))continue;
    if(piege(url)||GEANTS.test(site(url))||inutile(url)){qr('delete from file where url=?',url);continue}this.vus.add(cle(url));this.push(prio+prof,url,prof);n++}
-  this.log(`${this.tag}↺ ${n} liens de la file pour moi`);this.log(this.tag+'● EXPLORATEUR en route');
+  this.log(`${this.tag}↺ ${n} liens de la file pour moi`);if(!n&&q1('select count(*) n from file').n===0&&q1('select count(*) n from pages').n<50){for(const d of DEPARTS){const u=norme(d);if(!u)continue;this.domaines.add(site(u));if(this.mien(u)){qr('delete from adresses where url=?',u);this.ajoute(u,0)}}this.log(`${this.tag}🌱 installation neuve : départ depuis ${DEPARTS.length} sites de confiance`)}this.log(this.tag+'● EXPLORATEUR en route');
   try{for(;;){const it=this.tire();if(!it)break;if(this.pages>=this.a.pages){this.log(this.tag+'■ limite de pages atteinte');break}if(!this.budget()){this.log(`${this.tag}■ budget de données atteint (${this.a.mo} Mo)`);break}
     qr('delete from file where url=?',it[1]);await this.visite(it[1],it[2],true,'● ')}}catch(e){this.log(this.tag+'■ arrêt : '+e.message+' — tout est enregistré')}}
  fin(){if(this.ncache)this.log(`${this.tag}⚡ ${this.ncache} pages inchangées lues dans le stockage, sans retéléchargement`);this.log(`${this.tag}✔ ${this.pages} pages, ${(this.octets/1e6).toFixed(2)} Mo, ${this.file.length} liens en attente`)}}

@@ -122,7 +122,7 @@ function majJ(){$('age1').textContent=age(L1);$('age2').textContent=age(L2);if(!
 setInterval(majJ,1000);
 const ciel1=window.__ciel;window.__ciel=d=>{ciel1(d);if(d&&d.h&&d.h.v1t){HH=d.h;LS.s('hz2',JSON.stringify(HH))}
  if(d&&d.dsn2&&!d.dsn2.err){const L=d.dsn2.liste,v=L.filter(x=>/^VGR/.test(x.n)&&x.ant.some(a=>a.down||a.up));
-  $('dsn').innerHTML=v.length?v.map(x=>x.ant.map(a=>'🟢 <b>'+a.dish+'</b> ('+a.st+') est en contact avec '+NOMS[x.n]+(a.down?' — reçoit ses données'+(a.rate?' à '+a.rate+' bit/s':''):'')+(a.up?' — lui envoie des commandes':'')).join('<br>')).join('<br>'):'Aucune antenne ne parle aux Voyager en ce moment.';
+  $('dsn').innerHTML=v.length?v.map(x=>x.ant.map(a=>'🟢 <b>'+a.dish+'</b> ('+a.st+') est en contact avec '+NOMS[x.n]+(a.down?' — reçoit ses données'+(a.rate?' à '+a.rate+' bit/s':''):'')+(a.up?' — lui envoie des commandes':'')).join('<br>')).join('<br>'):((p=>p.length?p.map(x=>x.ant.map(a=>'📡 <b>'+a.dish+'</b> ('+a.st+') est pointée sur '+(NOMS[x.n]||x.n)+' — sans signal actif à cet instant').join('<br>')).join('<br>'):'Aucune antenne ne parle aux Voyager en ce moment.')(L.filter(x=>/^VGR/.test(x.n)&&x.ant&&x.ant.length)));/*v8.2*/
   $('tab').innerHTML='<tr><th>Sonde</th><th>Distance</th><th>Aller-retour radio</th><th>Antenne</th></tr>'+L.map(x=>'<tr class="'+(/^VGR/.test(x.n)?'v':'')+'"><td>'+(NOMS[x.n]||x.n)+'</td><td>'+(x.km>0?fr(x.km)+' km':'—')+'</td><td>'+(x.rtlt>0?hms(x.rtlt):'—')+'</td><td>'+x.ant.map(a=>a.dish+' '+a.st).join(', ')+'</td></tr>').join('')}};
 majJ();
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vu')}),{threshold:.15});document.querySelectorAll('section').forEach(s=>io.observe(s));

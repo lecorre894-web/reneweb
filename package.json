@@ -1,6 +1,6 @@
 {
   "name": "rene-web",
-  "version": "8.1.0",
+  "version": "8.2.0",
   "description": "René Web — navigateur Windows gratuit, sans Google : web, TV et radio du monde, YouTube, robots et WordBook",
   "main": "main.js",
   "productName": "René Web",
@@ -9,6 +9,9 @@
   "scripts": {
     "start": "electron .",
     "installateur": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "electron-updater": "latest"
   },
   "devDependencies": {
     "electron": "45.6.0",
@@ -22,7 +25,9 @@
       "**/*",
       "!**/*.py",
       "!.github/**",
-      "!dist/**"
+      "!dist/**",
+      "!build/**",
+      "!NOUVEAUTES.md"
     ],
     "win": {
       "target": "nsis"
@@ -32,7 +37,8 @@
       "allowToChangeInstallationDirectory": true,
       "perMachine": false,
       "createDesktopShortcut": true,
-      "shortcutName": "René Web"
+      "shortcutName": "René Web",
+      "include": "build/installer.nsh"
     },
     "publish": {
       "provider": "github",

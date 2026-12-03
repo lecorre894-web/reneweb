@@ -352,3 +352,10 @@ ipcMain.handle('rw-cache',()=>{const fs=require('fs');const U=app.getPath('userD
 /*v7.9 flux du robot injecte dans la TV, sans chemin personnel*/app.on('web-contents-created',(e,wc)=>{wc.on('dom-ready',()=>{try{if(!/webtv\.html/.test(wc.getURL()))return;const f=path.join(app.getPath('userData'),'meilleurs-flux.js');const fs=require('fs');if(fs.existsSync(f))wc.executeJavaScript(fs.readFileSync(f,'utf8')+';0').catch(()=>{})}catch(x){}})});
 
 /*v8.1 fin*/
+
+/*v8.2 mises a jour automatiques depuis GitHub, avec notification Windows*/
+try{app.setAppUserModelId('org.reneweb.navigateur')}catch(e){}
+app.whenReady().then(()=>{try{if(!app.isPackaged)return;let U;try{U=require('electron-updater').autoUpdater}catch(e){return}
+ U.autoDownload=true;U.autoInstallOnAppQuit=true;
+ U.on('update-downloaded',i=>{try{const {Notification:N}=require('electron');const n=new N({title:'René Web '+i.version+' est prête',body:'Clique ici pour redémarrer et l’installer (sinon elle s’installera à la fermeture).'});n.on('click',()=>{try{U.quitAndInstall()}catch(e){}});n.show()}catch(e){}});
+ const v=()=>U.checkForUpdates().catch(()=>{});setTimeout(v,30000);setInterval(v,6*3600000)}catch(e){}});
