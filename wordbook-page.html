@@ -1,0 +1,25 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>📚 WordBook de René</title>
+<style>body{margin:0;background:#0b0f14;color:#d7e3ee;font:15px/1.5 ui-monospace,Consolas,monospace}header{position:sticky;top:0;background:#0b0f14;padding:12px 18px;border-bottom:1px solid #1d2a38;z-index:2}
+h1{margin:0 0 8px;font-size:20px;color:#f0a92e}button{background:#141c26;color:#d7e3ee;border:1px solid #2a3a4c;border-radius:8px;padding:5px 12px;cursor:pointer;font:inherit}button.on{border-color:#f0a92e;color:#f0a92e}
+input,select{background:#141c26;color:#d7e3ee;border:1px solid #2a3a4c;border-radius:8px;padding:6px 10px;font:inherit}input#f{width:280px}#lect{display:none;padding:10px 18px}#lect video,#lect audio{width:100%;max-height:60vh;background:#000}
+main{padding:8px 18px}h2{color:#6fb3e8;font-size:15px;margin:18px 0 6px;border-bottom:1px solid #1d2a38}.it{display:flex;gap:10px;align-items:center;padding:4px 0;cursor:pointer}.it:hover{color:#f0a92e}.it img.l{width:28px;height:28px;object-fit:contain;background:#141c26;border-radius:6px}
+.p{width:9px;height:9px;border-radius:50%;flex:none}.vivant{background:#3fbf6f}.mort{background:#d05050}.q{background:#666}small{color:#6f8396}
+.pays{margin-left:auto;display:flex;gap:5px;align-items:center;font-size:12px;color:#9fb3c6}.pays img{height:12px;border-radius:2px}.rtv{font-size:12px;padding:2px 8px}</style></head><body>
+<header><h1>📚 WordBook de René</h1><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span id="tabs"></span><input id="f" placeholder="chercher…"><select id="pp"><option value="">🌍 tous pays</option></select><label><input type="checkbox" id="viv" style="width:auto"> vivants seulement</label><small id="n"></small></div><small>mis à jour le __DATE__ par les robots · ● vert vivant · ● rouge mort · ● gris pas encore vérifié</small></header>
+<div id="lect"></div><main id="m"></main>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<script>const D=__DONNEES__;const TVU='__TV__';const T={tout:'Tout',site:'Sites',video:'Vidéos',tv:'TV',radio:'Radio'};let ty='tout';const $=s=>document.querySelector(s);let hls=null;
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const P={};D.forEach(x=>{if(x.p)P[x.p]=(P[x.p]||0)+1});$('#pp').innerHTML+=Object.keys(P).sort((a,b)=>P[b]-P[a]).map(p=>`<option value="${p}">${p} (${P[p]})</option>`).join('');
+const dr=p=>p?`<span class="pays"><img src="https://flagcdn.com/h20/${esc(p.toLowerCase())}.png" onerror="this.remove()">${esc(p)}</span>`:'';
+$('#tabs').innerHTML=Object.entries(T).map(([k,v])=>`<button data-t="${k}">${v} (${k==='tout'?D.length:D.filter(x=>x.y===k).length})</button>`).join(' ');
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ty=b.dataset.t;rend()});
+function joue(x){const L=$('#lect');if(hls){hls.destroy();hls=null}L.style.display='block';const bt=!TVU?'':`<button class="rtv" onclick="location.href=TVU+'?q='+encodeURIComponent(${esc(JSON.stringify(x.t))})">▶ ouvrir dans René TV</button>`;
+ if(x.y==='radio'){L.innerHTML=`<b>📻 ${esc(x.t)}</b> ${dr(x.p)} ${bt}<audio controls autoplay src="${esc(x.u)}"></audio>`;return}
+ L.innerHTML=`<b>📺 ${esc(x.t)}</b> ${dr(x.p)} ${bt}<video controls autoplay></video>`;const v=L.querySelector('video');if(/\.m3u8/i.test(x.u)&&window.Hls&&Hls.isSupported()){hls=new Hls();hls.loadSource(x.u);hls.attachMedia(v)}else v.src=x.u;scrollTo(0,0)}
+function rend(){document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===ty));const q=$('#f').value.toLowerCase(),vv=$('#viv').checked,pp=$('#pp').value;
+ const L=D.filter(x=>(ty==='tout'||x.y===ty)&&(!vv||x.e==='vivant')&&(!pp||x.p===pp)&&(!q||(x.t+' '+x.c+' '+x.u+' '+x.p).toLowerCase().includes(q)));$('#n').textContent=L.length+' entrées';
+ const G={};L.slice(0,1500).forEach(x=>{const k=T[x.y]+' · '+x.c;(G[k]=G[k]||[]).push(x)});
+ $('#m').innerHTML=Object.entries(G).map(([k,a])=>`<h2>${esc(k)} <small>${a.length}</small></h2>`+a.map(x=>`<div class="it" data-i="${D.indexOf(x)}"><span class="p ${x.e==='vivant'?'vivant':x.e==='mort'?'mort':'q'}"></span>${x.l?`<img class="l" src="${esc(x.l)}" loading="lazy" onerror="this.remove()">`:''}<span>${esc(x.t)}</span>${dr(x.p)}</div>`).join('')).join('')+(L.length>1500?'<p><small>… affine la recherche ou choisis un pays pour voir la suite</small></p>':'');
+ document.querySelectorAll('.it').forEach(e=>e.onclick=()=>{const x=D[+e.dataset.i];if(x.y==='tv'||x.y==='radio')joue(x);else location.href=x.u})}
+$('#f').oninput=rend;$('#viv').onchange=rend;$('#pp').onchange=rend;rend();</script></body></html>

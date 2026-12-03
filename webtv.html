@@ -1,0 +1,503 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>René WebTV</title><script>
+
+(()=>{
+'use strict';
+
+const RENEWEB_PICO_V4 = true;
+
+let enabled = true;
+let current = null;
+let phase = 'INITIALISATION';
+let stableSince = null;
+
+try{
+ /*v7.4 standard par defaut, F9 pour PICO*/enabled=localStorage.getItem('rw-pico-v4')==='1';
+}catch(e){}
+
+function buffer(v){
+ if(!v)return 0;
+
+ for(let i=0;i<v.buffered.length;i++){
+   if(v.currentTime>=v.buffered.start(i)&&
+      v.currentTime<=v.buffered.end(i)){
+     return v.buffered.end(i)-v.currentTime;
+   }
+ }
+ return 0;
+}
+
+function restore(){
+ if(!current)return;
+
+ Object.assign(
+   current.hls.config,
+   current.original
+ );
+}
+
+function regulate(){
+ if(!current)return;
+
+ const h=current.hls;
+ const c=h.config;
+
+ if(!enabled){
+   phase='STANDARD';
+   restore();
+   return;
+ }
+
+ const v=h.media;
+ const b=buffer(v);
+ const now=performance.now();
+
+ c.startFragPrefetch=true;
+
+ if(b<4){
+   phase='PROTECTION';
+   stableSince=null;
+
+   c.abrBandWidthFactor=0.60;
+   c.abrBandWidthUpFactor=0.45;
+
+ }else if(b>=12){
+
+   if(stableSince===null){
+     stableSince=now;
+   }
+
+   if(now-stableSince>=10000){
+     phase='PERFORMANCE';
+
+     c.abrBandWidthFactor=0.80;
+     c.abrBandWidthUpFactor=0.65;
+
+   }else{
+     phase='EQUILIBRE';
+
+     c.abrBandWidthFactor=0.70;
+     c.abrBandWidthUpFactor=0.55;
+   }
+
+ }else{
+   stableSince=null;
+   phase='EQUILIBRE';
+
+   c.abrBandWidthFactor=0.70;
+   c.abrBandWidthUpFactor=0.55;
+ }
+}
+
+function create(HlsClass,config){
+ const h=new HlsClass(config);
+
+ current={
+   hls:h,
+   original:{
+     abrBandWidthFactor:
+       h.config.abrBandWidthFactor,
+
+     abrBandWidthUpFactor:
+       h.config.abrBandWidthUpFactor,
+
+     startFragPrefetch:
+       h.config.startFragPrefetch
+   }
+ };
+
+ stableSince=null;
+ phase='INITIALISATION';
+
+ h.on(HlsClass.Events.DESTROYING,()=>{
+   if(current?.hls===h){
+     current=null;
+     stableSince=null;
+   }
+ });
+
+ regulate();
+ return h;
+}
+
+function status(){
+ if(!current){
+   return 'HORS FLUX HLS';
+ }
+
+ return enabled ? phase : 'NON - STANDARD';
+}
+
+function details(){
+ if(!current)return 'HLS : N/D';
+
+ const h=current.hls;
+ const levels=h.levels||[];
+ const bw=h.bandwidthEstimate;
+ const level=h.currentLevel;
+
+ const rate=Number.isFinite(bw)&&bw>0
+   ? (bw/1000000).toFixed(2)+' Mb/s'
+   : 'N/D';
+
+ return [
+   'Debit estime : '+rate,
+   'Qualites disponibles : '+levels.length,
+   'Niveau HLS : '+level,
+   'ABR : '+(h.autoLevelEnabled?'AUTO':'MANUEL'),
+   'F9 : standard / adaptatif'
+ ].join('\n');
+}
+
+document.addEventListener('keydown',e=>{
+ if(e.key!=='F9'||e.repeat)return;
+
+ e.preventDefault();
+
+ enabled=!enabled;
+ stableSince=null;
+
+ try{
+   localStorage.setItem(
+     'rw-pico-v4',
+     enabled?'1':'0'
+   );
+ }catch(e){}
+
+ if(!enabled)restore();
+
+ regulate();
+},true);
+
+window.RWPicoV4={
+ create,
+ status,
+ details,
+ enabled:()=>enabled
+};
+
+setInterval(regulate,1000);
+
+})();
+
+</script>
+<script>
+
+(()=>{
+'use strict';
+
+const RENEWEB_PICO_V3_1 = true;
+const states = new WeakMap();
+let panel = null;
+
+function state(v){
+ if(!states.has(v)){
+   states.set(v,{
+     start:null,first:null,
+     wait:null,stall:0,count:0
+   });
+ }
+ return states.get(v);
+}
+
+function finishWait(s){
+ if(s.wait!==null){
+   s.stall+=performance.now()-s.wait;
+   s.wait=null;
+ }
+}
+
+const events=[
+ 'loadstart','play','playing',
+ 'waiting','pause','seeking',
+ 'ended','emptied'
+];
+
+for(const ev of events){
+ document.addEventListener(ev,e=>{
+   const v=e.target;
+   if(!(v instanceof HTMLVideoElement))return;
+
+   if(ev==='loadstart'||ev==='emptied'){
+     states.delete(v);
+     state(v);
+     return;
+   }
+
+   const s=state(v);
+   const now=performance.now();
+
+   if(ev==='play'&&s.first===null){
+     s.start=now;
+   }
+
+   if(ev==='playing'){
+     if(s.first===null&&s.start!==null){
+       s.first=now-s.start;
+     }
+     finishWait(s);
+   }
+
+   if(ev==='waiting'&&!v.paused&&!v.seeking
+      &&s.first!==null&&s.wait===null){
+     s.wait=now;
+     s.count++;
+   }
+
+   if(['pause','seeking','ended'].includes(ev)){
+     finishWait(s);
+   }
+
+ },true);
+}
+
+function init(){
+ if(panel)return;
+
+ panel=document.createElement('div');
+ panel.id='reneweb-pico-monitor';
+
+ panel.style.cssText=
+   'position:fixed;bottom:15px;left:15px;'+
+   'z-index:2147483647;'+
+   'background:#081019e8;color:#68ffad;'+
+   'padding:12px;border-radius:8px;'+
+   'font:13px monospace;white-space:pre;'+
+   'pointer-events:none;';
+
+ document.body.appendChild(panel);
+
+ document.addEventListener('keydown',e=>{
+   if(e.key==='F8'&&!e.repeat){
+     panel.hidden=!panel.hidden;
+   }
+ });
+
+ setInterval(update,500);
+ update();
+}
+
+function update(){
+ const videos=[...document.querySelectorAll('video')];
+ const v=videos.find(x=>!x.paused)||videos[0];
+
+ if(!v){
+   panel.textContent=
+    'RENEWEB PICO V3.1\nEN ATTENTE VIDEO';
+   return;
+ }
+
+ const s=state(v);
+
+ let ahead=0;
+
+ for(let i=0;i<v.buffered.length;i++){
+   if(v.currentTime>=v.buffered.start(i)&&
+      v.currentTime<=v.buffered.end(i)){
+     ahead=v.buffered.end(i)-v.currentTime;
+     break;
+   }
+ }
+
+ const q=v.getVideoPlaybackQuality?.();
+
+ const stall=s.stall+
+   (s.wait===null?0:performance.now()-s.wait);
+
+ const lost=q?.totalVideoFrames?
+   100*q.droppedVideoFrames/q.totalVideoFrames:0;
+
+ panel.textContent=[
+  'RENEWEB PICO V3.1',
+  'MODE : '+(window.RWPicoV4.enabled()?'ADAPTATIF V4':'REFERENCE STANDARD'),
+  'Resolution : '+v.videoWidth+'x'+v.videoHeight,
+  'Tampon : '+ahead.toFixed(2)+' s',
+  'Demarrage : '+(s.first===null?
+     'N/D':s.first.toFixed(0)+' ms'),
+  'Interruptions : '+s.count,
+  'Attente : '+(stall/1000).toFixed(2)+' s',
+  'Images totales : '+(q?.totalVideoFrames??'N/D'),
+  'Images perdues : '+(q?.droppedVideoFrames??'N/D'),
+  'Pertes : '+(q?lost.toFixed(3)+' %':'N/D'),
+  'PICO actif : '+window.RWPicoV4.status(),
+  window.RWPicoV4.details(),
+  'F8 : masquer / afficher'
+ ].join('\n');
+}
+
+if(document.readyState==='loading'){
+ document.addEventListener(
+   'DOMContentLoaded',init,{once:true}
+ );
+}else{
+ init();
+}
+
+})();
+
+</script>
+<script src="hls.min.js"></script><style>/*v7.8*/.pays{position:absolute;top:8px;right:8px;z-index:2;background:rgba(0,0,0,.75);color:#fff;font:600 11px system-ui;padding:2px 6px;border-radius:5px;display:flex;gap:5px;align-items:center}.pays img{height:12px;border-radius:2px}</style><style>
+*{box-sizing:border-box}body{margin:0;background:#0f0f0f;color:#f1f1f1;font:14px/1.45 "Segoe UI",Roboto,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:10px 20px;background:#0f0f0f}
+.logo{font-weight:700;font-size:20px;letter-spacing:-.5px;cursor:pointer;white-space:nowrap}.logo b{background:#e62117;color:#fff;border-radius:6px;padding:0 6px;margin-right:4px}
+#q{flex:1;max-width:620px;margin:0 auto;padding:9px 16px;border-radius:40px;border:1px solid #303030;background:#121212;color:#fff;font:inherit}
+#chips{display:flex;gap:10px;padding:6px 20px 12px;overflow-x:auto;position:sticky;top:54px;background:#0f0f0f;z-index:4}
+.chip{padding:6px 12px;border-radius:8px;background:#272727;white-space:nowrap;cursor:pointer;font-size:14px}.chip.on{background:#f1f1f1;color:#0f0f0f}
+#grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px 16px;padding:8px 20px 40px}
+.carte{cursor:pointer}.vign{aspect-ratio:16/9;border-radius:12px;background:#1f1f1f;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.vign img{max-width:62%;max-height:62%;object-fit:contain;filter:drop-shadow(0 2px 6px #000)}.vign .num{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.8);font-size:12px;padding:1px 5px;border-radius:4px}
+.vign .live{position:absolute;left:8px;bottom:8px;background:#cc0000;font-size:11px;font-weight:600;padding:1px 5px;border-radius:3px}
+.meta{display:flex;gap:10px;margin-top:10px}.av{width:36px;height:36px;border-radius:50%;background:#333;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700}
+.nom{font-weight:600;font-size:15px;line-height:1.3}.sous{color:#aaa;font-size:13px}
+#vue{display:none;padding:16px 24px;gap:24px}#vue.on{display:flex}#gauche{flex:1;min-width:0}#droite{width:400px;flex:none}
+#lecteur{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;display:block}
+#radioimg{display:none;width:100%;aspect-ratio:16/9;border-radius:12px;background:radial-gradient(circle,#2a2a2a,#000);align-items:center;justify-content:center}#radioimg img{max-height:50%;max-width:50%}
+h1{font-size:20px;margin:12px 0 6px}.barreA{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bt{background:#272727;border:0;color:#f1f1f1;border-radius:18px;padding:8px 14px;font:inherit;cursor:pointer}.bt:hover{background:#3f3f3f}.bt.on{background:#f1f1f1;color:#0f0f0f}
+#etat{color:#aaa;font-size:13px;margin-left:auto}
+.suiv{display:flex;gap:8px;margin-bottom:8px;cursor:pointer;border-radius:8px;padding:4px}.suiv:hover{background:#1f1f1f}.suiv .vign{width:168px;flex:none;border-radius:8px}.suiv .nom{font-size:14px}
+h2{font-size:18px;margin:18px 20px 4px}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:none;border-radius:12px;pointer-events:none;background:#000}#ecran:fullscreen video,#ecran:fullscreen #cv{width:100%;height:100%;border-radius:0}
+</style>
+<header><div class="logo" id="accueil"><b>▶</b>René WebTV</div><input id="q" placeholder="Rechercher une chaîne ou une radio"></header>
+<div id="chips"></div><div id="vue"><div id="gauche"><div id="ecran" style="position:relative"><video id="lecteur" controls autoplay playsinline></video><canvas id="cv"></canvas></div><div id="radioimg"><img id="rimg"></div>
+<h1 id="titre"></h1><div class="barreA"><span class="av" id="av"></span><div><div class="nom" id="tnom"></div><div class="sous" id="tgrp"></div></div>
+<button class="bt" id="bPrec">⏮ Précédente</button><button class="bt" id="bSuiv">Suivante ⏭</button><button class="bt" id="bFav">☆ Favori</button><button class="bt" id="bPlein">⛶ Plein écran</button><button class="bt" id="bImg" title="normale = image native (RTX Video Super Resolution si activée dans NVIDIA) · 8K→4K = agrandi en 8K puis réduit · netteté = agrandissement + renforcement des contours">🖼 Image : normale</button><span id="etat"></span></div></div>
+<div id="droite"><div class="sous" style="margin-bottom:8px">À suivre</div><div id="suivre"></div></div></div><div id="liste"></div>
+<script>
+const $=s=>document.querySelector(s),LS=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch(e){return d}},SS=(k,v)=>localStorage[k]=JSON.stringify(v);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SRC=LS('wtvSrc',null)||['https://iptv-org.github.io/iptv/countries/fr.m3u','https://iptv-org.github.io/iptv/languages/fra.m3u','https://iptv-org.github.io/iptv/index.m3u'];
+const RB=LS('wtvRB',null)||'https://all.api.radio-browser.info/json/stations/search?hidebroken=true&order=clickcount&reverse=true&countrycode=FR&limit=400';
+let TV=[],RADIO=[],favs=LS('wtvFav',{}),histo=LS('wtvHisto',[]),chip='Tout',cur=null,hls=null,liste=[];
+function parse(t){const o=[];let i=null;for(const l of t.split(/\r?\n/)){const s=l.trim();if(s.startsWith('#EXTINF'))i={n:s.slice(s.lastIndexOf(',')+1).trim(),logo:(s.match(/tvg-logo="([^"]*)"/)||[])[1]||'',g:((s.match(/group-title="([^"]*)"/)||[])[1]||'Général').split(';')[0],/*v7.8 pays*/cc:((s.match(/tvg-id="[^"]*?\.([a-z]{2})(?:@[^"]*)?"/i)||[])[1]||'').toUpperCase()};else if(i&&/^https?:/.test(s)){o.push({...i,u:s,t:'tv'});i=null}}return o}
+async function charge(){$('#liste').innerHTML='<h2>Chargement des chaînes…</h2>';const vu=new Set(),M={};
+ for(const u of SRC){try{for(const c of parse(await (await fetch(u)).text())){const k=c.n.toLowerCase().replace(/\s*\(.*?\)|\s*\[.*?\]/g,'');if(!vu.has(k)){vu.add(k);c.k=k;c.alt=[c.u];M[k]=c;TV.push(c)}else if(M[k]&&!M[k].alt.includes(c.u))M[k].alt.push(c.u)}}catch(e){}}
+ TV.forEach((c,i)=>c.no=i+1);/*v7.7 chaines mondiales, mortes masquees*/if(window.__rwFlux){const n0=TV.length;TV=TV.filter(c=>{const F=window.__rwFlux[c.k];return !F||F.d.some(d=>d>0)});window.__rwMasque=n0-TV.length}/*v7.8 radios du monde*/try{const H=['de1','de2','fi1','nl1','at1','all'],m=x=>({t:'radio',n:(x.name||'').trim(),u:x.url_resolved||x.url,logo:x.favicon,g:'Radio',cc:(x.countrycode||'').toUpperCase()});let A=[];for(const u of [RB,RB.replace(/&countrycode=[A-Z]+/,'').replace(/limit=\d+/,'limit=3000')])for(const h of H){try{A=A.concat(await (await fetch(u.replace(/\/\/[a-z0-9]+\.api\.radio-browser/,'//'+h+'.api.radio-browser'))).json());break}catch(e){}}const vu=new Set();RADIO=A.map(m).filter(r=>r.n&&r.u&&!vu.has(r.u)&&vu.add(r.u)).map((r,i)=>(r.no=1001+i,r))}catch(e){}
+ rendChips();rendListe();/*v7.8 ouverture depuis le WordBook*/try{const sp=new URLSearchParams(location.search),q=sp.get('q'),ch=sp.get('chip');if(ch){chip=ch;rendChips();rendListe()}if(q){$('#q').value=q;rendListe()}}catch(e){}}
+const lettre=n=>(n||'?').replace(/[^A-Za-z0-9À-ÿ]/g,'').slice(0,1).toUpperCase()||'?';
+const coul=n=>`hsl(${[...n].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)},55%,35%)`;
+function carte(c){return `<div class="carte" data-k="${esc(c.t+c.no)}"><div class="vign">${c.cc?`<span class="pays"><img src="https://flagcdn.com/h20/${esc(c.cc.toLowerCase())}.png" onerror="this.remove()">${esc(c.cc)}</span>`:''}${c.logo?`<img src="${esc(c.logo)}" loading="lazy" onerror="this.remove()">`:`<span style="font-size:42px;font-weight:700;color:${coul(c.n)}">${esc(lettre(c.n))}</span>`}<span class="live">${c.t==='radio'?'RADIO':'EN DIRECT'}</span><span class="num">${c.no}</span></div>
+ <div class="meta"><div class="av" style="background:${coul(c.n)}">${esc(lettre(c.n))}</div><div><div class="nom">${favs[c.t+c.no]?'★ ':''}${esc(c.n)}</div><div class="sous">${esc(c.g)}</div></div></div></div>`}
+/*v7.8 recherche radio mondiale en direct*/async function rwRadioCherche(q){for(const h of ['de1','de2','fi1','nl1','at1','all']){try{const A=await (await fetch('https://'+h+'.api.radio-browser.info/json/stations/byname/'+encodeURIComponent(q)+'?hidebroken=true&order=clickcount&reverse=true&limit=200')).json();const vu=new Set(RADIO.map(r=>r.u));let n=0;for(const x of A){const u=x.url_resolved||x.url,nm=(x.name||'').trim();if(u&&nm&&!vu.has(u)){vu.add(u);RADIO.push({t:'radio',n:nm,u,logo:x.favicon,g:'Radio',cc:(x.countrycode||'').toUpperCase(),no:1001+RADIO.length});n++}}if(n&&$('#q').value.trim()===q)rendListe();return}catch(e){}}}
+function tout(){return [...TV,...RADIO]}
+function trouve(k){return tout().find(c=>c.t+c.no===k)}
+function filtre(){const q=$('#q').value.trim().toLowerCase();let L=chip==='Tout'?TV:chip==='Radio'?RADIO:/*v7.9*/chip==='🌍 Monde'?tout().filter(c=>c.cc&&c.cc!=='FR'):chip==='★ Favoris'?tout().filter(c=>favs[c.t+c.no]):chip==='Reprendre'?histo.map(trouve).filter(Boolean):TV.filter(c=>c.g===chip);
+ if(q)L=tout().filter(c=>c.n.toLowerCase().includes(q)||String(c.no)===q||(q.length===2&&(c.cc||'').toLowerCase()===q));return L}
+function rendChips(){const G={};TV.forEach(c=>G[c.g]=(G[c.g]||0)+1);const C=['Tout','Reprendre','★ Favoris','Radio','🌍 Monde',...Object.keys(G).sort((a,b)=>G[b]-G[a]).slice(0,14)];
+ $('#chips').innerHTML=C.map(c=>`<div class="chip ${c===chip?'on':''}">${esc(c)}</div>`).join('');$('#chips').querySelectorAll('.chip').forEach(d=>d.onclick=()=>{chip=d.textContent;rendChips();$('#vue').classList.remove('on');rendListe()})}
+function rendListe(){liste=filtre();$('#liste').innerHTML=(chip==='Tout'&&!$('#q').value&&histo.length?`<h2>Reprendre</h2><div id="grille">${histo.slice(0,6).map(trouve).filter(Boolean).map(carte).join('')}</div><h2>Toutes les chaînes</h2>`:'')+`<div id="grille">${liste.slice(0,400).map(carte).join('')||'<div class="sous">rien ici pour l’instant</div>'}</div>`;
+ $('#liste').querySelectorAll('.carte').forEach(d=>d.onclick=()=>regarde(trouve(d.dataset.k)))}
+/*v7.6 selecteur de flux*/
+function rwFluxPrepare(c,auto){window.__rwW=[];window.__rwJoue=0;if(!c.alt)return;const F=window.__rwFlux&&window.__rwFlux[c.k];
+ if(!c.__o){/*v7.6c sources vivantes du robot, meme hors liste TV*/const o=F?F.o.filter((u,i)=>F.d[i]>0):[];/*v7.6d sources mortes ecartees*/c.__o=[...o,...c.alt.filter(u=>!o.includes(u)&&!(F&&F.o.includes(u)))];if(!c.__o.length)c.__o=c.alt.slice()}
+ if(!auto){c.__i=0;c.__e=0;/*v7.6b lente = 3 saccades ou plus la derniere fois*/const L=LS('rwLent',{});c.__lent=(L[c.k]||0)>=3;L[c.k]=0;SS('rwLent',L)}c.u=c.__o[c.__i||0]}
+function rwBascule(c){if(!c||!c.__o||!c.__o.length||(c.__e||0)>=c.__o.length+1)return false;c.__e=(c.__e||0)+1;c.__i=((c.__i||0)+1)%c.__o.length;
+ $('#etat').textContent=c.__o.length>1?'↻ source suivante ('+(c.__i+1)+'/'+c.__o.length+')':'↻ reconnexion…';setTimeout(()=>{if(cur===c)regarde(c,1)},300);return true}
+setTimeout(()=>{const v=$('#lecteur');if(!v)return;v.addEventListener('playing',()=>{window.__rwJoue=Date.now()});
+ v.addEventListener('waiting',()=>{if(!cur||cur.t==='radio'||!window.__rwJoue)return;if(cur.k){const L=LS('rwLent',{});L[cur.k]=(L[cur.k]||0)+1;SS('rwLent',L)}const n=Date.now();window.__rwW=(window.__rwW||[]).filter(x=>n-x<30000);window.__rwW.push(n);
+  if(window.__rwW.length>=3){window.__rwW=[];rwBascule(cur)}})},0);
+function regarde(c,auto){if(!c)return;/*v7.6*/rwFluxPrepare(c,auto);cur=c;$('#vue').classList.add('on');scrollTo(0,0);const v=$('#lecteur');if(hls){hls.destroy();hls=null}window.__a&&window.__a.pause();v.removeAttribute('src');
+ $('#titre').textContent=c.n+(c.t==='radio'?' — radio en direct':' — en direct');$('#tnom').textContent=c.n;$('#tgrp').textContent=c.g+' · n° '+c.no;$('#av').textContent=lettre(c.n);$('#av').style.background=coul(c.n);
+ $('#bFav').textContent=favs[c.t+c.no]?'★ Favori':'☆ Favori';$('#bFav').classList.toggle('on',!!favs[c.t+c.no]);$('#etat').textContent='connexion au flux…';
+ const radio=c.t==='radio';$('#radioimg').style.display=radio?'flex':'none';v.style.display=radio?'none':'block';$('#rimg').src=c.logo||'';
+ if(!radio&&/\.m3u8/i.test(c.u)&&window.Hls&&Hls.isSupported()){hls=window.RWPicoV4.create(Hls,{/*v7.4 reglages du livre : hls.js standard*/});hls.loadSource(c.u);hls.attachMedia(v);hls.on(Hls.Events.MANIFEST_PARSED,()=>{hls.autoLevelCapping=0});hls.on(Hls.Events.MANIFEST_PARSED,()=>{if(!c.__lent){v.play().catch(()=>{});return}$('#etat').textContent='⏳ chaîne lente : je remplis le tampon…';const t0=Date.now(),w=setInterval(()=>{const b=v.buffered.length?v.buffered.end(v.buffered.length-1)-v.currentTime:0;if(cur!==c||b>=8||Date.now()-t0>15000){clearInterval(w);if(cur===c)v.play().catch(()=>{})}},300)});hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal&&!rwBascule(c))$('#etat').textContent='⚠ flux indisponible — essaie la suivante'})}
+ else if(radio){window.__a&&window.__a.pause();window.__a=new Audio(c.u);window.__a.play().catch(()=>{$('#etat').textContent='⚠ radio indisponible'})}else{v.src=c.u;v.play().catch(()=>{})}
+ v.onplaying=()=>$('#etat').textContent='● en direct';v.onerror=()=>$('#etat').textContent='⚠ flux indisponible — essaie la suivante';
+ if(radio)setTimeout(()=>{if(window.__a&&!window.__a.paused)$('#etat').textContent='● à l’écoute'},2500);
+ histo=[c.t+c.no,...histo.filter(k=>k!==c.t+c.no)].slice(0,30);SS('wtvHisto',histo);
+ const L=(liste.includes(c)?liste:(radio?RADIO:TV.filter(x=>x.g===c.g)));const i=L.indexOf(c);const S=[...L.slice(i+1),...L.slice(0,i)].slice(0,25);
+ $('#suivre').innerHTML=S.map(x=>`<div class="suiv" data-k="${esc(x.t+x.no)}"><div class="vign">${x.logo?`<img src="${esc(x.logo)}" loading="lazy" onerror="this.remove()">`:`<b style="color:${coul(x.n)};font-size:26px">${esc(lettre(x.n))}</b>`}<span class="num">${x.no}</span></div><div><div class="nom">${esc(x.n)}</div><div class="sous">${esc(x.g)}</div></div></div>`).join('');
+ $('#suivre').querySelectorAll('.suiv').forEach(d=>d.onclick=()=>regarde(trouve(d.dataset.k)));cur.__L=L;maj()}
+function voisin(d){if(!cur)return;const L=(cur.__L&&cur.__L.length>1)?cur.__L:TV,i=L.indexOf(cur);regarde(L[(i+d+L.length)%L.length])}
+$('#bPrec').onclick=()=>voisin(-1);$('#bSuiv').onclick=()=>voisin(1);
+$('#bFav').onclick=()=>{if(!cur)return;const k=cur.t+cur.no;if(favs[k])delete favs[k];else favs[k]=1;SS('wtvFav',favs);regarde(cur)};
+$('#bPlein').onclick=()=>{const v=cur?.t==='radio'?$('#radioimg'):$('#ecran');v.requestFullscreen?.()};
+$('#accueil').onclick=()=>{$('#vue').classList.remove('on');if(hls){hls.destroy();hls=null}$('#lecteur').pause();window.__a&&window.__a.pause();chip='Tout';$('#q').value='';rendChips();rendListe()};
+$('#q').oninput=()=>{$('#vue').classList.remove('on');rendListe();clearTimeout(window.__rs);const q=$('#q').value.trim();if(q.length>=3)window.__rs=setTimeout(()=>rwRadioCherche(q),700)};
+document.addEventListener('keydown',e=>{if(e.target.id==='q')return;if(e.key==='PageDown'||e.key==='ArrowDown'&&e.ctrlKey)voisin(1);if(e.key==='PageUp'||e.key==='ArrowUp'&&e.ctrlKey)voisin(-1);if(e.key==='f'&&cur)$('#bPlein').click()});
+/*v4.3 image*/
+const MODES=['normale','8K→4K','netteté'];let mode=+LS('wtvImg',0)||0,gl=null,P={},TX,FB,FT,rid=0;const cv=$('#cv');window.__nf=0;
+const VS=`#version 300 es
+in vec2 p;uniform float fl;out vec2 uv;void main(){uv=p*.5+.5;if(fl>.5)uv.y=1.-uv.y;gl_Position=vec4(p,0,1);}`;
+const HD=`#version 300 es
+precision highp float;uniform sampler2D t;uniform vec2 sz;in vec2 uv;out vec4 o;`;
+const FS={bic:HD+`vec4 cr(float x){float x2=x*x,x3=x2*x;return vec4(-.5*x3+x2-.5*x,1.5*x3-2.5*x2+1.,-1.5*x3+2.*x2+.5*x,.5*x3-.5*x2);}
+void main(){vec2 q=uv*sz-.5,f=fract(q),b=floor(q);vec4 wx=cr(f.x),wy=cr(f.y),c=vec4(0);for(int j=0;j<4;j++)for(int i=0;i<4;i++)c+=texture(t,(b+vec2(i-1,j-1)+.5)/sz)*wx[i]*wy[j];o=vec4(clamp(c.rgb,0.,1.),1);}`,
+cop:HD+`void main(){o=texture(t,uv);}`,
+cas:HD+`void main(){vec2 d=1./sz;vec3 e=texture(t,uv).rgb,b=texture(t,uv-vec2(0,d.y)).rgb,h=texture(t,uv+vec2(0,d.y)).rgb,l=texture(t,uv-vec2(d.x,0)).rgb,r=texture(t,uv+vec2(d.x,0)).rgb;
+vec3 mn=min(e,min(min(b,h),min(l,r))),mx=max(e,max(max(b,h),max(l,r)));vec3 a=sqrt(clamp(min(mn,1.-mx)/max(mx,vec3(1e-4)),0.,1.)),w=-a/mix(8.,5.,.8);o=vec4(clamp((e+w*(b+h+l+r))/(1.+4.*w),0.,1.),1);}`};
+function initGL(){if(gl)return true;gl=cv.getContext('webgl2',{alpha:false,antialias:false});if(!gl)return false;
+ const sh=(ty,s)=>{const x=gl.createShader(ty);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x};
+ for(const k in FS){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS[k]));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);P[k]=p}
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t};
+ TX=tex();FT=tex();gl.texStorage2D(gl.TEXTURE_2D,6,gl.RGBA8,7680,4320);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ FB=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,FB);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,FT,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return true}
+function passe(p,t,sz,fl){gl.useProgram(P[p]);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(gl.getUniformLocation(P[p],'t'),0);gl.uniform2f(gl.getUniformLocation(P[p],'sz'),sz[0],sz[1]);gl.uniform1f(gl.getUniformLocation(P[p],'fl'),fl);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+function cadre(){rid=0;const v=$('#lecteur');if(!mode||!gl||cur?.t==='radio')return;
+ try{if(v.readyState>=2&&v.videoWidth){const W=Math.round(cv.clientWidth*devicePixelRatio),H=Math.round(cv.clientHeight*devicePixelRatio);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  const sz=[v.videoWidth,v.videoHeight],s=Math.min(W/sz[0],H/sz[1]),vw=Math.round(sz[0]*s),vh=Math.round(sz[1]*s);
+  gl.bindTexture(gl.TEXTURE_2D,TX);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  if(mode===1){gl.bindFramebuffer(gl.FRAMEBUFFER,FB);gl.viewport(0,0,7680,4320);passe('bic',TX,sz,1);gl.bindTexture(gl.TEXTURE_2D,FT);gl.generateMipmap(gl.TEXTURE_2D);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport((W-vw)>>1,(H-vh)>>1,vw,vh);passe('cop',FT,[7680,4320],0)}
+  else{gl.viewport((W-vw)>>1,(H-vh)>>1,vw,vh);passe('cas',TX,sz,1)}window.__nf++}}
+ catch(e){mode=0;maj();$('#etat').textContent='⚠ mode image impossible sur ce flux';return}
+ rid=v.requestVideoFrameCallback(cadre)}
+function lance(){const v=$('#lecteur');if(rid)v.cancelVideoFrameCallback(rid);rid=0;if(mode&&gl&&cur?.t!=='radio')rid=v.requestVideoFrameCallback(cadre)}
+function maj(){if(mode&&!initGL()){mode=0;$('#etat').textContent='⚠ WebGL2 indisponible'}SS('wtvImg',mode);$('#bImg').textContent='🖼 Image : '+MODES[mode];$('#bImg').classList.toggle('on',!!mode);cv.style.display=mode&&cur?.t!=='radio'?'block':'none';lance()}
+$('#lecteur').crossOrigin='anonymous';$('#bImg').onclick=()=>{mode=(mode+1)%3;maj()};$('#lecteur').addEventListener('loadeddata',lance);maj();
+charge();
+
+/*v6.5 zapping prechauffe*/
+{const W=new Map(),cle=c=>c.t+c.no;let tmr=0;
+const tue=k=>{const w=W.get(k);if(!w)return;try{w.h.destroy()}catch(e){}try{w.v.remove()}catch(e){}W.delete(k)};
+const chauffe=c=>{if(!c||c.t==='radio'||!/\.m3u8/i.test(c.u)||!window.Hls||!Hls.isSupported()||W.has(cle(c)))return;
+ const v=document.createElement('video');v.muted=true;v.playsInline=true;v.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000;display:none;z-index:5;pointer-events:none';$('#ecran').append(v);
+ const h=new Hls({startLevel:0,maxBufferLength:8,maxMaxBufferLength:12,capLevelToPlayerSize:false,fragLoadingMaxRetry:2});h.loadSource(c.u);h.attachMedia(v);
+ h.on(Hls.Events.MANIFEST_PARSED,()=>{h.autoLevelCapping=0;v.play().catch(()=>{})});h.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)tue(cle(c))});W.set(cle(c),{c,v,h,t:Date.now()})};
+const voisins=c=>{/*v7.4 plus de prechauffe des voisines*/return [];let L=(c.__L&&c.__L.length>2)?c.__L:TV,i=L.indexOf(c);if(i<0){L=TV;i=L.indexOf(c)}if(i<0)return[];const a=[L[(i+1)%L.length],L[(i-1+L.length)%L.length]].filter(x=>x&&x!==c);const f=(histo||[]).map(trouve).find(x=>x&&x!==c&&!a.includes(x));return a.slice(0,2).concat(f?[f]:[]).slice(0,2)};
+const R=regarde;regarde=function(c){if(!c)return;const w=W.get(cle(c));R.apply(this,arguments);const lec=$('#lecteur');
+ if(w){W.delete(cle(c));w.v.style.display='block';$('#etat').textContent='⚡ zapping instantané (aperçu) — passage en pleine qualité…';
+  const fin=()=>{try{w.h.destroy()}catch(e){}try{w.v.remove()}catch(e){}lec.removeEventListener('playing',fin)};lec.addEventListener('playing',fin);setTimeout(fin,15000)}
+ clearTimeout(tmr);tmr=setTimeout(()=>{if(document.hidden||cur!==c)return;const V=voisins(c),K=V.map(cle);[...W.keys()].forEach(k=>{if(!K.includes(k))tue(k)});V.forEach(chauffe)},4000)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)[...W.keys()].forEach(tue)});
+$('#accueil').addEventListener('click',()=>[...W.keys()].forEach(tue));
+const P=$('#bPlein'),b1=document.createElement('button'),b2=document.createElement('button');b1.textContent='⏪ 30 s';b1.title='Revoir les 30 dernières secondes';b2.textContent='⏩ Direct';b2.title='Revenir au direct';
+b1.className=P.className;b2.className=P.className;P.after(b1,b2);
+b1.onclick=()=>{const v=$('#lecteur');try{const s=v.seekable;const deb=s.length?s.start(0):0;v.currentTime=Math.max(deb,v.currentTime-30);$('#etat').textContent='⏪ en différé'}catch(e){}};
+b2.onclick=()=>{const v=$('#lecteur');try{const s=v.seekable;if(s.length)v.currentTime=s.end(s.length-1)-3;$('#etat').textContent='⏩ retour au direct'}catch(e){}};}
+
+/*v6.6 tv*/document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='q')return;if(e.key==='PageDown'||e.key==='PageUp'||(e.ctrlKey&&(e.key==='ArrowDown'||e.key==='ArrowUp')))e.preventDefault()},true);
+
+/*v6.15 volume*/{const K='rwVol';let vol=Math.min(1,Math.max(0,parseFloat(localStorage.getItem(K)??'1')));if(isNaN(vol))vol=1;
+const box=document.createElement('div');box.id='rwVolBox';box.style.cssText='position:fixed;right:16px;bottom:16px;z-index:99999;background:rgba(0,0,0,.75);color:#fff;padding:8px 12px;border-radius:10px;font:14px sans-serif;display:flex;align-items:center;gap:8px';
+box.innerHTML='<button id="rwVm" style="font-size:16px;width:32px">−</button><input id="rwVs" type="range" min="0" max="100" step="1" style="width:160px"><button id="rwVp" style="font-size:16px;width:32px">+</button><b id="rwVt" style="min-width:48px;text-align:right"></b>';document.body.append(box);
+const s=box.querySelector('#rwVs'),t=box.querySelector('#rwVt');
+const app=()=>{document.querySelectorAll('video,audio').forEach(m=>{if(Math.abs(m.volume-vol)>.005)m.volume=vol});s.value=Math.round(vol*100);t.textContent='🔊 '+Math.round(vol*100)+' %'};
+const met=v=>{vol=Math.min(1,Math.max(0,Math.round(v*100)/100));try{localStorage.setItem(K,vol)}catch(e){}app()};
+s.oninput=()=>met(s.value/100);box.querySelector('#rwVm').onclick=()=>met(vol-.1);box.querySelector('#rwVp').onclick=()=>met(vol+.1);
+document.addEventListener('keydown',e=>{if(e.target&&(e.target.id==='q'||e.target.tagName==='INPUT'&&e.target.type!=='range'))return;if(e.key==='-'||e.code==='NumpadSubtract'){met(vol-.1);e.preventDefault()}if(e.key==='+'||e.key==='='||e.code==='NumpadAdd'){met(vol+.1);e.preventDefault()}},true);
+document.addEventListener('play',app,true);setInterval(app,1000);app();window.__rwVol=met;}
+
+/*v6.20 journal TV (diagnostic des sauts)*/{const K='rwTvJournal';let L=[];try{L=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
+const box=document.createElement('pre');box.id='rwJ';box.style.cssText='position:fixed;right:12px;top:70px;z-index:99998;max-width:430px;max-height:330px;overflow:hidden;margin:0;background:rgba(0,0,0,.82);color:#9fe1cb;font:12px monospace;padding:8px;border-radius:8px;white-space:pre-wrap;display:none';document.body.append(box);
+const fmt=t=>isFinite(t)?t.toFixed(1)+'s':'?';const rng=v=>{let a=[];try{for(let i=0;i<v.buffered.length;i++)a.push(fmt(v.buffered.start(i))+'→'+fmt(v.buffered.end(i)))}catch(e){}return a.join(' ')};
+const log=m=>{const l=new Date().toLocaleTimeString('fr-FR')+' '+m;L.push(l);L=L.slice(-80);try{localStorage.setItem(K,JSON.stringify(L))}catch(e){}box.textContent=L.slice(-22).join('\n')};
+const v=document.getElementById('lecteur');let last=0;
+if(v){setInterval(()=>{if(!v.seeking)last=v.currentTime},250);
+ v.addEventListener('seeking',()=>log('SAUT '+fmt(last)+' → '+fmt(v.currentTime)+' | réserve '+rng(v)));
+ ['pause','playing','waiting','stalled'].forEach(e=>v.addEventListener(e,()=>log(e.toUpperCase()+' à '+fmt(v.currentTime)+' | réserve '+rng(v))))}
+const P=window.RWPicoV4;if(P&&P.create){const c0=P.create;P.create=function(H,cfg){const h=c0.apply(this,arguments);log('— nouveau flux HLS —');
+ h.on(H.Events.ERROR,(e,d)=>log('HLS '+(d.fatal?'FATAL ':'')+d.details+(d.hole?' trou '+d.hole.toFixed(1)+'s':'')+' à '+fmt(v&&v.currentTime)));
+ h.on(H.Events.LEVEL_SWITCHED,(e,d)=>log('qualité → niveau '+d.level));return h}}
+document.addEventListener('keydown',e=>{if(e.key==='F7'){e.preventDefault();box.style.display=box.style.display==='none'?'block':'none';box.textContent=L.slice(-22).join('\n')}},true);
+window.__rwTvJ=()=>L;}
+
+/*v6.21 sauteur de trous : la reserve d'abord, le direct en dernier recours*/{const v=document.getElementById('lecteur');
+const J=m=>{try{const K='rwTvJournal';const L=window.__rwTvJ?window.__rwTvJ():[];L.push(new Date().toLocaleTimeString('fr-FR')+' '+m);while(L.length>80)L.shift();localStorage.setItem(K,JSON.stringify(L));const b=document.getElementById('rwJ');if(b)b.textContent=L.slice(-22).join('\n')}catch(e){}};
+const suivant=t=>{let s=null;try{for(let i=0;i<v.buffered.length;i++){const a=v.buffered.start(i),e=v.buffered.end(i);if(a>t+0.05&&a-t<45&&e-a>0.5){s=a;break}}}catch(e){}return s};
+let last=0,moi=false,t0=0;
+if(v){setInterval(()=>{if(!v.seeking)last=v.currentTime;
+  if(!v.paused&&v.readyState<3&&!v.seeking){let dans=false;try{for(let i=0;i<v.buffered.length;i++)if(v.currentTime>=v.buffered.start(i)&&v.currentTime<v.buffered.end(i)-0.3)dans=true}catch(e){}
+   if(!dans){const s=suivant(v.currentTime);if(s!==null&&Date.now()-t0>1500){t0=Date.now();moi=true;J('RÉSERVE : trou enjambé '+v.currentTime.toFixed(1)+'s → '+s.toFixed(1)+'s');v.currentTime=s+0.1}}}},300);
+ v.addEventListener('seeking',()=>{if(moi){moi=false;return}const t=v.currentTime,d=t-last;if(d>20&&!v.paused){const s=suivant(last);if(s!==null&&s<t&&Date.now()-t0>1500){t0=Date.now();moi=true;J('RÉSERVE : saut au direct annulé, '+last.toFixed(1)+'s → '+s.toFixed(1)+'s (au lieu de '+t.toFixed(1)+'s)');v.currentTime=s+0.1}}})}}
+</script></html>

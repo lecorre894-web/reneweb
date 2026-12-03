@@ -1,0 +1,27 @@
+const {contextBridge,ipcRenderer}=require('electron');
+contextBridge.exposeInMainWorld('RW',{cherche:(q,m)=>ipcRenderer.invoke('cherche',q,m),baisses:L=>ipcRenderer.send('baisses',L),https:v=>ipcRenderer.send('https',v),raz:id=>ipcRenderer.send('raz',id),
+ surBloque:f=>ipcRenderer.on('bloque',(e,id,n)=>f(id,n)),surDl:f=>ipcRenderer.on('dl',(e,d)=>f(d)),surOuvre:f=>ipcRenderer.on('ouvre',(e,u)=>f(u)),
+ robot:(mode,mo)=>ipcRenderer.send('robot',mode,mo),robotStop:()=>ipcRenderer.send('robot-stop'),surRobot:f=>ipcRenderer.on('robot-ligne',(e,l)=>f(l)),surRobotFin:f=>ipcRenderer.on('robot-fin',()=>f()),
+ photosListe:()=>ipcRenderer.invoke('photos-liste'),photosBing:()=>ipcRenderer.invoke('photos-bing'),photoPerso:()=>ipcRenderer.invoke('photo-perso'),photoSuppr:f=>ipcRenderer.invoke('photo-suppr',f),traduire:t=>ipcRenderer.invoke('traduire',t),idmListe:()=>ipcRenderer.invoke('idm-liste'),idmAjout:u=>ipcRenderer.invoke('idm-ajout',u),idmAction:(id,a)=>ipcRenderer.invoke('idm-action',id,a),idmNcx:n=>ipcRenderer.invoke('idm-ncx',n),idmLim:v=>ipcRenderer.invoke('idm-lim',v),surIdm:f=>ipcRenderer.on('idm',(e,l)=>f(l)),surIdmNeuf:f=>ipcRenderer.on('idm-neuf',(e,id)=>f(id)),ia:(m,mod)=>ipcRenderer.invoke('ia',m,mod)});
+
+/*v6.0*/contextBridge.exposeInMainWorld('RWN',{preco:u=>ipcRenderer.send('rw-preco',u),pisteurs:L=>ipcRenderer.invoke('rw-pisteurs',L)});
+
+/*v6.6*/contextBridge.exposeInMainWorld('RWM',{maj:()=>ipcRenderer.invoke('rw-maj')});
+
+/*v6.11*/contextBridge.exposeInMainWorld('RWC',{ciel:()=>ipcRenderer.invoke('rw-ciel')});
+
+/*v6.17*/contextBridge.exposeInMainWorld('RWX',{metrics:()=>ipcRenderer.invoke('rw-metrics')});
+
+/*v6.18*/contextBridge.exposeInMainWorld('RWE',{lance:mo=>ipcRenderer.send('essaim',mo),stop:()=>ipcRenderer.send('essaim-stop')});
+
+/*v6.19*/contextBridge.exposeInMainWorld('RWB',{vide:()=>ipcRenderer.invoke('rw-banc-vide')});
+
+/*v6.25*/contextBridge.exposeInMainWorld('RWT',{lit:()=>ipcRenderer.invoke('rw-tuiles-lit'),met:n=>ipcRenderer.invoke('rw-tuiles-met',n)});
+
+/*v6.26*/contextBridge.exposeInMainWorld('RWFil',{threads:()=>ipcRenderer.invoke('rw-threads')});
+
+/*v6.28*/contextBridge.exposeInMainWorld('RWCa',{taille:()=>ipcRenderer.invoke('rw-cache')});
+
+/*v7.0*/contextBridge.exposeInMainWorld('RWR',{lit:u=>ipcRenderer.invoke('rw-reserve-lit',u),n:()=>ipcRenderer.invoke('rw-reserve-n'),exporte:()=>ipcRenderer.send('rw-reserve-export')});
+
+/*v7.2*/contextBridge.exposeInMainWorld('RWW',{url:()=>ipcRenderer.invoke('rw-wb'),maj:()=>ipcRenderer.send('rw-wb-maj')});
