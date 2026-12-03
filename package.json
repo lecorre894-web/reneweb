@@ -1,6 +1,6 @@
 {
   "name": "rene-web",
-  "version": "8.2.0",
+  "version": "8.2.1",
   "description": "René Web — navigateur Windows gratuit, sans Google : web, TV et radio du monde, YouTube, robots et WordBook",
   "main": "main.js",
   "productName": "René Web",
@@ -11,11 +11,11 @@
     "installateur": "electron-builder --win nsis"
   },
   "dependencies": {
-    "electron-updater": "latest"
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
     "electron": "45.6.0",
-    "electron-builder": "latest"
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "org.reneweb.navigateur",

@@ -357,5 +357,5 @@ ipcMain.handle('rw-cache',()=>{const fs=require('fs');const U=app.getPath('userD
 try{app.setAppUserModelId('org.reneweb.navigateur')}catch(e){}
 app.whenReady().then(()=>{try{if(!app.isPackaged)return;let U;try{U=require('electron-updater').autoUpdater}catch(e){return}
  U.autoDownload=true;U.autoInstallOnAppQuit=true;
- U.on('update-downloaded',i=>{try{const {Notification:N}=require('electron');const n=new N({title:'René Web '+i.version+' est prête',body:'Clique ici pour redémarrer et l’installer (sinon elle s’installera à la fermeture).'});n.on('click',()=>{try{U.quitAndInstall()}catch(e){}});n.show()}catch(e){}});
+ U.on('update-downloaded',i=>{try{const {Notification:N}=require('electron');let no=i.releaseNotes;if(Array.isArray(no))no=no.map(x=>x.note||'').join(' ');no=String(no||'').replace(/<[^>]+>/g,' ').replace(/[#*>`_-]+/g,' ').replace(/\s+/g,' ').trim();if(no.length>150)no=no.slice(0,147)+'…';const n=new N({title:'Nouvelle version disponible',body:'René Web '+i.version+(no?' — '+no:'')+'\nClique ici pour redémarrer et l’installer (sinon à la fermeture).'});n.on('click',()=>{try{U.quitAndInstall()}catch(e){}});n.show()}catch(e){}});
  const v=()=>U.checkForUpdates().catch(()=>{});setTimeout(v,30000);setInterval(v,6*3600000)}catch(e){}});
