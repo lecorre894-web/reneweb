@@ -14,6 +14,12 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: npx electron-builder --win nsis --publish always
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: npx electron-builder --win nsis --publish never
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
+          body_path: build/release-notes.md
+          make_latest: true
