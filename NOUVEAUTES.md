@@ -1,6 +1,5 @@
-## René Web 8.4.0
-- Mode zone sensible (icône 🕊️ de l'accueil) : moins de traces sur l'ordinateur. Cookies, cache et données des sites sont effacés à la fermeture, l'historique n'est pas conservé, aucune mise à jour automatique, télécommande coupée.
-- Ce mode ne rend pas anonyme : pour l'anonymat, Tor Browser ; pour communiquer en sécurité, Signal.
-- Bas débit : les pages web se chargent sans images ; la radio reste disponible même sur une connexion faible.
-- Bouton pour effacer tout de suite l'historique, la réserve hors ligne et les cookies.
-- Bouton 🧅 : ouvre la page en cours dans Tor Browser pour naviguer anonymement ; s'il n'est pas installé, René Web explique pourquoi et renvoie vers le site officiel torproject.org.
+## René Web 8.5.0
+- Lecteur (icône 📂 de l'accueil) : vidéos et musiques avec liste de lecture, aléatoire et répétition (MP4, WebM, MP3, M4A, OGG, WAV, FLAC…).
+- Lecteur PDF intégré.
+- Tableaux XLSX, XLS, ODS, CSV : feuilles, tri par colonne, filtre des lignes.
+- Glisse tes fichiers dans la fenêtre : ils restent sur ton ordinateur, rien n'est envoyé sur internet.

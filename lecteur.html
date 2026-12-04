@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Lecteur René Web</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0f14;color:#e8eef6;font-family:system-ui,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid #1f2b38;background:#0f1620}
+h1{font-size:18px;margin:0;font-weight:700;letter-spacing:1px}h1 span{color:#33e1ff}
+.bt{border:1px solid #2a3a4c;background:#141c26;color:#fff;border-radius:12px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.bt:hover{border-color:#33e1ff}.bt.p{background:#33e1ff;color:#000;border:0;font-weight:700}
+#onglets{display:flex;gap:6px;margin-left:auto}#onglets .bt.on{border-color:#33e1ff;color:#33e1ff}
+main{height:calc(100% - 62px);position:relative}
+.vue{display:none;height:100%}.vue.on{display:flex}
+#accueil{flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;color:#9fb0c4}
+#zone{border:2px dashed #2a3a4c;border-radius:22px;padding:46px 60px;max-width:640px}
+#zone.sur{border-color:#33e1ff;background:#0f2230}
+#zone b{display:block;font-size:20px;color:#fff;margin:8px 0}
+.fmt{font-size:13px;line-height:1.7}
+/* médias */
+#media{gap:0}#pl{width:300px;border-right:1px solid #1f2b38;overflow:auto;padding:10px}
+#pl .it{padding:9px 10px;border-radius:10px;cursor:pointer;font-size:13px;display:flex;gap:8px;align-items:center;word-break:break-all}
+#pl .it:hover{background:#141c26}#pl .it.on{background:#12303d;color:#33e1ff}
+#pl .it i{font-style:normal;opacity:.7}
+#lect{flex:1;display:flex;flex-direction:column;min-width:0}
+#ecr{flex:1;background:#000;display:flex;align-items:center;justify-content:center;position:relative;min-height:0}
+#ecr video{width:100%;height:100%;object-fit:contain;background:#000}
+#disque{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,#123247,#05080c 70%)}
+#disque.on{display:flex}#disque div{font-size:90px}#disque p{margin:0;font-size:18px;max-width:80%;text-align:center}
+#barre{display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid #1f2b38;flex-wrap:wrap}
+#titreM{flex:1;font-size:14px;color:#cfd8e3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:120px}
+#msgM{color:#f0a92e;font-size:13px}
+/* pdf */
+#pdf{flex-direction:column}#pdf iframe{flex:1;border:0;width:100%;background:#525659}
+#pdfbar{display:flex;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid #1f2b38;font-size:14px}
+/* tableau */
+#tab{flex-direction:column;min-height:0}
+#tabbar{display:flex;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid #1f2b38;flex-wrap:wrap;font-size:14px}
+#feuilles{display:flex;gap:6px;flex-wrap:wrap}#feuilles .bt{padding:5px 10px;font-size:13px}#feuilles .bt.on{border-color:#2fd17a;color:#2fd17a}
+#filtre{background:#141c26;border:1px solid #2a3a4c;color:#fff;border-radius:10px;padding:7px 12px;font:inherit;width:220px}
+#grille{flex:1;overflow:auto;min-height:0}
+table{border-collapse:collapse;font-size:13px}
+th,td{border:1px solid #223041;padding:4px 8px;white-space:nowrap;max-width:420px;overflow:hidden;text-overflow:ellipsis}
+thead th{position:sticky;top:0;background:#16212d;color:#9fb0c4;z-index:2;cursor:pointer}
+tbody th{position:sticky;left:0;background:#121a24;color:#6f8396;text-align:right;font-weight:400;z-index:1}
+tbody tr:nth-child(even) td{background:#0e141c}td.n{text-align:right;font-variant-numeric:tabular-nums}
+#info{color:#9fb0c4;font-size:13px;margin-left:auto}
+</style></head><body>
+<header><h1>📂 Lecteur <span>René Web</span></h1><button class="bt p" id="bOuvre">Ouvrir des fichiers</button>
+<div id="onglets"><button class="bt" data-v="media">🎬 Médias</button><button class="bt" data-v="pdf">📄 PDF</button><button class="bt" data-v="tab">📊 Tableau</button></div></header>
+<input type="file" id="fic" multiple hidden accept="video/*,audio/*,.mp4,.webm,.mkv,.mov,.m4v,.mp3,.m4a,.aac,.ogg,.oga,.opus,.wav,.flac,.pdf,.xlsx,.xlsm,.xlsb,.xls,.ods,.csv,.tsv">
+<main>
+ <section class="vue on" id="accueil"><div id="zone">🎬 📄 📊<b>Glisse tes fichiers ici</b>ou clique sur « Ouvrir des fichiers ».<div class="fmt"><br><b style="font-size:14px;display:inline">Médias</b> : MP4, WebM, MP3, M4A, OGG, Opus, WAV, FLAC (MKV et MOV selon leur codage)<br><b style="font-size:14px;display:inline">Documents</b> : PDF<br><b style="font-size:14px;display:inline">Tableaux</b> : XLSX, XLS, XLSM, XLSB, ODS, CSV</div></div>
+ <div class="fmt">Tes fichiers restent sur ton ordinateur : rien n’est envoyé sur internet.</div></section>
+ <section class="vue" id="media"><div id="pl"></div><div id="lect"><div id="ecr"><video id="vid" controls playsinline></video><div id="disque"><div>🎵</div><p id="dtitre"></p></div></div>
+  <div id="barre"><button class="bt" id="bPrec">⏮</button><button class="bt" id="bSuiv">⏭</button><button class="bt" id="bMel" title="Lecture aléatoire">🔀</button><button class="bt" id="bBou" title="Répéter la liste">🔁</button><span id="titreM"></span><span id="msgM"></span><button class="bt" id="bVide">Vider la liste</button></div></div></section>
+ <section class="vue" id="pdf"><div id="pdfbar"><span id="pdfnom"></span><select id="pdfsel" class="bt"></select></div><iframe id="pdfv" title="PDF"></iframe></section>
+ <section class="vue" id="tab"><div id="tabbar"><b id="tabnom"></b><div id="feuilles"></div><input id="filtre" placeholder="Filtrer les lignes…"><select id="tabsel" class="bt"></select><span id="info"></span></div><div id="grille"></div></section>
+</main>
+<script src="xlsx.full.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),T=s=>document.createTextNode(s);
+const MED=/\.(mp4|webm|mkv|mov|m4v|mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i,PDF=/\.pdf$/i,TAB=/\.(xlsx|xlsm|xlsb|xls|ods|csv|tsv)$/i,AUD=/\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i;
+let L=[],I=-1,mel=false,bou=true,P=[],TB=[];
+function vue(v){document.querySelectorAll('.vue').forEach(x=>x.classList.toggle('on',x.id===v));document.querySelectorAll('#onglets .bt').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+document.querySelectorAll('#onglets .bt').forEach(b=>b.onclick=()=>vue(b.dataset.v));
+$('#bOuvre').onclick=()=>$('#fic').click();$('#zone').onclick=()=>$('#fic').click();
+$('#fic').onchange=()=>{prend([...$('#fic').files]);$('#fic').value=''};
+['dragenter','dragover'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();$('#zone').classList.add('sur')}));
+['dragleave','drop'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();$('#zone').classList.remove('sur')}));
+document.addEventListener('drop',e=>prend([...(e.dataTransfer?.files||[])]));
+function prend(F){let v=null;const m=[],p=[],t=[],x=[];
+ for(const f of F){if(MED.test(f.name)||/^(video|audio)\//.test(f.type))m.push(f);else if(PDF.test(f.name)||f.type==='application/pdf')p.push(f);else if(TAB.test(f.name))t.push(f);else x.push(f.name)}
+ if(m.length){const d=L.length;for(const f of m)L.push({f,u:URL.createObjectURL(f),n:f.name});rendPL();if(I<0||$('#vid').paused)joue(d);v='media'}
+ if(p.length){for(const f of p)P.push({f,u:URL.createObjectURL(f),n:f.name});pdf(P.length-1);v=v||'pdf'}
+ if(t.length){for(const f of t)TB.push({f,n:f.name});tableau(TB.length-1);v=v||'tab'}
+ if(x.length)alert('Format non pris en charge : '+x.join(', '));if(v)vue(v)}
+/* médias */
+function rendPL(){const d=$('#pl');d.textContent='';L.forEach((o,i)=>{const e=document.createElement('div');e.className='it'+(i===I?' on':'');const ic=document.createElement('i');ic.textContent=AUD.test(o.n)?'🎵':'🎬';e.append(ic,T(o.n));e.onclick=()=>joue(i);d.append(e)})}
+function joue(i){if(!L[i])return;I=i;const o=L[i],v=$('#vid');$('#msgM').textContent='';v.src=o.u;v.play().catch(()=>{});$('#titreM').textContent=o.n;const a=AUD.test(o.n);$('#disque').classList.toggle('on',a);$('#dtitre').textContent=a?o.n:'';document.title=o.n+' — Lecteur René Web';rendPL()}
+function suiv(d){if(!L.length)return;let i;if(mel&&L.length>1){do{i=Math.floor(Math.random()*L.length)}while(i===I)}else{i=I+d;if(i>=L.length){if(!bou)return;i=0}if(i<0)i=L.length-1}joue(i)}
+$('#vid').onended=()=>suiv(1);$('#vid').onerror=()=>{$('#msgM').textContent='⚠ Ce fichier ne peut pas être lu (codage non pris en charge)';setTimeout(()=>suiv(1),2500)};
+$('#vid').onloadedmetadata=()=>{const v=$('#vid');if(!AUD.test(L[I]?.n||'')&&!v.videoWidth){$('#disque').classList.add('on');$('#dtitre').textContent=L[I].n}};
+$('#bPrec').onclick=()=>suiv(-1);$('#bSuiv').onclick=()=>suiv(1);
+$('#bMel').onclick=()=>{mel=!mel;$('#bMel').style.borderColor=mel?'#33e1ff':''};$('#bBou').onclick=()=>{bou=!bou;$('#bBou').style.borderColor=bou?'#33e1ff':''};$('#bBou').style.borderColor='#33e1ff';
+$('#bVide').onclick=()=>{$('#vid').pause();$('#vid').removeAttribute('src');L.forEach(o=>URL.revokeObjectURL(o.u));L=[];I=-1;rendPL();$('#titreM').textContent='';$('#disque').classList.remove('on')};
+document.addEventListener('keydown',e=>{if(!$('#media').classList.contains('on')||e.target.tagName==='INPUT')return;const v=$('#vid');if(e.code==='Space'){e.preventDefault();v.paused?v.play():v.pause()}if(e.key==='ArrowRight'&&e.ctrlKey)suiv(1);if(e.key==='ArrowLeft'&&e.ctrlKey)suiv(-1)});
+/* pdf : le lecteur PDF intégré du navigateur */
+function pdf(i){const o=P[i];if(!o)return;$('#pdfv').src=o.u;$('#pdfnom').textContent='📄 '+o.n;const s=$('#pdfsel');s.textContent='';P.forEach((x,j)=>{const op=document.createElement('option');op.value=j;op.textContent=x.n;if(j===i)op.selected=true;s.append(op)});s.style.display=P.length>1?'':'none'}
+$('#pdfsel').onchange=e=>pdf(+e.target.value);
+/* tableau */
+let W=null,FE=0,R=[],tri=null;
+async function tableau(i){const o=TB[i];if(!o)return;$('#tabnom').textContent='📊 '+o.n;$('#grille').textContent='Lecture…';
+ const s=$('#tabsel');s.textContent='';TB.forEach((x,j)=>{const op=document.createElement('option');op.value=j;op.textContent=x.n;if(j===i)op.selected=true;s.append(op)});s.style.display=TB.length>1?'':'none';
+ try{const b=await o.f.arrayBuffer();W=XLSX.read(b,{type:'array',cellDates:true,dense:true});FE=0;rendFeuilles();lit()}catch(e){$('#grille').textContent='⚠ Impossible de lire ce fichier : '+e.message}}
+$('#tabsel').onchange=e=>tableau(+e.target.value);
+function rendFeuilles(){const d=$('#feuilles');d.textContent='';W.SheetNames.forEach((n,j)=>{const b=document.createElement('button');b.className='bt'+(j===FE?' on':'');b.textContent=n;b.onclick=()=>{FE=j;tri=null;rendFeuilles();lit()};d.append(b)})}
+function lit(){const ws=W.Sheets[W.SheetNames[FE]];R=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});rend()}
+const col=n=>{let s='';n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
+function rend(){const q=$('#filtre').value.trim().toLowerCase();let rows=R.map((r,i)=>[i,r]);if(q)rows=rows.filter(([,r])=>r.some(c=>String(c).toLowerCase().includes(q)));
+ let tete=null;if(tri&&!q&&rows.length&&rows[0][0]===0)tete=rows.shift();if(tri){const [c,s]=tri;rows.sort((a,b)=>{const x=a[1][c]??'',y=b[1][c]??'';const nx=parseFloat(String(x).replace(/\s/g,'').replace(',','.')),ny=parseFloat(String(y).replace(/\s/g,'').replace(',','.'));const r=(!isNaN(nx)&&!isNaN(ny))?nx-ny:String(x).localeCompare(String(y),'fr');return s*r})}
+ if(tete)rows.unshift(tete);const nc=R.reduce((m,r)=>Math.max(m,r.length),0),MAX=3000,t=document.createElement('table'),th=document.createElement('thead'),hr=document.createElement('tr');hr.append(document.createElement('th'));
+ for(let c=0;c<nc;c++){const h=document.createElement('th');h.textContent=col(c)+(tri&&tri[0]===c?(tri[1]>0?' ▲':' ▼'):'');h.title='Trier';h.onclick=()=>{tri=tri&&tri[0]===c?[c,-tri[1]]:[c,1];rend()};hr.append(h)}th.append(hr);t.append(th);
+ const tb=document.createElement('tbody');for(const [i,r] of rows.slice(0,MAX)){const tr=document.createElement('tr'),n=document.createElement('th');n.textContent=i+1;tr.append(n);for(let c=0;c<nc;c++){const d=document.createElement('td'),v=r[c]??'';d.textContent=v;d.title=v;if(v!==''&&!isNaN(String(v).replace(/[\s%€$]/g,'').replace(',','.')))d.className='n';tr.append(d)}tb.append(tr)}t.append(tb);
+ const g=$('#grille');g.textContent='';g.append(t);$('#info').textContent=rows.length+' ligne'+(rows.length>1?'s':'')+(rows.length>MAX?' (3 000 premières affichées, filtre pour affiner)':'')+' · '+nc+' colonne'+(nc>1?'s':'')}
+$('#filtre').oninput=()=>{clearTimeout(window.__f);window.__f=setTimeout(rend,200)};
+</script></body></html>
