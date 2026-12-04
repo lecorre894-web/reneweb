@@ -80,10 +80,19 @@ jobs:
           node --check main.js
           if ($LASTEXITCODE -ne 0) { throw 'Syntax error' }
           $env:ELECTRON_ENABLE_LOGGING = '1'
-          $p = Start-Process -FilePath ".\node_modules\electron\dist\electron.exe" -ArgumentList @('.', '--force-device-scale-factor=1') -RedirectStandardOutput electron-stdout.txt -RedirectStandardError electron-stderr.txt -PassThru
+          # Electron may defer downloading its runtime until the first CLI invocation.
+          $env:ELECTRON_SKIP_BINARY_DOWNLOAD = '0'
+          Remove-Item Env:ELECTRON_SKIP_BINARY_DOWNLOAD -ErrorAction SilentlyContinue
+          npx --no-install electron --version
+          if ($LASTEXITCODE -ne 0) { throw 'Electron runtime initialization failed' }
+          $exe = (node -p "require('electron')" | Select-Object -Last 1).Trim()
+          if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Electron runtime not found: $exe" }
+          Write-Host "Resolved Electron runtime: $exe"
+          $p = Start-Process -FilePath $exe -WorkingDirectory $PWD.Path -ArgumentList @('.', '--force-device-scale-factor=1', '--disable-gpu') -RedirectStandardOutput electron-stdout.txt -RedirectStandardError electron-stderr.txt -PassThru
           if (!$p.WaitForExit(150000)) { Stop-Process -Id $p.Id -Force; throw 'Electron timed out' }
           Get-Content electron-stdout.txt
           Get-Content electron-stderr.txt -Tail 30
+          $p.Refresh()
           if ($p.ExitCode -ne 0) { throw "Electron failed: $($p.ExitCode)" }
           if (!(Test-Path store-screenshots/01-Accueil.png)) { throw 'Home screenshot missing' }
       - uses: actions/upload-artifact@v4
