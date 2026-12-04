@@ -1,0 +1,102 @@
+name: Microsoft Store screenshots
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/store-screenshots.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v8.5.2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Capture actual Electron application
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force store-screenshots | Out-Null
+          @'
+
+          /* Temporary CI capture harness; never shipped in the application. */
+          ;(function(){
+            const E=require('electron'),F=require('fs'),P=require('path');
+            const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+            const out=P.resolve('store-screenshots');
+            const waitFor=async(fn,ms=30000)=>{
+              const end=Date.now()+ms;
+              while(Date.now()<end){try{if(await fn())return true}catch(e){}await sleep(300)}
+              throw Error('UI not ready');
+            };
+            async function shot(w,name){
+              await sleep(900);
+              const img=await w.webContents.capturePage();
+              const size=img.getSize(), data=img.toBitmap();
+              if(img.isEmpty()||size.width<1366||size.height<768)throw Error('Capture too small: '+JSON.stringify(size));
+              let colors=new Set();
+              for(let i=0;i<data.length-3;i+=400)colors.add(data.readUInt32LE(i));
+              if(colors.size<30)throw Error('Blank or uniform image');
+              F.writeFileSync(P.join(out,name+'.png'),img.toPNG());
+              console.log(name, size, 'sampled colors', colors.size);
+            }
+            E.app.whenReady().then(async()=>{
+              try{
+                await waitFor(()=>E.BrowserWindow.getAllWindows().some(w=>/index\.html$/.test(w.webContents.getURL())));
+                const w=E.BrowserWindow.getAllWindows().find(w=>/index\.html$/.test(w.webContents.getURL()));
+                w.setMinimumSize(1,1);
+                w.unmaximize();
+                w.setContentSize(1600,900);
+                w.show(); w.focus();
+                const js=s=>w.webContents.executeJavaScript(s);
+                await waitFor(()=>js("!!document.querySelector('[data-rac=tv]') && document.body.innerText.includes('RENÉ WEB')"));
+                await sleep(1800);
+                await shot(w,'01-Accueil');
+                try{
+                  await js("document.querySelector('[data-rac=zs]').click(); true");
+                  await waitFor(()=>js("!!document.getElementById('rwZSbox')"),8000);
+                  await shot(w,'02-Confidentialite');
+                  await js("document.getElementById('rwZSx').click(); true");
+                }catch(e){console.warn('Optional privacy screenshot:',e.message)}
+                try{
+                  await js("document.querySelector('[data-rac=lect]').click(); true");
+                  await waitFor(()=>js("Array.from(document.querySelectorAll('webview')).some(v=>{try{return /lecteur.html/.test(v.getURL())}catch(e){return false}})"),12000);
+                  await sleep(1800);
+                  await shot(w,'03-Lecteur');
+                }catch(e){console.warn('Optional player screenshot:',e.message)}
+                console.log('CAPTURE_OK');
+                E.app.exit(0);
+              }catch(e){console.error(e);E.app.exit(1)}
+            });
+            setTimeout(()=>{console.error('Capture timeout');E.app.exit(1)},120000).unref();
+          })();
+          '@ | Add-Content -Encoding utf8 main.js
+          node --check main.js
+          if ($LASTEXITCODE -ne 0) { throw 'Syntax error' }
+          $env:ELECTRON_ENABLE_LOGGING = '1'
+          $p = Start-Process -FilePath ".\node_modules\electron\dist\electron.exe" -ArgumentList @('.', '--force-device-scale-factor=1') -RedirectStandardOutput electron-stdout.txt -RedirectStandardError electron-stderr.txt -PassThru
+          if (!$p.WaitForExit(150000)) { Stop-Process -Id $p.Id -Force; throw 'Electron timed out' }
+          Get-Content electron-stdout.txt
+          Get-Content electron-stderr.txt -Tail 30
+          if ($p.ExitCode -ne 0) { throw "Electron failed: $($p.ExitCode)" }
+          if (!(Test-Path store-screenshots/01-Accueil.png)) { throw 'Home screenshot missing' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rene-Web-8.5.2-Captures-Store
+          path: store-screenshots/*.png
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: Capture-diagnostics
+          path: |
+            electron-stdout.txt
+            electron-stderr.txt
+            store-screenshots/*.png
+          if-no-files-found: ignore
