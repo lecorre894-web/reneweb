@@ -25,3 +25,6 @@ contextBridge.exposeInMainWorld('RW',{cherche:(q,m)=>ipcRenderer.invoke('cherche
 /*v7.0*/contextBridge.exposeInMainWorld('RWR',{lit:u=>ipcRenderer.invoke('rw-reserve-lit',u),n:()=>ipcRenderer.invoke('rw-reserve-n'),exporte:()=>ipcRenderer.send('rw-reserve-export')});
 
 /*v7.2*/contextBridge.exposeInMainWorld('RWW',{url:()=>ipcRenderer.invoke('rw-wb'),maj:()=>ipcRenderer.send('rw-wb-maj')});
+
+/*v8.4*/contextBridge.exposeInMainWorld('RWZ',{lit:()=>ipcRenderer.invoke('rw-zs-lit'),met:o=>ipcRenderer.invoke('rw-zs-met',o),vide:()=>ipcRenderer.invoke('rw-zs-vide')});try{if(ipcRenderer.sendSync('rw-zs-sync')){localStorage.removeItem('histo');localStorage.removeItem('rwOnglets')}}catch(e){}
+/*v8.4 tor*/contextBridge.exposeInMainWorld('RWTor',{etat:()=>ipcRenderer.invoke('rw-tor-etat'),ouvre:u=>ipcRenderer.invoke('rw-tor-ouvre',u),choisir:()=>ipcRenderer.invoke('rw-tor-choisir')});

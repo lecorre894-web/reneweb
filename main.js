@@ -1,5 +1,5 @@
 // René Web v3 — navigateur maison, sans Google : Bouclier (pubs, pisteurs, cookies tiers), HTTPS forcé, onglet privé, favoris, historique, téléchargements
-const {app,BrowserWindow,ipcMain,session,webContents}=require('electron');const path=require('path');const {spawn,execFile}=require('child_process');
+const {app,BrowserWindow,ipcMain,session,webContents}=require('electron');/*v8.4*/global.RW_ZS=(()=>{try{return JSON.parse(require('fs').readFileSync(require('path').join(app.getPath('userData'),'zone-sensible.json'),'utf8')).on===true}catch(e){return false}})();const path=require('path');const {spawn,execFile}=require('child_process');
 // ---------- DOUBLE ROBOT (explorateur + préchargeur) dans WSL ----------
 const wsl=(cmd,args=[])=>['-e','bash','-c',cmd,'_',...args];let robotProc=null;
 /*v8.1 René Robot en JavaScript*/const robotCherche=q=>Promise.resolve().then(()=>{try{return require('./robot.js').cherche(app.getPath('userData'),q)}catch(x){return 'muet (robot absent)'}});
@@ -40,7 +40,7 @@ function arme(ses){
   if(d.resourceType==='mainFrame'){
    if(httpsForce&&d.url.startsWith('http://')&&!/^(localhost|127\.|10\.|192\.168\.)/.test(h))return cb({redirectURL:'https://'+d.url.slice(7)});
    return cb({})}
-  if(!baisses.has(racine(page))&&estPisteur(h)){const id=d.webContentsId;compte.set(id,(compte.get(id)||0)+1);envoie(id);return cb({cancel:true})}
+  if(global.RW_BD&&d.resourceType==='image')return cb({cancel:true});if(!baisses.has(racine(page))&&estPisteur(h)){const id=d.webContentsId;compte.set(id,(compte.get(id)||0)+1);envoie(id);return cb({cancel:true})}
   cb({})});
  ses.webRequest.onBeforeSendHeaders({urls:['*://*/*']},(d,cb)=>{const H=d.requestHeaders;H['Sec-GPC']='1';H['DNT']='1';
   const page=hote(d.referrer||'');if(d.resourceType!=='mainFrame'&&page&&racine(page)!==racine(hote(d.url))&&!baisses.has(racine(page))&&!AUTH.test(hote(d.url))){delete H['Cookie'];delete H['cookie']}
@@ -337,11 +337,11 @@ ipcMain.handle('rw-cache',()=>{const fs=require('fs');const U=app.getPath('userD
  ipcMain.handle('rw-reserve-lit',(e,u)=>{try{if(!ok(u))return null;const f=fic(u),st=fs.statSync(f);return {html:zlib.inflateSync(fs.readFileSync(f)).toString('utf8'),date:st.mtimeMs}}catch(x){return null}});
  ipcMain.handle('rw-reserve-n',()=>{try{return fs.readdirSync(RES).length}catch(e){return 0}});
  const range=()=>{try{const L=fs.readdirSync(RES).map(n=>{const f=path.join(RES,n);return {f,t:fs.statSync(f).mtimeMs}});if(L.length>3000){L.sort((a,b)=>a.t-b.t).slice(0,L.length-2700).forEach(x=>{try{fs.unlinkSync(x.f)}catch(e){}})}}catch(e){}};
- app.on('web-contents-created',(e,wc)=>{if(wc.getType()!=='webview')return;wc.on('did-finish-load',async()=>{try{if(wc.session!==session.defaultSession)return;const u=wc.getURL();if(!ok(u))return;
+ app.on('web-contents-created',(e,wc)=>{if(wc.getType()!=='webview')return;wc.on('did-finish-load',async()=>{try{if(wc.session!==session.defaultSession||global.RW_ZS)return;const u=wc.getURL();if(!ok(u))return;
   fs.appendFile(VIS,u+'\n',()=>{});const h=await wc.executeJavaScript('document.documentElement.outerHTML');if(h&&h.length>500&&h.length<4e6)fs.writeFile(fic(u),zlib.deflateSync(Buffer.from('<!doctype html>'+h,'utf8')),()=>{})}catch(x){}})});
  const w=f=>f.replace(/^([A-Za-z]):\\/,(a,l)=>'/mnt/'+l.toLowerCase()+'/').replace(/\\/g,'/');
  const pont=()=>{try{require('./robot.js').pont(app.getPath('userData'),RES,VIS)}catch(e){}try{range()}catch(e){}};
- app.whenReady().then(()=>{setTimeout(pont,20000);setInterval(pont,15*60000)});ipcMain.on('rw-reserve-export',pont)}
+ app.whenReady().then(()=>{if(global.RW_ZS)return;setTimeout(pont,20000);setInterval(pont,15*60000)});ipcMain.on('rw-reserve-export',pont)}
 
 /*v7.2 WordBook : annuaire local sites/videos/TV/radio tenu par les robots*/
 {const WB=path.join(app.getPath('userData'),'wordbook.html');const w=f=>f.replace(/^([A-Za-z]):\\/,(a,l)=>'/mnt/'+l.toLowerCase()+'/').replace(/\\/g,'/');let enCours=false;
@@ -355,7 +355,7 @@ ipcMain.handle('rw-cache',()=>{const fs=require('fs');const U=app.getPath('userD
 
 /*v8.2 mises a jour automatiques depuis GitHub, avec notification Windows*/
 try{app.setAppUserModelId('org.reneweb.navigateur')}catch(e){}
-app.whenReady().then(()=>{try{if(!app.isPackaged)return;let U;try{U=require('electron-updater').autoUpdater}catch(e){return}
+app.whenReady().then(()=>{try{if(!app.isPackaged||global.RW_ZS)return;let U;try{U=require('electron-updater').autoUpdater}catch(e){return}
  U.autoDownload=true;U.autoInstallOnAppQuit=true;
  U.on('update-downloaded',i=>{try{const {Notification:N}=require('electron');let no=i.releaseNotes;if(Array.isArray(no))no=no.map(x=>x.note||'').join(' ');no=String(no||'').replace(/<[^>]+>/g,' ').replace(/[#*>`_-]+/g,' ').replace(/\s+/g,' ').trim();if(no.length>150)no=no.slice(0,147)+'…';const n=new N({title:'Nouvelle version disponible',body:'René Web '+i.version+(no?' — '+no:'')+'\nClique ici pour redémarrer et l’installer (sinon à la fermeture).'});n.on('click',()=>{try{U.quitAndInstall()}catch(e){}});n.show()}catch(e){}});
  const v=()=>U.checkForUpdates().catch(()=>{});setTimeout(v,30000);setInterval(v,6*3600000)}catch(e){}});
@@ -431,4 +431,26 @@ app.whenReady().then(()=>{try{if(!app.isPackaged)return;let U;try{U=require('ele
   if(p==='/cmd'&&req.method==='POST')return json(res,await commande(await corps(req)));
   envoie(res,404,'text/plain','')}catch(e){try{envoie(res,500,'text/plain','erreur')}catch(x){}}});
  srv.on('error',e=>{try{console.log('telecommande : port '+PORT+' indisponible ('+e.code+')')}catch(x){}});
- app.whenReady().then(()=>{cle(false);try{srv.listen(PORT,'0.0.0.0')}catch(e){}})}
+ app.whenReady().then(()=>{if(global.RW_ZS)return;cle(false);try{srv.listen(PORT,'0.0.0.0')}catch(e){}})}
+
+/*v8.4 mode zone sensible : moins de traces, rien ne parle au reseau sans demande*/{const fs=require('fs');const F=()=>path.join(app.getPath('userData'),'zone-sensible.json');
+ const lit=()=>{try{return JSON.parse(fs.readFileSync(F(),'utf8'))}catch(e){return {}}};global.RW_BD=lit().bd===true;
+ ipcMain.on('rw-zs-sync',e=>{e.returnValue=!!global.RW_ZS});
+ ipcMain.handle('rw-zs-lit',()=>({on:!!global.RW_ZS,bd:!!global.RW_BD}));
+ ipcMain.handle('rw-zs-met',(e,o)=>{const c=lit();if(o&&'bd' in o){c.bd=!!o.bd;global.RW_BD=c.bd}if(o&&'on' in o)c.on=!!o.on;try{fs.writeFileSync(F(),JSON.stringify(c))}catch(x){return false}if(o&&'on' in o&&c.on!==!!global.RW_ZS)setTimeout(()=>{app.relaunch();app.quit()},500);return true});
+ const vide=async()=>{const U=app.getPath('userData');try{const R=path.join(U,'reserve');for(const f of fs.readdirSync(R))try{fs.unlinkSync(path.join(R,f))}catch(x){}}catch(x){}try{fs.writeFileSync(path.join(U,'visites.txt'),'')}catch(x){}
+  try{await W.webContents.executeJavaScript("localStorage.removeItem('histo');0")}catch(x){}
+  for(const w of webContents.getAllWebContents()){try{if(/webtv\.html/.test(w.getURL()))await w.executeJavaScript("localStorage.removeItem('wtvHisto');histo=[];0")}catch(x){}}
+  for(const s of [session.defaultSession,session.fromPartition('prive')]){try{await s.clearStorageData({storages:['cookies','indexdb','serviceworkers','cachestorage','websql','filesystem','shadercache']});await s.clearCache();await s.clearHostResolverCache()}catch(x){}}return true};
+ ipcMain.handle('rw-zs-vide',()=>vide());
+ let fini=false;app.on('before-quit',e=>{if(!global.RW_ZS||fini)return;e.preventDefault();fini=true;vide().finally(()=>app.quit())})}
+
+/*v8.4 Tor Browser : René Web passe le relais au seul outil concu pour l anonymat*/{const fs=require('fs'),cp=require('child_process');const F=()=>path.join(app.getPath('userData'),'zone-sensible.json');
+ const lit=()=>{try{return JSON.parse(fs.readFileSync(F(),'utf8'))}catch(e){return {}}};
+ const cand=()=>{const H=process.env.USERPROFILE||require('os').homedir(),L=process.env.LOCALAPPDATA||'',P=[];const c=lit();if(c.torExe)P.push(c.torExe);
+  for(const b of ['Desktop','Bureau','OneDrive\\Desktop','OneDrive\\Bureau','Downloads','Téléchargements'])P.push(path.join(H,b,'Tor Browser','Browser','firefox.exe'));
+  if(L)P.push(path.join(L,'Tor Browser','Browser','firefox.exe'));for(const pf of [process.env.ProgramFiles,process.env['ProgramFiles(x86)']])if(pf)P.push(path.join(pf,'Tor Browser','Browser','firefox.exe'));return P};
+ const trouve=()=>cand().find(p=>{try{return fs.statSync(p).isFile()}catch(e){return false}})||null;
+ ipcMain.handle('rw-tor-etat',()=>({exe:trouve()}));
+ ipcMain.handle('rw-tor-ouvre',(e,u)=>{const x=trouve();if(!x)return 'absent';const A=/^https?:\/\//i.test(u||'')?[u]:[];try{cp.spawn(x,A,{cwd:path.dirname(x),detached:true,stdio:'ignore'}).unref();return 'ok'}catch(er){return 'erreur'}});
+ ipcMain.handle('rw-tor-choisir',async()=>{const {dialog}=require('electron');const r=await dialog.showOpenDialog(W,{title:'Où est Tor Browser ? Choisis Browser\\firefox.exe dans le dossier Tor Browser',properties:['openFile'],filters:[{name:'Tor Browser (firefox.exe)',extensions:['exe']}]});if(r.canceled||!r.filePaths[0])return null;const p=r.filePaths[0];if(!/firefox\.exe$/i.test(p)||!/tor browser/i.test(p))return 'refuse';const c=lit();c.torExe=p;try{fs.writeFileSync(F(),JSON.stringify(c))}catch(x){}return p})}
