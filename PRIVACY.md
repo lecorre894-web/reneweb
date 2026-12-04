@@ -1,0 +1,30 @@
+# Confidentialité — René Web / Privacy policy
+
+**René Web ne collecte aucune donnée personnelle.** Pas de compte, pas de télémétrie, pas de statistiques d'usage, pas de publicité. Rien n'est envoyé aux auteurs de René Web.
+
+## Connexions réseau faites automatiquement
+En plus des sites que vous visitez vous-même, René Web se connecte de lui-même à :
+
+| Service | Pourquoi | Quand |
+|---|---|---|
+| GitHub (github.com) | vérifier s'il existe une nouvelle version et la télécharger | 30 s après le lancement, puis toutes les 6 h |
+| iptv-org (github.io, githubusercontent.com) | listes publiques des chaînes TV | à l'ouverture de la TV et pour le WordBook (toutes les 6 h) |
+| radio-browser.info | annuaire public des radios | à l'ouverture de la radio et pour le WordBook |
+| flagcdn.com | petits drapeaux des pays | à l'affichage des chaînes |
+
+Ces services voient, comme tout site web, l'adresse IP de votre connexion. Leurs propres règles de confidentialité s'appliquent : [GitHub](https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement), [radio-browser](https://www.radio-browser.info), [flagpedia](https://flagpedia.net).
+
+## Seulement quand vous le demandez
+Paysages Bing (Microsoft), recherche YouTube (Google) depuis la télécommande, page spatiale (NASA JPL), robots explorateurs (sites qu'ils visitent, en respectant robots.txt).
+
+## Ce qui reste sur votre ordinateur
+Historique, favoris, réserve hors ligne, index des robots et réglages sont enregistrés uniquement sur votre ordinateur. La télécommande n'est accessible que sur votre réseau local, protégée par un code secret.
+
+## Tout désactiver
+Le **Mode zone sensible** (icône 🕊️ de l'accueil) coupe la vérification des mises à jour, la mise à jour automatique du WordBook, les robots automatiques et la télécommande, et efface cookies, cache et historique à la fermeture.
+
+## Désinstallation
+René Web se désinstalle depuis Paramètres Windows → Applications.
+
+---
+*English summary: René Web collects no personal data and has no telemetry. It automatically contacts GitHub (update checks), iptv-org, radio-browser.info and flagcdn.com (public channel, radio and flag lists). All of this can be turned off with the "Zone sensible" mode.*

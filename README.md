@@ -31,5 +31,11 @@ Certaines chaînes ne sont visibles que depuis leur pays.
 ## Construire soi-même
 Windows, Node.js 22 ou plus : `npm install` puis `npx electron-builder --win nsis`.
 
+## Confidentialité
+Aucune donnée personnelle collectée, aucune télémétrie : voir [PRIVACY.md](PRIVACY.md).
+
+## Code signing policy
+Voir [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md). Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org) (dès l acceptation du projet).
+
 ## Licence
 MIT — libre d'utiliser, copier, modifier et redistribuer.

@@ -1,0 +1,17 @@
+﻿René Web — licence et confidentialité
+
+LICENCE : MIT. Logiciel libre et gratuit : vous pouvez l'utiliser, le copier, le modifier et le redistribuer.
+
+CONFIDENTIALITÉ : René Web ne collecte aucune donnée personnelle. Pas de compte, pas de télémétrie, pas de publicité. Rien n'est envoyé aux auteurs.
+
+Connexions automatiques (en plus des sites que vous visitez) :
+- GitHub : vérification et téléchargement des mises à jour (30 s après le lancement, puis toutes les 6 h) ;
+- iptv-org (github.io) et radio-browser.info : listes publiques des chaînes TV et des radios ;
+- flagcdn.com : drapeaux des pays.
+Seulement à votre demande : paysages Bing, recherche YouTube, page spatiale (NASA), robots explorateurs.
+
+Vos données (historique, favoris, réglages) restent sur votre ordinateur. La télécommande n'est accessible que sur votre réseau local, protégée par un code secret ; Windows peut demander de l'autoriser sur le réseau.
+
+Tout peut être coupé avec le Mode zone sensible (icône de l'accueil).
+
+Politique complète : fichier PRIVACY.md du dépôt GitHub du projet.

@@ -1,5 +1,5 @@
 !macro customWelcomePage
-  !define MUI_WELCOMEPAGE_TITLE "Bienvenue dans René Web 8.5.0"
-  !define MUI_WELCOMEPAGE_TEXT "Navigateur gratuit, sans Google ni compte.$\r$\n$\r$\nNouveautés de cette version :$\r$\nRené Web 8.5.0$\r$\n- Lecteur (icône 📂 de l'accueil) : vidéos et musiques avec liste de lecture, aléatoire et répétition (MP4, WebM, MP3, M4A, OGG, WAV, FLAC…).$\r$\n- Lecteur PDF intégré.$\r$\n- Tableaux XLSX, XLS, ODS, CSV : feuilles, tri par colonne, filtre des lignes.$\r$\n- Glisse tes fichiers dans la fenêtre : ils restent sur ton ordinateur, rien n'est envoyé sur internet.$\r$\n$\r$\nSi René Web est déjà installé, il est mis à jour sur place : vos réglages sont conservés."
+  !define MUI_WELCOMEPAGE_TITLE "Bienvenue dans René Web 8.5.1"
+  !define MUI_WELCOMEPAGE_TEXT "Navigateur gratuit, sans Google ni compte.$\r$\n$\r$\nNouveautés de cette version :$\r$\nRené Web 8.5.1$\r$\n- Politique de confidentialité affichée pendant l'installation : aucune donnée personnelle collectée, aucune télémétrie.$\r$\n- Le Mode zone sensible coupe aussi la mise à jour automatique du WordBook.$\r$\n- Préparation de la signature numérique de l'installateur (SignPath Foundation) pour supprimer l'avertissement Windows.$\r$\n$\r$\n---$\r$\n[Code signing policy](https://github.com/lecorre894-web/reneweb/blob/main/CODE_SIGNING_POLICY.md) · [Confidentialité](https://github.com/lecorre894-web/reneweb/blob/main/PRIVACY.md)$\r$\n$\r$\nSi René Web est déjà installé, il est mis à jour sur place : vos réglages sont conservés."
   !insertmacro MUI_PAGE_WELCOME
 !macroend

@@ -347,7 +347,7 @@ ipcMain.handle('rw-cache',()=>{const fs=require('fs');const U=app.getPath('userD
 {const WB=path.join(app.getPath('userData'),'wordbook.html');const w=f=>f.replace(/^([A-Za-z]):\\/,(a,l)=>'/mnt/'+l.toLowerCase()+'/').replace(/\\/g,'/');let enCours=false;
  const maj=(n)=>{if(enCours)return;enCours=true;/*v8.0 robots JavaScript, sans WSL ni Python*/const lg=l=>{try{W?.webContents.send('robot-ligne','[📚] '+l)}catch(e){}};require('./robots.js').wordbook(app.getPath('userData'),__dirname,n||300,lg).catch(e=>lg('erreur '+e.message)).finally(()=>{enCours=false})};
  ipcMain.handle('rw-wb',()=>require('url').pathToFileURL(WB).href);ipcMain.on('rw-wb-maj',()=>maj(600));
- app.whenReady().then(()=>{setTimeout(()=>maj(300),90000);setInterval(()=>maj(300),6*3600000)})}
+ app.whenReady().then(()=>{if(global.RW_ZS)return;setTimeout(()=>maj(300),90000);setInterval(()=>maj(300),6*3600000)})}
 
 /*v7.9 flux du robot injecte dans la TV, sans chemin personnel*/app.on('web-contents-created',(e,wc)=>{wc.on('dom-ready',()=>{try{if(!/webtv\.html/.test(wc.getURL()))return;const f=path.join(app.getPath('userData'),'meilleurs-flux.js');const fs=require('fs');if(fs.existsSync(f))wc.executeJavaScript(fs.readFileSync(f,'utf8')+';0').catch(()=>{})}catch(x){}})});
 

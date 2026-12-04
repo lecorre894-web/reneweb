@@ -1,5 +1,4 @@
-## René Web 8.5.0
-- Lecteur (icône 📂 de l'accueil) : vidéos et musiques avec liste de lecture, aléatoire et répétition (MP4, WebM, MP3, M4A, OGG, WAV, FLAC…).
-- Lecteur PDF intégré.
-- Tableaux XLSX, XLS, ODS, CSV : feuilles, tri par colonne, filtre des lignes.
-- Glisse tes fichiers dans la fenêtre : ils restent sur ton ordinateur, rien n'est envoyé sur internet.
+## René Web 8.5.1
+- Politique de confidentialité affichée pendant l'installation : aucune donnée personnelle collectée, aucune télémétrie.
+- Le Mode zone sensible coupe aussi la mise à jour automatique du WordBook.
+- Préparation de la signature numérique de l'installateur (SignPath Foundation) pour supprimer l'avertissement Windows.
