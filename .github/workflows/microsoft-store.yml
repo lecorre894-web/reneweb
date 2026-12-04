@@ -1,0 +1,97 @@
+name: Microsoft Store APPX x64
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/microsoft-store.yml']
+  workflow_dispatch:
+    inputs:
+      source_tag:
+        description: 'Existing release tag (vX.Y.Z)'
+        required: true
+        default: 'v8.5.2'
+permissions:
+  contents: read
+jobs:
+  store:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      SOURCE_TAG: ${{ inputs.source_tag || 'v8.5.2' }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - name: Validate release tag
+        shell: pwsh
+        run: |
+          if ($env:SOURCE_TAG -notmatch '^v\d+\.\d+\.\d+$') { throw 'Invalid release tag' }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE_TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Configure Store edition in temporary checkout only
+        shell: pwsh
+        run: |
+          @'
+          const fs = require('fs');
+          const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          if ('v' + p.version !== process.env.SOURCE_TAG) throw Error('Version mismatch');
+          const path = 'main.js';
+          const src = fs.readFileSync(path, 'utf8');
+          const needle = "if(!app.isPackaged||global.RW_ZS)return;let U;";
+          if (src.split(needle).length !== 2) throw Error('Updater guard not found uniquely; review new release');
+          fs.writeFileSync(path, src.replace(needle, "if(true)return;let U;"));
+          p.build.win.target = ['appx'];
+          p.build.directories = {...p.build.directories, output: 'dist-store'};
+          p.build.artifactName = 'Rene-Web-${version}-x64.${ext}';
+          p.build.appx = {
+            identityName: 'ReneLeCorre.RenWeb',
+            publisher: 'CN=35405835-B143-478A-976E-570D9CAA4945',
+            publisherDisplayName: 'Rene Le Corre',
+            applicationId: 'RenWeb',
+            displayName: 'René Web',
+            electronUpdaterAware: false
+          };
+          delete p.build.publish;
+          delete p.build.nsis;
+          p.build.files.push('!dist-store/**');
+          fs.writeFileSync('package.json', JSON.stringify(p, null, 2));
+          '@ | Set-Content -Encoding utf8 configure-store.cjs
+          node configure-store.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Store configuration failed' }
+          Remove-Item configure-store.cjs
+          node --check main.js
+          if ($LASTEXITCODE -ne 0) { throw 'JavaScript syntax check failed' }
+      - name: Build APPX without publishing
+        run: npx --no-install electron-builder --win appx --x64 --publish never
+      - name: Verify package identity
+        shell: pwsh
+        run: |
+          $packages = @(Get-ChildItem dist-store -Filter *.appx -File)
+          if ($packages.Count -ne 1) { throw 'Expected exactly one APPX' }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [IO.Compression.ZipFile]::OpenRead($packages[0].FullName)
+          try {
+            $entry = $zip.GetEntry('AppxManifest.xml')
+            if (!$entry) { throw 'Manifest missing' }
+            $reader = [IO.StreamReader]::new($entry.Open())
+            try { [xml]$m = $reader.ReadToEnd() } finally { $reader.Dispose() }
+            $id = $m.Package.Identity
+            if ($id.Name -cne 'ReneLeCorre.RenWeb') { throw 'Identity mismatch' }
+            if ($id.Publisher -cne 'CN=35405835-B143-478A-976E-570D9CAA4945') { throw 'Publisher mismatch' }
+            if ($m.Package.Properties.PublisherDisplayName -cne 'Rene Le Corre') { throw 'Display publisher mismatch' }
+            if ($id.ProcessorArchitecture -ne 'x64') { throw 'Architecture mismatch' }
+            if ($id.Version -ne ($env:SOURCE_TAG.Substring(1) + '.0')) { throw 'Version mismatch' }
+            $m.Save((Join-Path $PWD 'dist-store/AppxManifest.xml'))
+          } finally { $zip.Dispose() }
+          Get-FileHash $packages[0].FullName -Algorithm SHA256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rene-Web-Store-x64
+          path: |
+            dist-store/*.appx
+            dist-store/AppxManifest.xml
+          if-no-files-found: error
