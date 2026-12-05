@@ -50,7 +50,8 @@
       "!ai-*-stderr.txt",
       "!AI-LAB.md",
       "!ai-http.mjs",
-      "!ai-http-test.mjs"
+      "!ai-http-test.mjs",
+      "!cloud/**"
     ],
     "win": {
       "target": "nsis",
