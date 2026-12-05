@@ -48,6 +48,11 @@ jobs:
           $r=Get-Content ai-report.json -Raw | ConvertFrom-Json
           if (!$r.success) { throw 'Report indicates failure' }
           if (!(Select-String -Path ai-stdout.txt -SimpleMatch 'PASS: navigation')) { throw 'Missing assertion output' }
+      - name: MCP stdio protocol integration test
+        shell: pwsh
+        run: |
+          node ai-mcp-test.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'MCP integration tests failed' }
       - name: Optional real public catalogue and website probe
         if: success()
         continue-on-error: true
