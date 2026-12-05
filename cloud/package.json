@@ -1,12 +1,13 @@
 {
   "name": "reneweb-cloud",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": "22.x"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2"
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "cheerio": "1.1.2"
   }
 }
