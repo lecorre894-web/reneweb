@@ -1,0 +1,45 @@
+name: WordBook worldwide image index
+on:
+  push:
+    branches: ['feature/reneweb-ai-bridge']
+    paths:
+      - '.github/workflows/wordbook-world-images.yml'
+      - 'cloud/build-wordbook-images.mjs'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Index public image references and declared licenses
+        run: node cloud/build-wordbook-images.mjs wordbook-image-data
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wordbook-world-images
+          path: wordbook-image-data/
+      - name: Save tested draft index on dedicated data branch
+        run: |
+          set -euo pipefail
+          git config user.name "WordBook catalogue builder"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin wordbook-image-data >/dev/null 2>&1; then
+            git fetch origin wordbook-image-data
+            git worktree add --detach /tmp/wordbook-images FETCH_HEAD
+          else
+            git worktree add --detach /tmp/wordbook-images HEAD
+            cd /tmp/wordbook-images
+            git switch --orphan wordbook-image-data
+            cd "$GITHUB_WORKSPACE"
+          fi
+          mkdir -p /tmp/wordbook-images/images
+          cp -a wordbook-image-data/. /tmp/wordbook-images/images/
+          cd /tmp/wordbook-images
+          git add images
+          if ! git diff --cached --quiet; then git commit -m "Update audited WordBook image draft"; fi
+          git push origin HEAD:refs/heads/wordbook-image-data
