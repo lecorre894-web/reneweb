@@ -16,6 +16,12 @@ assert.equal((await searchApproved({q:'reference'},async()=>({status:'accepted',
 assert.equal((await searchApproved({q:'absent'},async()=>({status:'accepted',entries:[reviewed]}))).entries.length,0);
 await assert.rejects(searchApproved({q:'x'.repeat(101)},async()=>({status:'accepted',entries:[reviewed]})));
 await assert.rejects(searchApproved({q:''},async()=>({status:'pending',entries:[reviewed]})));
+const taxonomy=executePublic('reneweb_public_wordbook_domains');
+assert.equal(taxonomy.domains.length,22);assert.equal(taxonomy.kinds.length,10);
+for(const d of taxonomy.domains){const p=normalize({...proposal,domain_id:d.id,subtopic:'Emerging discipline',knowledge_kind:'hypothesis'});assert.equal(p.domain_id,d.id);assert.equal(p.knowledge_kind,'hypothesis')}
+assert.throws(()=>normalize({...proposal,domain_id:'bad'}));assert.throws(()=>normalize({...proposal,knowledge_kind:'bad'}));
+assert.equal(normalize(proposal).domain_id,'interdisciplinary');
+assert.equal((await searchApproved({q:'reference',domain_id:'mathematics'},async()=>({status:'accepted',entries:[{...reviewed,domain_id:'mathematics'},{...reviewed,domain_id:'physics'}]}))).entries.length,1);
 const cap=executePublic('reneweb_public_capabilities');
 assert.equal(cap.authentication,'none');assert.equal(cap.publicOnly,true);assert.equal(cap.countries.length,8);
 const fr=executePublic('reneweb_public_catalog_search',{country:'FR',type:'tv',q:'Arte'});
@@ -33,7 +39,7 @@ try{
  assert.equal((await fetch(base+'/api/tools')).status,401);
  const bad=await fetch(base+'/api/public-mcp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify('x'.repeat(9000))});assert.equal(bad.status,400);
  await client.connect(new StreamableHTTPClientTransport(new URL(base+'/api/public-mcp')));
- const listed=(await client.listTools()).tools;assert.equal(listed.length,5);assert.equal(listed.find(x=>x.name==='reneweb_public_wordbook_contribute').annotations.readOnlyHint,false);
+ const listed=(await client.listTools()).tools;assert.equal(listed.length,6);assert.equal(listed.find(x=>x.name==='reneweb_public_wordbook_contribute').annotations.readOnlyHint,false);
  assert.equal((await fetch(base+'/api/wordbook-submit')).status,405);
  const invalid=await client.callTool({name:'reneweb_public_wordbook_contribute',arguments:{...proposal,source_url:'file:///etc/passwd'}});assert.equal(invalid.isError,true);
  const result=await client.callTool({name:'reneweb_public_catalog_search',arguments:{country:'FR',type:'tv',q:'Arte'}});
