@@ -4,17 +4,19 @@ on:
     branches: ['feature/reneweb-ai-bridge']
     paths:
       - '.github/workflows/wordbook-world-media.yml'
+      - 'cloud/build-wordbook-world.mjs'
+      - 'cloud/wordbook-youtube-seeds.json'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   inventory:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -25,3 +27,23 @@ jobs:
           name: wordbook-world-media
           path: wordbook-media-data/
           retention-days: 30
+      - name: Persist tested draft inventory on dedicated data branch
+        run: |
+          set -euo pipefail
+          git config user.name "WordBook catalogue builder"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin wordbook-media-data >/dev/null 2>&1; then
+            git fetch origin wordbook-media-data
+            git worktree add --detach /tmp/wordbook-data FETCH_HEAD
+          else
+            git worktree add --detach /tmp/wordbook-data HEAD
+            cd /tmp/wordbook-data
+            git switch --orphan wordbook-media-data
+            cd "$GITHUB_WORKSPACE"
+          fi
+          mkdir -p /tmp/wordbook-data/media
+          cp -a wordbook-media-data/. /tmp/wordbook-data/media/
+          cd /tmp/wordbook-data
+          git add media
+          if ! git diff --cached --quiet; then git commit -m "Update audited WordBook world media draft"; fi
+          git push origin HEAD:refs/heads/wordbook-media-data
