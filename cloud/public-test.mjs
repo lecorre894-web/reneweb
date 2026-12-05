@@ -39,7 +39,7 @@ try{
  assert.equal((await fetch(base+'/api/tools')).status,401);
  const bad=await fetch(base+'/api/public-mcp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify('x'.repeat(9000))});assert.equal(bad.status,400);
  await client.connect(new StreamableHTTPClientTransport(new URL(base+'/api/public-mcp')));
- const listed=(await client.listTools()).tools;assert.equal(listed.length,6);assert.equal(listed.find(x=>x.name==='reneweb_public_wordbook_contribute').annotations.readOnlyHint,false);
+ const listed=(await client.listTools()).tools;assert.equal(listed.length,8);assert.equal(listed.find(x=>x.name==='reneweb_public_wordbook_contribute').annotations.readOnlyHint,false);
  assert.equal((await fetch(base+'/api/wordbook-submit')).status,405);
  const invalid=await client.callTool({name:'reneweb_public_wordbook_contribute',arguments:{...proposal,source_url:'file:///etc/passwd'}});assert.equal(invalid.isError,true);
  const result=await client.callTool({name:'reneweb_public_catalog_search',arguments:{country:'FR',type:'tv',q:'Arte'}});
