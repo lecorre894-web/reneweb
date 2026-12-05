@@ -1,0 +1,49 @@
+name: Internationalisation validation
+on:
+  push:
+    branches: ['feature/reneweb-8.6-international']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax, languages and regional catalog tests
+        shell: pwsh
+        run: |
+          @'
+          const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+          const r=require('./rw-international.js');
+          for(const [locale,lang,country] of [['fr-FR','fr','FR'],['en-GB','en','GB'],['en-US','en','US'],['en-CA','en','CA'],['de-DE','de','DE'],['es-ES','es','ES'],['it-IT','it','IT'],['pt-PT','pt','PT'],['ja-JP','ja','JP']]){
+            assert.deepEqual(r.resolve(locale),{lang,country});
+          }
+          assert.deepEqual(r.resolve('fr-FR','fr','US'),{lang:'fr',country:'US'});
+          assert.deepEqual(r.resolve('en-US','de','GB'),{lang:'de',country:'GB'});
+          assert.deepEqual(r.resolve('fr-FR','','','CA'),{lang:'fr',country:'CA'});
+          assert.deepEqual(r.resolve('en-GB','fr','','US'),{lang:'fr',country:'US'});
+          for(const lang of Object.keys(r.languages)){
+            for(const k of r.keys)assert.ok(r.translator(lang)(k).length>0);
+            assert.equal(r.translator(lang)('YouTube'),'YouTube');
+          }
+          assert.equal(r.translator('en')('Accueil'),'Home');
+          assert.equal(r.translator('ja')('Monde'),'世界');
+          const rows=[{cc:'FR',no:1},{cc:'GB',no:2},{cc:'US',no:3},{cc:'GB',no:4}];
+          assert.deepEqual(r.prioritize(rows,'GB').map(x=>x.no),[2,4,1,3]);
+          assert.deepEqual(rows.map(x=>x.no),[1,2,3,4]);
+          for(const file of ['main.js','preload.js','rw-international.js'])new vm.Script(fs.readFileSync(file,'utf8'),{filename:file});
+          for(const file of ['index.html','webtv.html']){
+            const html=fs.readFileSync(file,'utf8');
+            let n=0;
+            for(const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)){if(m[1].trim()){new vm.Script(m[1],{filename:file+':script'+(++n)})}}
+            assert.ok(n>0);
+            assert.ok(html.includes('rw-international.js'));
+          }
+          console.log('PASS: syntax, locale, independent country, dictionary and stable channel ranking');
+          '@ | Set-Content -Encoding utf8 test-intl.cjs
+          node test-intl.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Internationalisation test failed' }
