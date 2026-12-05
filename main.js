@@ -357,7 +357,7 @@ ipcMain.handle('rw-cache',()=>{const fs=require('fs');const U=app.getPath('userD
 try{app.setAppUserModelId('org.reneweb.navigateur')}catch(e){}
 app.whenReady().then(()=>{try{if(!app.isPackaged||global.RW_ZS)return;let U;try{U=require('electron-updater').autoUpdater}catch(e){return}
  U.autoDownload=true;U.autoInstallOnAppQuit=true;
- U.on('update-downloaded',i=>{try{const {Notification:N}=require('electron');let no=i.releaseNotes;if(Array.isArray(no))no=no.map(x=>x.note||'').join(' ');no=String(no||'').replace(/<[^>]+>/g,' ').replace(/[#*>`_-]+/g,' ').replace(/\s+/g,' ').trim();if(no.length>150)no=no.slice(0,147)+'…';const n=new N({title:'Nouvelle version disponible',body:'René Web '+i.version+(no?' — '+no:'')+'\nClique ici pour redémarrer et l’installer (sinon à la fermeture).'});n.on('click',()=>{try{U.quitAndInstall()}catch(e){}});n.show()}catch(e){}});
+ U.on('update-downloaded',i=>{try{const {Notification:N}=require('electron');let no=i.releaseNotes;if(Array.isArray(no))no=no.map(x=>x.note||'').join(' ');no=String(no||'').replace(/<[^>]+>/g,' ').replace(/[#*>`_-]+/g,' ').replace(/\s+/g,' ').trim();if(no.length>150)no=no.slice(0,147)+'…';const n=new N({title:require('./rw-international.js').translator(require('./rw-international.js').resolve(app.getLocale()).lang)('Nouvelle version disponible'),body:'René Web '+i.version+(no?' — '+no:'')+'\n'+require('./rw-international.js').translator(require('./rw-international.js').resolve(app.getLocale()).lang)('Clique ici pour redémarrer et l’installer (sinon à la fermeture).')});n.on('click',()=>{try{U.quitAndInstall()}catch(e){}});n.show()}catch(e){}});
  const v=()=>U.checkForUpdates().catch(()=>{});setTimeout(v,30000);setInterval(v,6*3600000)}catch(e){}});
 
 /*v8.3 telecommande René Web : QR code, meme Wi-Fi, aucune appli, aucun compte*/{const http=require('http'),os=require('os'),fs=require('fs'),crypto=require('crypto');const PORT=8740;
@@ -423,7 +423,7 @@ app.whenReady().then(()=>{try{if(!app.isPackaged||global.RW_ZS)return;let U;try{
  const srv=http.createServer(async(req,res)=>{try{const U=new URL(req.url,'http://x');const p=U.pathname;
   if(p==='/qr'||p==='/qr/neuf'){if(!local(req))return envoie(res,403,'text/plain','interdit');if(p==='/qr/neuf'){if(req.method!=='POST')return envoie(res,405,'text/plain','');cle(true);return json(res,1)}return envoie(res,200,'text/html; charset=utf-8',pageQR())}
   if(!K||U.searchParams.get('k')!==K)return envoie(res,403,'application/json','{"err":"code"}');
-  if(p==='/t')return envoie(res,200,'text/html; charset=utf-8',fs.readFileSync(path.join(__dirname,'telecommande.html')));
+  if(p==='/t')return envoie(res,200,'text/html; charset=utf-8',fs.readFileSync(path.join(__dirname,'telecommande.html'),'utf8').replace('/*__RW_INTL_INLINE__*/',()=>fs.readFileSync(path.join(__dirname,'rw-international.js'),'utf8').replace(/<\/script/gi,'<\\/script')));
   if(p==='/etat')return json(res,await etat());
   if(p==='/cherche'){const w=await tv(!tvWc());return json(res,(await tvJs(w,'cherche',U.searchParams.get('q')))||[])}
   if(p==='/yt'){let L=[];const q=U.searchParams.get('q')||'';try{L=await ytCherche(q)}catch(e){}if(!L.length)L=await ytCache(q);if(L.length){YT=L;YI=-1}return json(res,{L})}
