@@ -28,7 +28,7 @@ export function executePublic(name,args={}){
  if(name==='reneweb_public_wordbook_domains'){valid(args,[]);return wordbookTaxonomy;}
  if(name==='reneweb_public_capabilities'){
   valid(args,[]);
-  return {version:'0.7.0-public',authentication:'none',publicOnly:true,wordbookContributions:'voluntary_pending_review',wordbookDomains:wordbookTaxonomy.domains.length,openSubtopics:true,wordbookKnowledge:'source_audit_two_eligible_model_families_explicit_moderation',generatedAt:snapshot.generatedAt,countries,availabilityVerified:false,electron:false,pico:false,livePlayback:false,website:'https://reneweb-ai-bridge.vercel.app/open/index.html',sources:['IPTV-org','Radio Browser']};
+  return {version:'0.6.1-public',authentication:'none',publicOnly:true,wordbookContributions:'voluntary_pending_review',wordbookDomains:wordbookTaxonomy.domains.length,openSubtopics:true,wordbookKnowledge:'source_audit_two_eligible_model_families_explicit_moderation',generatedAt:snapshot.generatedAt,countries,availabilityVerified:false,electron:false,pico:false,livePlayback:false,website:'https://reneweb-ai-bridge.vercel.app/open/index.html',sources:['IPTV-org','Radio Browser']};
  }
  if(name==='reneweb_public_catalog_search'){
   valid(args,['country','q','type']);const {country,q='',type='all'}=args;
@@ -61,7 +61,7 @@ export default async function handler(req,res){
  active++;count++;
  try{
   const data=await read(req);
-  const rpc=new Server({name:'reneweb-public',version:'0.7.0'},{capabilities:{tools:{}}});
+  const rpc=new Server({name:'reneweb-public',version:'0.6.1'},{capabilities:{tools:{}}});
   rpc.setRequestHandler(ListToolsRequestSchema,async()=>({tools:schemas}));
   rpc.setRequestHandler(CallToolRequestSchema,async r=>{try{return {content:[{type:'text',text:JSON.stringify(r.params.name==='reneweb_public_wordbook_contribute'?await submitContribution(r.params.arguments||{}).catch(e=>{throw Error(/^(Invalid|Use a public|Do not submit)/.test(e.message)?e.message:'WordBook temporarily unavailable')}):r.params.name==='reneweb_public_wordbook_knowledge'?await searchApproved(r.params.arguments||{}).catch(e=>{throw Error(e.message==='Invalid query'?e.message:'WordBook temporarily unavailable')}):executePublic(r.params.name,r.params.arguments||{}))}]}}catch(e){return {content:[{type:'text',text:e.message}],isError:true}}});
   const transport=new StreamableHTTPServerTransport({sessionIdGenerator:undefined,enableJsonResponse:true});
