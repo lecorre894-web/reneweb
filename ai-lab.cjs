@@ -17,9 +17,9 @@ const catalogs=new Set(['iptv-org.github.io','de1.api.radio-browser.info','de2.a
 const fixtureHost='https://rw-fixture.test';
 const defaultJob=[{op:'web.open',url:'https://example.com/'},{op:'web.read'},{op:'catalog.search',q:'Fixture',country:'GB'},{op:'wordbook.search',q:'Fixture'},{op:'media.play_fixture'},{op:'pico.status'}];
 const windows=new Set(), results=[];
-let web, tv, book, seq=0, busy=false;
+let web, tv, book, seq=0, tvCountry=null;
 const validWeb=u=>{try{const x=new URL(u);return allowedWeb.has(x.origin)&&!x.username&&!x.password&&!x.search&&!x.hash&&x.pathname.length<500}catch(e){return false}};
-const fixtureM3U='#EXTM3U\n#EXTINF:-1 tvg-id="FixtureTV.uk" group-title="General",Fixture TV UK\n'+fixtureHost+'/sample.m3u8\n#EXTINF:-1 tvg-id="FixtureFrance.fr" group-title="General",Fixture TV FR\n'+fixtureHost+'/sample.m3u8\n';
+const fixtureM3U='#EXTM3U\n#EXTINF:-1 tvg-id="FixtureTV.gb" group-title="General",Fixture TV UK\n'+fixtureHost+'/sample.m3u8\n#EXTINF:-1 tvg-id="FixtureFrance.fr" group-title="General",Fixture TV FR\n'+fixtureHost+'/sample.m3u8\n';
 const radioFixture=[{name:'Fixture Radio UK',url_resolved:fixtureHost+'/sample.m3u8',countrycode:'GB',favicon:''}];
 function response(body,type='text/plain'){return new Response(body,{status:200,headers:{'Content-Type':type,'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'}})}
 function fileResponse(req){
@@ -65,7 +65,8 @@ function windowFor(kind){
 }
 async function tvPage(country='GB'){
  if(!/^[A-Z]{2}$/.test(country))throw Error('Invalid country');
- if(!tv||tv.isDestroyed()){tv=windowFor('tv');await tv.loadURL(pathToFileURL(path.join(root,'webtv.html')).href+'?rwlang=en&rwcountry='+country)}
+ if(tv&&!tv.isDestroyed()&&tvCountry!==country)tv.destroy();
+ if(!tv||tv.isDestroyed()){tvCountry=country;tv=windowFor('tv');await tv.loadURL(pathToFileURL(path.join(root,'webtv.html')).href+'?rwlang=en&rwcountry='+country)}
  await wait(()=>tv.webContents.executeJavaScript("typeof TV!=='undefined' && typeof RADIO!=='undefined' && TV.length>0 && !!document.querySelector('#liste .carte')"),'WebTV catalogue',45000);
  return tv;
 }
@@ -91,8 +92,8 @@ async function execute(c){
  switch(c.op){
  case 'web.open':
    if(!validWeb(c.url))throw Error('URL outside public allowlist');
-   if(!web||web.isDestroyed())web=windowFor('web');
-   if(mode==='fixture')await web.webContents.session.protocol.handle('https',req=>response('<!doctype html><title>René Web AI fixture</title><h1>René Web AI bridge</h1><p>Deterministic navigation test.</p>','text/html'));
+   if(!web||web.isDestroyed()){web=windowFor('web');
+   if(mode==='fixture')web.webContents.session.protocol.handle('https',req=>response('<!doctype html><title>René Web AI fixture</title><h1>René Web AI bridge</h1><p>Deterministic navigation test.</p>','text/html'));}
    await web.loadURL(c.url);return {url:web.webContents.getURL(),title:web.webContents.getTitle(),source:mode};
  case 'web.read':
    if(!web||web.isDestroyed())throw Error('Open a public page first');
