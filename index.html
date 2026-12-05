@@ -588,4 +588,49 @@ const render=rend;rend=function(){render.apply(this,arguments);chrome()};
 R.mount(document.getElementById('barre'),()=>{rend();if(vue==='menu')menu();for(const o of O){if(o.type!=='web')continue;try{const u=o.el.getURL(),v=R.url(u);if(v!==u&&/^file:/.test(u))o.el.loadURL(v)}catch(e){}}});
 chrome();rend();
 })();
+
+/* Images: isolated tab, adjacent to WordBook; reuse only a matching privacy mode. */
+;(()=>{
+ const button=document.createElement('button');
+ button.id='bImages';
+ const names={fr:'Images',en:'Images',de:'Bilder',es:'Imágenes',it:'Immagini',pt:'Imagens',ja:'画像'};
+ function label(){const title=names[RWIntl.lang]||names.fr;button.textContent='🖼 '+title;button.title=title;button.setAttribute('aria-label',title)}
+ label();
+ const ref=document.getElementById('bWB');
+ if(ref)ref.after(button);else document.getElementById('bMenu').before(button);
+ const target=new URL('images.html',location.href);
+ const isImageTab=o=>{try{const u=new URL(urlDe(o));return u.protocol===target.protocol&&u.pathname===target.pathname&&u.host===target.host}catch{return false}};
+ button.onclick=()=>{
+  const prive=cur?.prive===true;
+  const existing=O.find(o=>o.type==='web'&&o.prive===prive&&isImageTab(o));
+  if(existing){montre(existing);return}
+  const u=new URL(target.href);u.searchParams.set('rwlang',RWIntl.lang);
+  const o=onglet('web',u.href,prive);o.titre=names[RWIntl.lang]||names.fr;rend();
+ };
+ const render=rend;rend=function(){render.apply(this,arguments);label()};
+})();
+
+/* Shopping: separate tab, reuse only the matching privacy mode. */
+;(()=>{
+ const button=document.createElement('button');button.id='bShopping';
+ const names={fr:'Shopping',en:'Shopping',de:'Shopping',es:'Compras',it:'Shopping',pt:'Compras',ja:'ショッピング'};
+ function label(){const title=names[RWIntl.lang]||names.fr;button.textContent='🛒 '+title;button.title=title;button.setAttribute('aria-label',title)}
+ label();document.getElementById('bImages').after(button);
+ const target=new URL('shopping.html',location.href);
+ function matches(o){try{const u=new URL(urlDe(o));return u.protocol===target.protocol&&u.host===target.host&&u.pathname===target.pathname}catch{return false}}
+ button.onclick=()=>{
+  const prive=cur?.prive===true,existing=O.find(o=>o.type==='web'&&o.prive===prive&&matches(o));
+  if(existing){montre(existing);return}
+  const u=new URL(target.href);u.searchParams.set('rwlang',RWIntl.lang);u.searchParams.set('rwcountry',RWIntl.country);
+  const o=onglet('web',u.href,prive);o.titre=names[RWIntl.lang]||names.fr;rend();
+ };
+ const render=rend;rend=function(){render.apply(this,arguments);label()};
+})();
+
+/* World WordBook hub, without replacing the local WordBook. */
+;(()=>{
+ const b=document.createElement('button');b.id='bWBWorld';b.textContent='🌍';b.title='WordBook mondial — médias, IA et connaissances';b.setAttribute('aria-label',b.title);document.getElementById('bWB').after(b);
+ const u=new URL('wordbook-world.html',location.href);
+ b.onclick=()=>{const p=cur?.prive===true;const old=O.find(o=>o.type==='web'&&o.prive===p&&(()=>{try{const x=new URL(urlDe(o));return x.protocol===u.protocol&&x.host===u.host&&x.pathname===u.pathname}catch{return false}})());if(old)montre(old);else onglet('web',u.href,p)};
+})();
 </script></html>
