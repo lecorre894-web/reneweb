@@ -92,4 +92,5 @@ jobs:
         with:
           node-version: 22
       - run: npm install --prefix cloud
+      - run: node --check cloud/connect.js
       - run: node cloud/test.mjs
