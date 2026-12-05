@@ -1,0 +1,42 @@
+name: WordBook cross-model review experiment
+on:
+  push:
+    branches: ['feature/reneweb-ai-bridge']
+    paths:
+      - '.github/workflows/wordbook-review.yml'
+      - 'cloud/wordbook-review-test.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ['qwen3:1.7b','gemma3:1b']
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --prefix cloud
+      - name: Install Ollama in isolated runner
+        run: |
+          curl -fsSL https://ollama.com/install.sh -o /tmp/ollama-install.sh
+          sh /tmp/ollama-install.sh
+          if ! curl -fsS http://127.0.0.1:11434/api/version; then
+            OLLAMA_HOST=127.0.0.1:11434 ollama serve > /tmp/ollama.log 2>&1 &
+          fi
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:11434/api/version && break; sleep 1; done
+          curl -fsS http://127.0.0.1:11434/api/version
+      - name: Identify model and review public source
+        env:
+          RW_REVIEW_MODEL: ${{ matrix.model }}
+        run: |
+          ollama pull "$RW_REVIEW_MODEL"
+          ollama list
+          node cloud/wordbook-review-test.mjs
