@@ -11,3 +11,14 @@ for(const x of links(hostile,'FR')){const u=new URL(x.url);assert.ok(!u.searchPa
 const html=fs.readFileSync('index.html','utf8');assert.equal((html.match(/button.id='bShopping'/g)||[]).length,1);
 for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))if(m[1].trim())new vm.Script(m[1]);
 console.log('PASS: shopping URL encoding, market filters, no affiliate parameters, injection control and toolbar syntax; merchant pages not fetched');
+
+const world=require('./rw-wordbook-world.js'),sandbox={window:{}};
+vm.runInNewContext(fs.readFileSync('rw-world-manifest.js','utf8'),sandbox);
+const manifest=sandbox.window.RW_WORLD_MANIFEST;
+assert.equal(manifest.counts.tv,29761);assert.equal(manifest.counts.radio,70226);
+assert.equal(manifest.countries.length-1,243);
+assert.equal(world.pathFor('radio','francophone',manifest),'francophone-radio.json');
+assert.throws(()=>world.pathFor('radio','../',manifest));
+assert.equal(world.filter([{name:'Télévision France',languages:['fra']}],'television france').length,1);
+assert.equal(world.safe('javascript:alert(1)'),'');
+console.log('PASS: WordBook worldwide manifest, query filtering and path safety');
