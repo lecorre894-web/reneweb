@@ -23,6 +23,9 @@ try{
  const h={Authorization:'Bearer '+token,'Content-Type':'application/json'};
  assert.equal((await fetch(base+'/api/health')).status,200);
  assert.equal((await fetch(base+'/api/tools',{headers:h})).status,200);
+ for(const route of ['/api/tools?rwroute=tools','/api/gateway?rwroute=tools']){const r=await fetch(base+route,{headers:h});assert.equal(r.status,200);assert.equal((await r.json()).tools.length,2)}
+ for(const route of ['/api/tools?rwroute=mcp','/api/tools?rwroute=tools&rwroute=tools','/api/tools?rwroute=tools&bad=1'])assert.equal((await fetch(base+route,{headers:h})).status,400);
+ assert.equal((await fetch(base+'/api/tools?rwroute=tools')).status,401);
  const cap=await fetch(base+'/api/tools/reneweb_cloud_capabilities',{method:'POST',headers:h,body:'{}'});
  assert.equal(cap.status,200);assert.equal((await cap.json()).electron,false);
  assert.equal((await fetch(base+'/api/tools',{headers:{...h,Origin:'https://evil.example'}})).status,403);
