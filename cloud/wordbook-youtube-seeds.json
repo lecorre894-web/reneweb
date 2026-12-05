@@ -1,0 +1,49 @@
+{
+  "version": "youtube-reference-v1",
+  "channels": [
+    {
+      "name": "France 24",
+      "url": "https://www.youtube.com/channel/UCCCPCZNChQdGa9EkATeye4g",
+      "language": "fr",
+      "scope": "channel_reference_not_complete_inventory"
+    },
+    {
+      "name": "TV5MONDE Info",
+      "url": "https://www.youtube.com/channel/UCzKH70qfN_yuXq3s91fdwmg",
+      "language": "fr",
+      "scope": "channel_reference_not_complete_inventory"
+    },
+    {
+      "name": "RFI",
+      "url": "https://www.youtube.com/channel/UCm4fSpMpPIZ9z6KHoezLUAg",
+      "language": "fr",
+      "scope": "channel_reference_not_complete_inventory"
+    },
+    {
+      "name": "ARTE",
+      "url": "https://www.youtube.com/channel/UCwI-JbGNsojunnHbFAc0M4Q",
+      "language": "fr",
+      "scope": "channel_reference_not_complete_inventory"
+    },
+    {
+      "name": "RTI Officiel",
+      "url": "https://www.youtube.com/@rtici225",
+      "language": "fr",
+      "scope": "channel_reference_not_complete_inventory"
+    },
+    {
+      "name": "Radio-Canada Info",
+      "url": "https://www.youtube.com/@RadioCanadaInfo",
+      "language": "fr",
+      "scope": "channel_reference_not_complete_inventory"
+    },
+    {
+      "name": "RTS Info",
+      "url": "https://www.youtube.com/@RTSinfo",
+      "language": "fr",
+      "scope": "channel_reference_not_complete_inventory"
+    }
+  ],
+  "videos": [],
+  "scope": "Public channel references, not an exhaustive video catalogue. No automated scraping or media copying. Future individual public video references may be proposed via WordBook and reviewed."
+}
