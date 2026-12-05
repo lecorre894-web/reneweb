@@ -1,0 +1,208 @@
+{
+  "version": "wordbook-domains-v1",
+  "domains": [
+    {
+      "id": "mathematics",
+      "fr": "Mathématiques et logique",
+      "en": "Mathematics and logic",
+      "evidence": "exact_proof",
+      "examples": "Calcul, algèbre, géométrie, statistiques, logique"
+    },
+    {
+      "id": "physics",
+      "fr": "Physique",
+      "en": "Physics",
+      "evidence": "measurement",
+      "examples": "Mécanique, quantique, relativité, thermodynamique"
+    },
+    {
+      "id": "chemistry",
+      "fr": "Chimie",
+      "en": "Chemistry",
+      "evidence": "measurement",
+      "examples": "Chimie organique, analytique, matériaux"
+    },
+    {
+      "id": "astronomy",
+      "fr": "Astronomie et espace",
+      "en": "Astronomy and space",
+      "evidence": "measurement",
+      "examples": "Astrophysique, cosmologie, exploration spatiale"
+    },
+    {
+      "id": "earth_environment",
+      "fr": "Terre, climat et environnement",
+      "en": "Earth, climate and environment",
+      "evidence": "measurement",
+      "examples": "Géologie, climatologie, océanographie, écologie"
+    },
+    {
+      "id": "biology",
+      "fr": "Biologie et sciences du vivant",
+      "en": "Biology and life sciences",
+      "evidence": "measurement",
+      "examples": "Génétique, zoologie, botanique, évolution"
+    },
+    {
+      "id": "health",
+      "fr": "Médecine et santé",
+      "en": "Medicine and health",
+      "evidence": "clinical_evidence",
+      "examples": "Médecine, santé publique, pharmacologie, nutrition"
+    },
+    {
+      "id": "computing",
+      "fr": "Informatique et intelligence artificielle",
+      "en": "Computing and AI",
+      "evidence": "reproduction",
+      "examples": "Algorithmique, logiciels, réseaux, IA, cybersécurité"
+    },
+    {
+      "id": "engineering",
+      "fr": "Ingénierie et technologies",
+      "en": "Engineering and technology",
+      "evidence": "reproduction",
+      "examples": "Énergie, électronique, mécanique, robotique"
+    },
+    {
+      "id": "agriculture",
+      "fr": "Agriculture et alimentation",
+      "en": "Agriculture and food",
+      "evidence": "measurement",
+      "examples": "Agronomie, élevage, aquaculture, alimentation"
+    },
+    {
+      "id": "economics",
+      "fr": "Économie et finance",
+      "en": "Economics and finance",
+      "evidence": "dated_source",
+      "examples": "Économie, comptabilité, marchés, monnaie"
+    },
+    {
+      "id": "law",
+      "fr": "Droit et institutions",
+      "en": "Law and institutions",
+      "evidence": "jurisdiction_date",
+      "examples": "Droit, administration, normes, institutions"
+    },
+    {
+      "id": "history",
+      "fr": "Histoire et archéologie",
+      "en": "History and archaeology",
+      "evidence": "source_context",
+      "examples": "Archives, chronologie, civilisations, patrimoine"
+    },
+    {
+      "id": "geography",
+      "fr": "Géographie et territoires",
+      "en": "Geography and territories",
+      "evidence": "dated_source",
+      "examples": "Cartographie, démographie, géopolitique"
+    },
+    {
+      "id": "social_sciences",
+      "fr": "Sciences humaines et sociales",
+      "en": "Humanities and social sciences",
+      "evidence": "source_context",
+      "examples": "Sociologie, psychologie, anthropologie, politique"
+    },
+    {
+      "id": "philosophy",
+      "fr": "Philosophie, éthique et religions",
+      "en": "Philosophy, ethics and religions",
+      "evidence": "interpretation",
+      "examples": "Épistémologie, morale, métaphysique, traditions"
+    },
+    {
+      "id": "language",
+      "fr": "Langues et linguistique",
+      "en": "Languages and linguistics",
+      "evidence": "source_context",
+      "examples": "Grammaire, traduction, lexicographie"
+    },
+    {
+      "id": "arts",
+      "fr": "Arts, littérature et culture",
+      "en": "Arts, literature and culture",
+      "evidence": "interpretation",
+      "examples": "Musique, cinéma, littérature, arts visuels"
+    },
+    {
+      "id": "education",
+      "fr": "Éducation et pédagogie",
+      "en": "Education and pedagogy",
+      "evidence": "source_context",
+      "examples": "Apprentissage, didactique, formation"
+    },
+    {
+      "id": "society_daily",
+      "fr": "Vie quotidienne, métiers et loisirs",
+      "en": "Everyday life, occupations and leisure",
+      "evidence": "source_context",
+      "examples": "Artisanat, sport, cuisine, transport, habitat"
+    },
+    {
+      "id": "media_information",
+      "fr": "Médias et information",
+      "en": "Media and information",
+      "evidence": "dated_source",
+      "examples": "Journalisme, radio, télévision, documentation"
+    },
+    {
+      "id": "interdisciplinary",
+      "fr": "Interdisciplinaire et nouveaux domaines",
+      "en": "Interdisciplinary and emerging domains",
+      "evidence": "source_context",
+      "examples": "Tout autre champ, y compris les disciplines émergentes"
+    }
+  ],
+  "kinds": [
+    {
+      "id": "fact",
+      "fr": "Fait vérifiable"
+    },
+    {
+      "id": "definition",
+      "fr": "Définition"
+    },
+    {
+      "id": "measurement",
+      "fr": "Mesure ou observation"
+    },
+    {
+      "id": "theorem",
+      "fr": "Théorème ou démonstration"
+    },
+    {
+      "id": "method",
+      "fr": "Méthode ou protocole"
+    },
+    {
+      "id": "hypothesis",
+      "fr": "Hypothèse"
+    },
+    {
+      "id": "interpretation",
+      "fr": "Interprétation ou opinion"
+    },
+    {
+      "id": "historical",
+      "fr": "Information historique"
+    },
+    {
+      "id": "regulatory",
+      "fr": "Règle ou texte juridique"
+    },
+    {
+      "id": "reference",
+      "fr": "Référence documentaire"
+    }
+  ],
+  "rules": {
+    "openSubtopics": true,
+    "unclassifiedLegacy": "interdisciplinary",
+    "defaultKind": "fact",
+    "clinicalLegalFinancial": "specialist review before publication; no personalized advice",
+    "hypothesesAndInterpretations": "must stay explicitly labelled; not established facts"
+  }
+}
