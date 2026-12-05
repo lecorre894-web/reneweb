@@ -68,6 +68,8 @@ async function read(req){
 }
 export default async function handler(req,res){
  const u=new URL(req.url,'https://reneweb.invalid');
+ // Vercel rewrites may expose the destination instead of the original path.
+ if(u.pathname==='/api/gateway'&&u.searchParams.has('rwroute')){const route=u.searchParams.get('rwroute');if(!/^[a-zA-Z0-9_/-]+$/.test(route))return json(res,400,{error:'Invalid route'});u.pathname='/api/'+route;u.searchParams.delete('rwroute')}
  // No browser cross-origin access. CLI/agent clients send no Origin.
  if(req.headers.origin)return json(res,403,{error:'Browser origin not allowed'});
  if(req.method==='GET'&&u.pathname==='/api/health')return json(res,200,{service:'René Web AI Bridge Cloud',version,configured:/^[a-f0-9]{64}$/i.test(process.env.RW_CLOUD_TOKEN||''),electron:false,pico:false});
