@@ -1,0 +1,73 @@
+name: René Web AI bridge laboratory
+on:
+  push:
+    branches: ['feature/reneweb-ai-bridge']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  laboratory:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Prepare synthetic HLS test stream
+        shell: pwsh
+        run: |
+          node --check ai-lab.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Syntax error' }
+          if (!(Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'FFmpeg installation failed' }
+            $env:PATH += ';C:\ProgramData\chocolatey\bin'
+          }
+          New-Item -ItemType Directory -Force ai-fixture | Out-Null
+          ffmpeg -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=320x180:rate=25 -t 24 -c:v libx264 -pix_fmt yuv420p -g 50 -sc_threshold 0 -hls_time 2 -hls_playlist_type vod -hls_segment_filename ai-fixture/seg%03d.ts ai-fixture/sample.m3u8
+          if ($LASTEXITCODE -ne 0) { throw 'HLS fixture generation failed' }
+      - name: Execute isolated Electron AI commands
+        shell: pwsh
+        run: |
+          Remove-Item Env:ELECTRON_SKIP_BINARY_DOWNLOAD -ErrorAction SilentlyContinue
+          npx --no-install electron --version
+          if ($LASTEXITCODE -ne 0) { throw 'Electron runtime initialization failed' }
+          $exe = (node -p "require('electron')" | Select-Object -Last 1).Trim()
+          if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Electron missing' }
+          $p = Start-Process -FilePath $exe -WorkingDirectory $PWD.Path -ArgumentList @('ai-lab.cjs','--rw-mode=fixture','--rw-report=ai-report.json','--disable-gpu') -RedirectStandardOutput ai-stdout.txt -RedirectStandardError ai-stderr.txt -PassThru
+          if (!$p.WaitForExit(170000)) { Stop-Process -Id $p.Id -Force; throw 'AI lab timed out' }
+          $p.Refresh()
+          Get-Content ai-stdout.txt
+          Get-Content ai-stderr.txt -Tail 30
+          if ($p.ExitCode -ne 0) { throw "AI lab failed: $($p.ExitCode)" }
+          if (!(Test-Path ai-report.json)) { throw 'Missing report' }
+          $r=Get-Content ai-report.json -Raw | ConvertFrom-Json
+          if (!$r.success) { throw 'Report indicates failure' }
+          if (!(Select-String -Path ai-stdout.txt -SimpleMatch 'PASS: navigation')) { throw 'Missing assertion output' }
+      - name: Optional real public catalogue and website probe
+        if: success()
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $exe = (node -p "require('electron')" | Select-Object -Last 1).Trim()
+          $p = Start-Process -FilePath $exe -WorkingDirectory $PWD.Path -ArgumentList @('ai-lab.cjs','--rw-mode=public','--rw-report=ai-public-report.json','--disable-gpu') -RedirectStandardOutput ai-public-stdout.txt -RedirectStandardError ai-public-stderr.txt -PassThru
+          if (!$p.WaitForExit(170000)) { Stop-Process -Id $p.Id -Force; throw 'Public probe timed out' }
+          $p.Refresh()
+          Get-Content ai-public-stdout.txt
+          if ($p.ExitCode -ne 0) { throw 'Public data probe incomplete; see report' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rene-Web-AI-Lab-Reports
+          path: |
+            ai-report.json
+            ai-stdout.txt
+            ai-stderr.txt
+            ai-public-report.json
+            ai-public-stdout.txt
+            ai-public-stderr.txt
+          if-no-files-found: warn
