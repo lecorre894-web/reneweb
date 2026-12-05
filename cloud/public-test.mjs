@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFileSync} from 'node:fs';
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import publicHandler,{executePublic} from './api/public-mcp.mjs';
+import privateHandler from './api/gateway.mjs';
+const cap=executePublic('reneweb_public_capabilities');
+assert.equal(cap.authentication,'none');assert.equal(cap.publicOnly,true);assert.equal(cap.countries.length,8);
+const fr=executePublic('reneweb_public_catalog_search',{country:'FR',type:'tv',q:'Arte'});
+assert.equal(fr.availabilityVerified,false);assert.ok(fr.entries.some(x=>/arte/i.test(x.name)));
+assert.ok(executePublic('reneweb_public_wordbook_search',{q:'IANA'}).references.length);
+for(const [n,a] of [['reneweb_read_page',{url:'file:///etc/passwd'}],['shell.exec',{}],['reneweb_public_catalog_search',{country:'../'}],['reneweb_public_wordbook_search',{q:'x'.repeat(101)}]])assert.throws(()=>executePublic(n,a));
+const html=readFileSync(new URL('./open/catalogue.html',import.meta.url),'utf8');
+assert.ok(html.includes('France'));assert.ok(html.toLowerCase().includes('arte'));assert.ok(!html.includes('<script'));
+const server=createServer((req,res)=>req.url.startsWith('/api/public-mcp')?publicHandler(req,res):privateHandler(req,res));
+process.env.RW_CLOUD_TOKEN='a'.repeat(64);
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base='http://127.0.0.1:'+server.address().port;
+const client=new Client({name:'anonymous-mcp-test',version:'1'});
+try{
+ assert.equal((await fetch(base+'/api/tools')).status,401);
+ const bad=await fetch(base+'/api/public-mcp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify('x'.repeat(9000))});assert.equal(bad.status,400);
+ await client.connect(new StreamableHTTPClientTransport(new URL(base+'/api/public-mcp')));
+ assert.equal((await client.listTools()).tools.length,3);
+ const result=await client.callTool({name:'reneweb_public_catalog_search',arguments:{country:'FR',type:'tv',q:'Arte'}});
+ assert.equal(!!result.isError,false);assert.ok(JSON.parse(result.content[0].text).entries.length);
+ const forbidden=await client.callTool({name:'reneweb_read_page',arguments:{url:'file:///etc/passwd'}});assert.equal(forbidden.isError,true);
+ console.log('PASS: anonymous MCP with no token, public HTML, catalogue and private authentication preserved');
+}finally{await client.close().catch(()=>{});server.closeAllConnections();server.close()}
