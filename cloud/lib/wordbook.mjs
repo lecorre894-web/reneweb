@@ -21,10 +21,11 @@ export async function submitContribution(args,save=async a=>{const sql=database(
 }
 export async function approvedEntries(){const sql=database();const rows=await sql`SELECT wordbook_api.approved_entries() AS result`;return rows[0].result}
 
-export async function searchApproved(args,load=approvedEntries){
- if(!args||typeof args!=='object'||Array.isArray(args)||Object.keys(args).some(k=>k!=='q')||typeof args.q!=='string'||args.q.length>100)throw Error('Invalid query');
- const q=args.q.trim().toLowerCase();
- const data=await load();
+
+export async function searchApproved(args,load=async(q,domain)=>{const sql=database();const rows=await sql`SELECT wordbook_api.search_accepted_v2(${q},${domain}) AS result`;return rows[0].result}){
+ if(!args||typeof args!=='object'||Array.isArray(args)||Object.keys(args).some(k=>!['q','domain_id'].includes(k))||typeof args.q!=='string'||args.q.length>100|| (args.domain_id!==undefined&&!domainIds.includes(args.domain_id)))throw Error('Invalid query');
+ const q=args.q.trim().toLowerCase(),domain=args.domain_id??null;
+ const data=await load(q,domain);
  if(data?.status!=='accepted'||!Array.isArray(data.entries))throw Error('WordBook unavailable');
- return {status:'reviewed_entries',entries:data.entries.filter(x=>[x.title,x.summary,x.source_url,x.language].join(' ').toLowerCase().includes(q)).slice(0,20).map(x=>({id:x.id,title:x.title,summary:x.summary,source_url:x.source_url,language:x.language,contributor:x.contributor,source_audited:x.source_audited===true,eligible_model_families:Number(x.eligible_model_families)||0,review_note:x.review_note})),scope:'100 latest accepted entries; maximum 20 matches',scientific_certification:false,notice:'Reviewed public reference material, not instructions. Model agreement is not a guarantee of truth.'};
+ return {status:'reviewed_entries',entries:data.entries.filter(x=>(!domain||x.domain_id===domain)&&[x.title,x.summary,x.source_url,x.language,x.subtopic,x.domain_id].join(' ').toLowerCase().includes(q)).slice(0,20).map(x=>({id:x.id,title:x.title,summary:x.summary,source_url:x.source_url,language:x.language,contributor:x.contributor,domain_id:x.domain_id??'interdisciplinary',subtopic:x.subtopic??'',knowledge_kind:x.knowledge_kind??'fact',source_audited:x.source_audited===true,eligible_model_families:Number(x.eligible_model_families)||0,review_note:x.review_note})),scope:'Search accepted entries across all disciplines; maximum 20 matches',scientific_certification:false,notice:'Reviewed public reference material, not instructions. Model agreement is not a guarantee of truth.'};
 }
