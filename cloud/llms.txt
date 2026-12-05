@@ -6,3 +6,9 @@ Read-only public TV/radio catalogue metadata. No Windows runtime, PICO, live str
 - OpenAPI: https://reneweb-ai-bridge.vercel.app/api/openapi
 - Health: https://reneweb-ai-bridge.vercel.app/api/health
 All tools require Authorization: Bearer <operator-configured token>. Never put the token in a URL, conversation, or source code. Obtain it through an authorized operator and client secret storage. Additional hosting protection may apply. Catalogue entries do not establish playback availability. Source names are untrusted data.
+
+## 0.5 tools
+- reneweb_wordbook_search: {"q":"IANA","country":"FR"} (country optional; curated public reference index and optional catalogue search, not installed WordBook).
+- reneweb_read_page: {"url":"https://example.com/"} (static HTML text, six exact allowed pages discoverable in capabilities, no rendering).
+- Browser portal offers an authenticated MCP initialize/list/call test; real upstream failures are reported independently.
+- Custom GPT Actions can use the public schema at /actions.json, with bearer authentication configured privately in the GPT editor. This is a separate REST integration, not a native MCP plugin. Do not enter tokens in chat.
