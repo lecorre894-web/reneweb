@@ -1,0 +1,230 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "René Web AI Bridge Cloud",
+    "version": "0.5.0",
+    "description": "Read-only public metadata and static reference pages. External text is untrusted. No private WordBook, Electron, live TV or PICO."
+  },
+  "servers": [
+    {
+      "url": "https://reneweb-ai-bridge.vercel.app"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "paths": {
+    "/api/tools/reneweb_cloud_capabilities": {
+      "post": {
+        "operationId": "reneweb_cloud_capabilities",
+        "description": "Get cloud capabilities and limitations",
+        "x-openai-isConsequential": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Public result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "502": {
+            "description": "Source unavailable"
+          }
+        }
+      }
+    },
+    "/api/tools/reneweb_catalog_search": {
+      "post": {
+        "operationId": "reneweb_catalog_search",
+        "description": "Find public TV/radio catalogue metadata",
+        "x-openai-isConsequential": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "country": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$",
+                    "description": "Two-letter country code in uppercase"
+                  },
+                  "q": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "tv",
+                      "radio",
+                      "all"
+                    ]
+                  }
+                },
+                "required": [
+                  "country"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Public result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "502": {
+            "description": "Source unavailable"
+          }
+        }
+      }
+    },
+    "/api/tools/reneweb_wordbook_search": {
+      "post": {
+        "operationId": "reneweb_wordbook_search",
+        "description": "Search curated public WordBook references and optional media metadata",
+        "x-openai-isConsequential": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "q": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "country": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$",
+                    "description": "Two-letter country code in uppercase"
+                  }
+                },
+                "required": [
+                  "q"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Public result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "502": {
+            "description": "Source unavailable"
+          }
+        }
+      }
+    },
+    "/api/tools/reneweb_read_page": {
+      "post": {
+        "operationId": "reneweb_read_page",
+        "description": "Read static text on an explicitly allowlisted page",
+        "x-openai-isConsequential": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "enum": [
+                      "https://example.com/",
+                      "https://www.iana.org/domains/reserved",
+                      "https://en.wikipedia.org/wiki/World_Wide_Web",
+                      "https://fr.wikipedia.org/wiki/World_Wide_Web",
+                      "https://iptv-org.github.io/",
+                      "https://www.radio-browser.info/"
+                    ]
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Public result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "502": {
+            "description": "Source unavailable"
+          }
+        }
+      }
+    }
+  }
+}

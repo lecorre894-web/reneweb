@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /open/
+Allow: /api/public-mcp
+Disallow: /api/tools
+Disallow: /api/mcp
+Disallow: /api/gateway
+Disallow: /api/openapi
+Sitemap: https://reneweb-ai-bridge.vercel.app/sitemap.xml

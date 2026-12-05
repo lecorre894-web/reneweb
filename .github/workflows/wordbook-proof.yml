@@ -1,0 +1,23 @@
+name: WordBook deterministic proof audit
+on:
+  push:
+    branches: ['feature/reneweb-ai-bridge']
+    paths:
+      - 'cloud/lib/wordbook-proof.mjs'
+      - 'cloud/wordbook-proof-test.mjs'
+      - '.github/workflows/wordbook-proof.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node cloud/wordbook-proof-test.mjs

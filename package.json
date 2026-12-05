@@ -11,7 +11,9 @@
     "installateur": "electron-builder --win nsis",
     "branding": "node generate-branding.cjs",
     "preinstallateur": "npm run branding",
-    "prestart": "npm run branding"
+    "prestart": "npm run branding",
+    "ai:mcp": "node ai-mcp.mjs",
+    "ai:http": "node ai-http.mjs"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
@@ -19,7 +21,9 @@
   "devDependencies": {
     "electron": "45.6.1",
     "electron-builder": "^26.18.0",
-    "@resvg/resvg-js": "2.6.2"
+    "@resvg/resvg-js": "2.6.2",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "3.25.76"
   },
   "build": {
     "appId": "org.reneweb.navigateur",
@@ -35,7 +39,19 @@
       "!generate-branding.cjs",
       "!**/test-intl.cjs",
       "!**/electron-stdout.txt",
-      "!**/electron-stderr.txt"
+      "!**/electron-stderr.txt",
+      "!ai-lab.cjs",
+      "!ai-mcp.mjs",
+      "!ai-mcp-test.mjs",
+      "!ai-fixture/**",
+      "!ai-report.json",
+      "!ai-public-report.json",
+      "!ai-*-stdout.txt",
+      "!ai-*-stderr.txt",
+      "!AI-LAB.md",
+      "!ai-http.mjs",
+      "!ai-http-test.mjs",
+      "!cloud/**"
     ],
     "win": {
       "target": "nsis",
