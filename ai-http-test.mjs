@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
+import {request} from 'node:http';
 import {randomBytes} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
@@ -14,7 +15,7 @@ try{
  assert.ok(ready,'HTTP gateway failed to start');
  assert.equal((await fetch(base+'/v1/tools')).status,401);
  assert.equal((await fetch(base+'/v1/tools',{headers:{...headers,Origin:'https://evil.example'}})).status,403);
- assert.equal((await fetch(base+'/v1/tools',{headers:{...headers,Host:'evil.example'}})).status,403);
+ assert.equal(await new Promise((resolve,reject)=>{const r=request(base+'/v1/tools',{headers:{...headers,Host:'evil.example'}},res=>{res.resume();resolve(res.statusCode)});r.on('error',reject);r.end()}),403);
  assert.equal((await fetch(base+'/v1/tools/shell_exec',{method:'POST',headers,body:'{}'})).status,404);
  assert.equal((await fetch(base+'/v1/tools/reneweb_capabilities',{method:'POST',headers,body:JSON.stringify('x'.repeat(33000))})).status,413);
  assert.equal((await fetch(base+'/v1/tools/reneweb_capabilities',{method:'POST',headers,body:'[]'})).status,400);
