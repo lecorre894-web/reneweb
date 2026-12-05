@@ -1,0 +1,19 @@
+/* World WordBook metadata browser. Fixed public source, no credentials. */
+(function(root){
+'use strict';
+const base='https://raw.githubusercontent.com/lecorre894-web/reneweb/wordbook-media-data/media/';
+const normalize=s=>String(s??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+function filter(rows,q){const words=normalize(q).trim().split(/\s+/).filter(Boolean);return rows.filter(x=>words.every(w=>normalize([x.name,x.title,x.country,x.channel,...(x.languages||[]),...(x.categories||[])].join(' ')).includes(w)))}
+function pathFor(type,scope,manifest){if(type==='youtube')return 'youtube.json';if(!['tv','radio'].includes(type)||!manifest.countries.some(x=>x.key===scope)||!/^(francophone|[A-Z]{2})$/.test(scope))throw Error('Invalid scope');return scope+'-'+type+'.json'}
+function safe(v){try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}}
+if(typeof module==='object'&&module.exports){module.exports={filter,pathFor,safe};return}
+const $=s=>document.querySelector(s),m=root.RW_WORLD_MANIFEST,scope=$('#scope'),type=$('#type'),grid=$('#results'),more=$('#more'),status=$('#status');
+$('#counts').textContent=m.counts.tv.toLocaleString('fr-FR')+' TV · '+m.counts.radio.toLocaleString('fr-FR')+' radios · '+(m.countries.length-1)+' pays/territoires · '+m.counts.youtubeChannels+' chaînes YouTube · '+m.counts.youtubeVideos+' vidéos référencées';
+for(const c of m.countries){const o=document.createElement('option');o.value=c.key;o.textContent=c.label;scope.append(o)}
+scope.value='francophone';let controller,generation=0,rows=[],offset=0;
+function add(x){const a=document.createElement('article'),h=document.createElement('strong'),meta=document.createElement('div');h.textContent=x.name||x.title;meta.textContent=[x.country,x.channel,...(x.languages||[])].filter(Boolean).join(' · ');a.append(h,meta);const u=safe(x.website||x.url);if(u){const l=document.createElement('a');l.textContent='Source originale';l.href=u;l.target='_blank';l.rel='noopener noreferrer';a.append(l)}if(type.value!=='youtube'){const l=document.createElement('a');l.textContent='Chercher dans René WebTV';l.href='webtv.html?q='+encodeURIComponent(x.name);a.append(l)}grid.append(a)}
+function page(){for(const x of rows.slice(offset,offset+50))add(x);offset+=50;more.hidden=offset>=rows.length;status.textContent=rows.length+' références · '+grid.children.length+' affichées'}
+async function search(){controller?.abort();const g=++generation,c=new AbortController();controller=c;grid.replaceChildren();more.hidden=true;status.textContent='Recherche…';const timer=setTimeout(()=>c.abort(),15000);
+try{const file=pathFor(type.value,scope.value,m),r=await fetch(base+file,{credentials:'omit',signal:c.signal,referrerPolicy:'no-referrer'});if(!r.ok||!r.body)throw Error('HTTP '+r.status);const reader=r.body.getReader(),chunks=[];let n=0;try{for(;;){const {done,value}=await reader.read();if(done)break;n+=value.length;if(n>8*1024*1024)throw Error('Catalogue trop grand');chunks.push(value)}}finally{await reader.cancel().catch(()=>{});reader.releaseLock()}const bytes=new Uint8Array(n);let p=0;for(const x of chunks){bytes.set(x,p);p+=x.length}const data=JSON.parse(new TextDecoder().decode(bytes));if(g!==generation)return;rows=filter(type.value==='youtube'?[...data.channels,...data.videos]:data,$('#q').value);offset=0;page()}catch(e){if(g===generation)status.textContent='Catalogue distant indisponible. Les liens du centre restent accessibles.'}finally{clearTimeout(timer)}}
+$('#search').addEventListener('submit',e=>{e.preventDefault();search()});more.addEventListener('click',page);type.addEventListener('change',()=>{scope.disabled=type.value==='youtube';search()});
+})(typeof globalThis==='object'?globalThis:this);
