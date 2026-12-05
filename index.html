@@ -609,4 +609,21 @@ chrome();rend();
  };
  const render=rend;rend=function(){render.apply(this,arguments);label()};
 })();
+
+/* Shopping: separate tab, reuse only the matching privacy mode. */
+;(()=>{
+ const button=document.createElement('button');button.id='bShopping';
+ const names={fr:'Shopping',en:'Shopping',de:'Shopping',es:'Compras',it:'Shopping',pt:'Compras',ja:'ショッピング'};
+ function label(){const title=names[RWIntl.lang]||names.fr;button.textContent='🛒 '+title;button.title=title;button.setAttribute('aria-label',title)}
+ label();document.getElementById('bImages').after(button);
+ const target=new URL('shopping.html',location.href);
+ function matches(o){try{const u=new URL(urlDe(o));return u.protocol===target.protocol&&u.host===target.host&&u.pathname===target.pathname}catch{return false}}
+ button.onclick=()=>{
+  const prive=cur?.prive===true,existing=O.find(o=>o.type==='web'&&o.prive===prive&&matches(o));
+  if(existing){montre(existing);return}
+  const u=new URL(target.href);u.searchParams.set('rwlang',RWIntl.lang);u.searchParams.set('rwcountry',RWIntl.country);
+  const o=onglet('web',u.href,prive);o.titre=names[RWIntl.lang]||names.fr;rend();
+ };
+ const render=rend;rend=function(){render.apply(this,arguments);label()};
+})();
 </script></html>
