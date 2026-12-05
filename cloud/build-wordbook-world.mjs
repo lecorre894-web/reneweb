@@ -17,7 +17,22 @@ for(const f of feeds.data){if(!lang.has(f.channel))lang.set(f.channel,new Set())
 const tv=[],tvSeen=new Set();
 for(const x of ch.data){if(!x.id||!x.name||x.is_nsfw===true||x.closed||deny.has(x.id)||tvSeen.has(x.id))continue;tvSeen.add(x.id);const languages=[...lang.get(x.id)||[]].sort();tv.push({id:'tv:'+x.id,name:clean(x.name),country:country(x.country),languages,french:languages.some(french),categories:(x.categories||[]).map(t=>clean(t,40)).slice(0,20),website:safeURL(x.website)})}
 let radioSource,radioError;
-for(const host of ['de1','de2','fi1','nl1','at1']){try{radioSource=await get('https://'+host+'.api.radio-browser.info/json/stations?order=stationuuid&limit=100000&hidebroken=false');break}catch(e){radioError=e.message}}
+const hosts=['de1','de2','fi1','nl1','at1'];
+// Read public pages on a single mirror, using documented order and pagination.
+for(const host of hosts){
+ try{
+  const origin='https://'+host+'.api.radio-browser.info/json/stations/search';
+  const all=[],hashes=[];
+  for(let offset=0;offset<100000;offset+=2000){
+   const p=await get(origin+'?order=name&limit=2000&offset='+offset+'&hidebroken=false',8*1024*1024);
+   all.push(...p.data);hashes.push(p.hash);
+   if(p.data.length<2000)break;
+  }
+  if(all.length<10000)throw Error('Incomplete directory');
+  radioSource={data:all,hash:sha(hashes.join('\n')),url:origin,hashMethod:'SHA256 of ordered per-page SHA256 hashes',pages:hashes.length};
+  break;
+ }catch(e){radioError=e.message;console.log('Radio mirror '+host+': '+e.message)}
+}
 if(!radioSource)throw Error('Radio Browser unavailable: '+radioError);
 const radio=[],radioSeen=new Set();
 for(const x of radioSource.data){if(!x.stationuuid||!x.name||radioSeen.has(x.stationuuid))continue;const tags=String(x.tags||'').split(',').map(t=>clean(t,60)).filter(Boolean);if(tags.some(t=>/^(adult|porn|xxx|erotic)$/i.test(t)))continue;radioSeen.add(x.stationuuid);const languages=[...new Set((String(x.language||'')+','+String(x.languagecodes||'')).split(',').map(t=>clean(t,50)).filter(Boolean))];radio.push({id:'radio:'+x.stationuuid,name:clean(x.name),country:country(x.countrycode),languages,french:languages.some(french),categories:tags.slice(0,20),website:safeURL(x.homepage),sourceLastCheckOk:x.lastcheckok===1})}
@@ -28,7 +43,7 @@ const page=(title,body)=>'<!doctype html><html lang="fr"><head><meta charset="ut
 const counts={tv:tv.length,radio:radio.length,frenchTv:tv.filter(x=>x.french).length,frenchRadio:radio.filter(x=>x.french).length,youtubeChannels:seeds.channels.length,youtubeVideos:seeds.videos.length};
 const cc=[...new Set([...tv,...radio].map(x=>x.country))].sort();
 const countryNames=new Map(co.data.map(x=>[country(x.code),x.name]));
-const manifest={version:'wordbook-world-media-v1',generatedAt:new Date().toISOString(),counts,countries:[],sources:[ch,feeds,blocked,co,radioSource].map(x=>({url:x.url,sha256:x.hash,rows:x.data.length})),radioLimitReached:radioSource.data.length>=100000,scope:'Source directory coverage, not all existing stations; no playback verification; French based on declared language, not country. YouTube seed references only, not a complete video inventory.'};
+const manifest={version:'wordbook-world-media-v1',generatedAt:new Date().toISOString(),counts,countries:[],sources:[ch,feeds,blocked,co,radioSource].map(x=>({url:x.url,sha256:x.hash,rows:x.data.length,hashMethod:x.hashMethod||'SHA256 of response bytes',pages:x.pages||1})),radioLimitReached:radioSource.data.length>=100000,scope:'Source directory coverage, not all existing stations; no playback verification; French based on declared language, not country. YouTube seed references only, not a complete video inventory.'};
 await mkdir(dest,{recursive:true});
 const save=async(name,data)=>writeFile(dest+'/'+name,JSON.stringify(data)+'\n');
 const table=rows=>'<table><thead><tr><th>Nom</th><th>Pays</th><th>Langues déclarées</th><th>Site déclaré</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.country)+'</td><td>'+esc(x.languages.join(', '))+'</td><td>'+(x.website?'<a rel="nofollow noreferrer" href="'+esc(x.website)+'">Site</a>':'—')+'</td></tr>').join('')+'</tbody></table>';
