@@ -15,6 +15,10 @@ const result=await execute('reneweb_catalog_search',{country:'GB',q:'Test'},fetc
 assert.equal(result.entries.length,2);assert.equal(result.availabilityVerified,false);
 await assert.rejects(execute('reneweb_catalog_search',{country:'../'},fetcher));
 await assert.rejects(execute('shell.exec',{},fetcher));
+const page=await execute('reneweb_read_page',{url:'https://example.com/'},async()=>new Response('<html><title>Fixture</title><body><main>Public content<script>hidden code</script></main></body></html>'));
+assert.equal(page.text,'Public content');assert.equal(page.rendered,false);
+const wb=await execute('reneweb_wordbook_search',{q:'IANA'},fetcher);assert.ok(wb.references.some(x=>x.url==='https://www.iana.org/domains/reserved'));assert.equal(wb.personalWordBook,false);
+for(const url of ['http://127.0.0.1/','https://example.com/?q=1','https://example.com.evil.test/','file:///etc/passwd','https://example.com@127.0.0.1/'])await assert.rejects(execute('reneweb_read_page',{url},fetcher));
 const token=randomBytes(32).toString('hex');
 delete process.env.RW_CLOUD_TOKEN;
 const server=createServer((req,res)=>{const u=new URL(req.url,'http://localhost');const fn={'/direct-tools':directTools,'/direct-health':directHealth,'/direct-mcp':directMcp,'/direct-cap':directCapabilities}[u.pathname];return (fn||handler)(req,res)});await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -27,18 +31,20 @@ try{
  const h={Authorization:'Bearer '+token,'Content-Type':'application/json'};
  assert.equal((await fetch(base+'/api/health')).status,200);
  assert.equal((await fetch(base+'/api/tools',{headers:h})).status,200);
- const direct=await fetch(base+'/direct-tools?path=tools&rwroute=tools&hosting=metadata',{headers:h});assert.equal(direct.status,200);assert.equal((await direct.json()).tools.length,2);
+ const direct=await fetch(base+'/direct-tools?path=tools&rwroute=tools&hosting=metadata',{headers:h});assert.equal(direct.status,200);assert.equal((await direct.json()).tools.length,4);
  assert.equal((await fetch(base+'/direct-tools?hosting=metadata')).status,401);
- const dh=await fetch(base+'/direct-health?hosting=metadata');assert.equal(dh.status,200);assert.equal((await dh.json()).version,'0.4.2-cloud');
+ const dh=await fetch(base+'/direct-health?hosting=metadata');assert.equal(dh.status,200);assert.equal((await dh.json()).version,'0.5.0-cloud');
  const dc=await fetch(base+'/direct-cap?hosting=metadata',{method:'POST',headers:h,body:'{}'});assert.equal(dc.status,200);assert.equal((await dc.json()).electron,false);
- for(const route of ['/api/tools?rwroute=tools','/api/gateway?rwroute=tools']){const r=await fetch(base+route,{headers:h});assert.equal(r.status,200);assert.equal((await r.json()).tools.length,2)}
+ for(const route of ['/api/tools?rwroute=tools','/api/gateway?rwroute=tools']){const r=await fetch(base+route,{headers:h});assert.equal(r.status,200);assert.equal((await r.json()).tools.length,4)}
  for(const route of ['/api/tools?rwroute=mcp','/api/tools?rwroute=tools&rwroute=tools','/api/tools?rwroute=tools&bad=1'])assert.equal((await fetch(base+route,{headers:h})).status,400);
  assert.equal((await fetch(base+'/api/tools?rwroute=tools')).status,401);
  const cap=await fetch(base+'/api/tools/reneweb_cloud_capabilities',{method:'POST',headers:h,body:'{}'});
  assert.equal(cap.status,200);assert.equal((await cap.json()).electron,false);
  assert.equal((await fetch(base+'/api/tools',{headers:{...h,Origin:'https://evil.example'}})).status,403);
  await client.connect(new StreamableHTTPClientTransport(new URL(base+'/direct-mcp?hosting=metadata'),{requestInit:{headers:{Authorization:'Bearer '+token}}}));
- assert.equal((await client.listTools()).tools.length,2);
+ assert.equal((await client.listTools()).tools.length,4);
  const r=await client.callTool({name:'reneweb_cloud_capabilities',arguments:{}});assert.equal(JSON.parse(r.content[0].text).pico,false);
+ const wbMcp=await client.callTool({name:'reneweb_wordbook_search',arguments:{q:'IANA'}});assert.ok(JSON.parse(wbMcp.content[0].text).references.length);
+ assert.equal((await fetch(base+'/api/tools',{headers:{...h,Origin:'https://reneweb-ai-bridge.vercel.app'}})).status,200);
  console.log('PASS: cloud parser, fixture catalogue, fail-closed auth, REST and remote MCP handshake');
 }finally{await client.close().catch(()=>{});server.closeAllConnections();server.close()}
