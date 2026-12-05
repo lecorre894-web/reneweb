@@ -48,6 +48,7 @@ jobs:
           node test-intl.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Internationalisation test failed' }
       - run: npm install
+      - run: npm run branding
       - name: Real Electron UI smoke test (Windows)
         shell: pwsh
         run: |
