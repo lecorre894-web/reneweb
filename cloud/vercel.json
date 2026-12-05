@@ -1,13 +1,7 @@
 {
   "functions": {
-    "api/gateway.mjs": {
+    "api/**/*.mjs": {
       "maxDuration": 20
     }
-  },
-  "rewrites": [
-    {
-      "source": "/api/:path*",
-      "destination": "/api/gateway?rwroute=:path*"
-    }
-  ]
+  }
 }
