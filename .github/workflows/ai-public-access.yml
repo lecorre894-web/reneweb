@@ -1,0 +1,26 @@
+name: René Web anonymous access audit
+on:
+  push:
+    branches: ['feature/reneweb-ai-bridge']
+    paths:
+      - 'cloud/public-test.mjs'
+      - 'cloud/open/**'
+      - 'cloud/api/public-mcp.mjs'
+      - 'cloud/lib/public-snapshot.json'
+      - '.github/workflows/ai-public-access.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --prefix cloud
+      - run: node cloud/public-test.mjs
