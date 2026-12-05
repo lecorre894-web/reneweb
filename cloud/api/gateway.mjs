@@ -3,7 +3,7 @@ import {Server} from '@modelcontextprotocol/sdk/server/index.js';
 import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import {ListToolsRequestSchema,CallToolRequestSchema} from '@modelcontextprotocol/sdk/types.js';
 import {timingSafeEqual} from 'node:crypto';
-const version='0.4.0-cloud';
+const version='0.4.1-cloud';
 const allowedCountries=new Set('AD AE AF AL AM AO AR AT AU AZ BA BD BE BG BH BI BJ BO BR BT BW BY CA CD CH CL CM CN CO CR CU CY CZ DE DJ DK DO DZ EC EE EG ES ET FI FR GB GE GH GR GT HK HN HR HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KR KW KZ LA LB LK LT LU LV MA MC MD ME MG MK MN MT MX MY MZ NA NG NI NL NO NP NZ OM PA PE PH PK PL PS PT PY QA RO RS RU RW SA SE SG SI SK SN SO SV TH TN TR TW TZ UA UG US UY UZ VA VE VN YE ZA ZM ZW'.split(' '));
 const schemas=[
  {name:'reneweb_cloud_capabilities',description:'Describe this cloud metadata service and its limits. It does not execute Electron or PICO.',inputSchema:{type:'object',properties:{},additionalProperties:false}},
@@ -69,7 +69,7 @@ async function read(req){
 export default async function handler(req,res){
  const u=new URL(req.url,'https://reneweb.invalid');
  // Vercel rewrites may expose the destination instead of the original path.
- if(u.pathname==='/api/gateway'&&u.searchParams.has('rwroute')){const route=u.searchParams.get('rwroute');if(!/^[a-zA-Z0-9_/-]+$/.test(route))return json(res,400,{error:'Invalid route'});u.pathname='/api/'+route;u.searchParams.delete('rwroute')}
+ if(u.searchParams.has('rwroute')){const routes=u.searchParams.getAll('rwroute');const route=routes[0];if(routes.length!==1||! /^(?:health|tools(?:\/reneweb_[a-z_]+)?|openapi|mcp)$/.test(route))return json(res,400,{error:'Invalid route'});const dest='/api/'+route;if(u.pathname!=='/api/gateway'&&u.pathname!==dest)return json(res,400,{error:'Route mismatch'});u.pathname=dest;u.searchParams.delete('rwroute')}
  // No browser cross-origin access. CLI/agent clients send no Origin.
  if(req.headers.origin)return json(res,403,{error:'Browser origin not allowed'});
  if(req.method==='GET'&&u.pathname==='/api/health')return json(res,200,{service:'René Web AI Bridge Cloud',version,configured:/^[a-f0-9]{64}$/i.test(process.env.RW_CLOUD_TOKEN||''),electron:false,pico:false});
