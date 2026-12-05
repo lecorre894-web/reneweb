@@ -1,0 +1,27 @@
+name: WordBook worldwide media inventory
+on:
+  push:
+    branches: ['feature/reneweb-ai-bridge']
+    paths:
+      - '.github/workflows/wordbook-world-media.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Collect worldwide public directory metadata
+        run: node cloud/build-wordbook-world.mjs wordbook-media-data
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wordbook-world-media
+          path: wordbook-media-data/
+          retention-days: 30
