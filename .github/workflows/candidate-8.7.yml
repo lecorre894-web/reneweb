@@ -29,6 +29,23 @@ jobs:
       - run: node test-shopping.cjs
       - run: npm install
       - run: npm run branding
+
+      - name: Real Electron Images, Shopping and WordBook world audit
+        shell: pwsh
+        run: |
+          node --check test-images-electron.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Syntax error in test harness' }
+          $exe = (node -p "require('electron')" | Select-Object -Last 1).Trim()
+          if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Electron runtime not found: $exe" }
+          $p = Start-Process -FilePath $exe -WorkingDirectory $PWD.Path -ArgumentList @('test-images-electron.cjs', '--force-device-scale-factor=1', '--disable-gpu') -RedirectStandardOutput electron-stdout.txt -RedirectStandardError electron-stderr.txt -PassThru
+          if (!$p.WaitForExit(170000)) { Stop-Process -Id $p.Id -Force; throw 'Electron timed out' }
+          $p.Refresh()
+          Get-Content electron-stdout.txt
+          Get-Content electron-stderr.txt -Tail 30
+          if ($p.ExitCode -ne 0) { throw "Electron failed: $($p.ExitCode)" }
+          foreach ($marker in @('RW_IMAGE_UI','RW_SHOPPING_UI','RW_WORLD_UI','PASS: real Electron toolbar click')) {
+            if (!(Select-String -Path electron-stdout.txt -SimpleMatch $marker)) { throw "Missing $marker" }
+          }
       - name: Build and verify NSIS release
         shell: pwsh
         run: |
