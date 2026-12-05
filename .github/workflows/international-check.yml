@@ -35,15 +35,70 @@ jobs:
           const rows=[{cc:'FR',no:1},{cc:'GB',no:2},{cc:'US',no:3},{cc:'GB',no:4}];
           assert.deepEqual(r.prioritize(rows,'GB').map(x=>x.no),[2,4,1,3]);
           assert.deepEqual(rows.map(x=>x.no),[1,2,3,4]);
-          for(const file of ['main.js','preload.js','rw-international.js'])new vm.Script(fs.readFileSync(file,'utf8'),{filename:file});
-          for(const file of ['index.html','webtv.html']){
+          for(const file of ['main.js','preload.js','rw-international.js','robots.js'])new vm.Script(fs.readFileSync(file,'utf8'),{filename:file});
+          for(const file of ['index.html','webtv.html','lecteur.html','telecommande.html','wordbook-page.html']){
             const html=fs.readFileSync(file,'utf8');
             let n=0;
             for(const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)){if(m[1].trim()){new vm.Script(m[1],{filename:file+':script'+(++n)})}}
             assert.ok(n>0);
-            assert.ok(html.includes('rw-international.js'));
+            assert.ok(html.includes('rw-international.js')||html.includes('/*__RW_INTL_INLINE__*/'));
           }
           console.log('PASS: syntax, locale, independent country, dictionary and stable channel ranking');
           '@ | Set-Content -Encoding utf8 test-intl.cjs
           node test-intl.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Internationalisation test failed' }
+      - run: npm install
+      - name: Real Electron UI smoke test (Windows)
+        shell: pwsh
+        run: |
+          @'
+
+          ;(function(){
+            const E=require('electron'),F=require('fs'),P=require('path'),A=require('node:assert/strict');
+            const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+            async function wait(fn,label,ms=20000){
+              const until=Date.now()+ms;while(Date.now()<until){try{const x=await fn();if(x)return x}catch(e){}await sleep(250)}
+              throw Error('Timed out: '+label)
+            }
+            E.app.whenReady().then(async()=>{
+              try{
+                const w=await wait(()=>E.BrowserWindow.getAllWindows().find(w=>/index\.html$/.test(w.webContents.getURL())),'main window');
+                const js=s=>w.webContents.executeJavaScript(s);
+                await wait(()=>js("!!document.querySelector('[data-rac=tele] b') && !!window.RWIntl"),'home');
+                await js("RWIntl.set('en','GB');rend();true");
+                A.equal(await js("document.querySelector('[data-rac=tele] b').textContent"),'Remote control');
+                A.equal(await js("RWIntl.country"),'GB');
+                A.equal(await js("RWIntl.lang"),'en');
+                await js("RWIntl.set('fr','US');rend();true");
+                A.equal(await js("document.querySelector('[data-rac=tele] b').textContent"),'Télécommande');
+                A.equal(await js("RWIntl.country"),'US');
+                await js("RWIntl.set('en','GB');rend();document.querySelector('[data-rac=lect]').click();true");
+                const guest=await wait(()=>E.webContents.getAllWebContents().find(x=>/lecteur\.html\?/.test(x.getURL())),'player guest');
+                await wait(()=>guest.executeJavaScript("document.getElementById('bOuvre')?.textContent==='Open files'"),'translated player');
+                A.equal(await guest.executeJavaScript("RWIntl.country"),'GB');
+                await js("onglet('acc');document.querySelector('.accueil.on [data-rac=tv]').click();true");
+                const tv=await wait(()=>E.webContents.getAllWebContents().find(x=>/webtv\.html\?/.test(x.getURL())),'TV guest');
+                await wait(()=>tv.executeJavaScript("document.getElementById('q')?.placeholder==='Search for a TV or radio station'"),'translated TV');
+                A.equal(await tv.executeJavaScript("RWIntl.country"),'GB');
+                A.equal(await tv.executeJavaScript("RWIntl.lang"),'en');
+                console.log('PASS: actual Electron home, independent country, player and TV navigation');
+                E.app.exit(0);
+              }catch(e){console.error(e);E.app.exit(1)}
+            });
+            setTimeout(()=>E.app.exit(1),100000).unref();
+          })();
+          '@ | Add-Content -Encoding utf8 main.js
+          node --check main.js
+          if ($LASTEXITCODE -ne 0) { throw 'Syntax error in test harness' }
+          Remove-Item Env:ELECTRON_SKIP_BINARY_DOWNLOAD -ErrorAction SilentlyContinue
+          npx --no-install electron --version
+          if ($LASTEXITCODE -ne 0) { throw 'Electron runtime initialization failed' }
+          $exe = (node -p "require('electron')" | Select-Object -Last 1).Trim()
+          if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Electron runtime not found: $exe" }
+          $p = Start-Process -FilePath $exe -WorkingDirectory $PWD.Path -ArgumentList @('.', '--force-device-scale-factor=1', '--disable-gpu') -RedirectStandardOutput electron-stdout.txt -RedirectStandardError electron-stderr.txt -PassThru
+          if (!$p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force; throw 'Electron timed out' }
+          $p.Refresh()
+          Get-Content electron-stdout.txt
+          Get-Content electron-stderr.txt -Tail 30
+          if ($p.ExitCode -ne 0) { throw "Electron failed: $($p.ExitCode)" }
+          if (!(Select-String -Path electron-stdout.txt -SimpleMatch 'PASS: actual Electron home')) { throw 'Smoke test did not complete' }
