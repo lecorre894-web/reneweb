@@ -1,0 +1,186 @@
+{
+  "version": "wordbook-world-images-v1",
+  "generatedAt": "2026-12-05T16:34:27.136Z",
+  "images": 355,
+  "domainsRequested": 22,
+  "domainsWithImages": 22,
+  "reports": [
+    {
+      "domain": "mathematics",
+      "query": "mathematical diagram",
+      "status": "retrieved",
+      "accepted": 4,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=mathematical+diagram+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "da0e656cff84a9d192cf6a3bc56ba6dfe3b1cd3939f8492359e6f38b753a1a3d"
+    },
+    {
+      "domain": "physics",
+      "query": "physics experiment",
+      "status": "retrieved",
+      "accepted": 14,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=physics+experiment+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "00960f6f69fa97c87217a8aa60413b28ec10879591cd234f8f73bf58ad726fc0"
+    },
+    {
+      "domain": "chemistry",
+      "query": "molecular structure",
+      "status": "retrieved",
+      "accepted": 14,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=molecular+structure+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "8e7f64f29f183fa9a40d0daa821a5e0e48ab1e0eb0edc5231eaf827b645e337a"
+    },
+    {
+      "domain": "astronomy",
+      "query": "astronomical objects",
+      "status": "retrieved",
+      "accepted": 16,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=astronomical+objects+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "2e003a10536150a7761d84f61988318779ab34d7f4ad1cba5ce39b0fa6116391"
+    },
+    {
+      "domain": "earth_environment",
+      "query": "earth satellite map",
+      "status": "retrieved",
+      "accepted": 23,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=earth+satellite+map+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "5d32e194102980f64a38c6f6d68136d9f39913262d386dc4d77c58c672c33e5f"
+    },
+    {
+      "domain": "biology",
+      "query": "botanical illustration",
+      "status": "retrieved",
+      "accepted": 18,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=botanical+illustration+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "357b427d69a938fc13ac4e53a3c543abd4361ddce0148555ca1232e9a83e83bc"
+    },
+    {
+      "domain": "health",
+      "query": "human anatomy diagram",
+      "status": "retrieved",
+      "accepted": 16,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=human+anatomy+diagram+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "19477d75edb0b3c84bcc0930b504342817b69092917936ad829c444502d58944"
+    },
+    {
+      "domain": "computing",
+      "query": "computer architecture diagram",
+      "status": "retrieved",
+      "accepted": 23,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=computer+architecture+diagram+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "31c36a20146d04ea8dbc0eef35a31ce8daf18d5ac6746230ab22ab20f3688eca"
+    },
+    {
+      "domain": "engineering",
+      "query": "engineering drawing",
+      "status": "retrieved",
+      "accepted": 15,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=engineering+drawing+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "b3f5c7e03c790972c81da74c00467e4bb884e46becbba8dcd7b4bb1f87fdeb2f"
+    },
+    {
+      "domain": "agriculture",
+      "query": "agriculture machinery",
+      "status": "retrieved",
+      "accepted": 29,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=agriculture+machinery+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "d04f9c342980743014a6433124fc6a171d7ca88773907ac2496fa07f2607d1a0"
+    },
+    {
+      "domain": "economics",
+      "query": "economic statistics chart",
+      "status": "retrieved",
+      "accepted": 28,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=economic+statistics+chart+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "eec3d7a40179259d37234c8d4d120619e0d6a698270293968377d4938313c779"
+    },
+    {
+      "domain": "law",
+      "query": "courthouse architecture",
+      "status": "retrieved",
+      "accepted": 24,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=courthouse+architecture+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "3d9e7111e64f5a8d385249ac4dd32ab562edcc00fd283f1349e2cfe662ead119"
+    },
+    {
+      "domain": "history",
+      "query": "historical manuscript",
+      "status": "retrieved",
+      "accepted": 3,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=historical+manuscript+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "c42f697f7b8dae432eefae88f3b7db702fc5ea62b713dbcb9ea6d9c7f07cd44f"
+    },
+    {
+      "domain": "geography",
+      "query": "geographic map",
+      "status": "retrieved",
+      "accepted": 2,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=geographic+map+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "c40d353787c4bfe5a0351a165418c6532511b211a123d834d770175869bbbaf5"
+    },
+    {
+      "domain": "social_sciences",
+      "query": "anthropology museum",
+      "status": "retrieved",
+      "accepted": 29,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=anthropology+museum+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "e913241e376498b1e83c95e126c64f05f0fbfb3b0b9e292876953708cebb5fab"
+    },
+    {
+      "domain": "philosophy",
+      "query": "philosophy manuscript",
+      "status": "retrieved",
+      "accepted": 6,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=philosophy+manuscript+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "6f32f03080cc70fffff7f3cfd297607b74b17f4b1f1702234052d735faffba71"
+    },
+    {
+      "domain": "language",
+      "query": "writing systems",
+      "status": "retrieved",
+      "accepted": 26,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=writing+systems+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "86b757fd89a95fa0eaa148a1abcba59e9c4a604c0743e2da5617a2c012204b39"
+    },
+    {
+      "domain": "arts",
+      "query": "art museum paintings",
+      "status": "retrieved",
+      "accepted": 2,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=art+museum+paintings+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "1f2f33c4c1536ea3f7a0e0fc0d774839494841999eb891978a4218dca70a1987"
+    },
+    {
+      "domain": "education",
+      "query": "classroom blackboard",
+      "status": "retrieved",
+      "accepted": 19,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=classroom+blackboard+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "50c84d9917976b90e168a37f5278f51f5e3e38a97e9bd64a0a02a36f9b326185"
+    },
+    {
+      "domain": "society_daily",
+      "query": "traditional crafts",
+      "status": "retrieved",
+      "accepted": 12,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=traditional+crafts+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "c0d34f32409ae0f648e52be7f445105dbd2df69b1cc01b3d2e11d29b4b93bce1"
+    },
+    {
+      "domain": "media_information",
+      "query": "radio broadcasting equipment",
+      "status": "retrieved",
+      "accepted": 22,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=radio+broadcasting+equipment+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "0b27d22c634dcc685a213b684feb25cce85f13b7878827fbc9ed6d6b11394ffb"
+    },
+    {
+      "domain": "interdisciplinary",
+      "query": "scientific illustration",
+      "status": "retrieved",
+      "accepted": 10,
+      "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&generator=search&gsrnamespace=6&gsrsearch=scientific+illustration+filetype%3Abitmap&gsrlimit=30&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Csha1%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CImageDescription%7CAttributionRequired&iiextmetadatalanguage=fr&maxlag=5",
+      "sha256": "0b66a8fc6e53917d198658a4cb67d88638f757fdb0d4805622fd432418656568"
+    }
+  ],
+  "scope": "Bounded public reference sample. Source-declared licenses, not legal guarantees. No image bytes downloaded, no arbitrary site crawling. Not all web images."
+}
