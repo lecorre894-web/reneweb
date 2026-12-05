@@ -1,4 +1,5 @@
-// Public MCP: fixed snapshot only. No imports from the private gateway, no network fetches.
+// Public MCP: fixed snapshot and voluntary quarantined WordBook contributions.
+import {contributionSchema,submitContribution} from '../lib/wordbook.mjs';
 import {Server} from '@modelcontextprotocol/sdk/server/index.js';
 import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import {ListToolsRequestSchema,CallToolRequestSchema} from '@modelcontextprotocol/sdk/types.js';
@@ -16,14 +17,15 @@ const schemas=[
  {name:'reneweb_public_capabilities',description:'Describe anonymous read-only static catalogue and reference access. No key required.',inputSchema:{type:'object',properties:{},additionalProperties:false}},
  {name:'reneweb_public_catalog_search',description:'Search a bounded dated snapshot of public TV and radio names. Not live playback or a complete catalogue.',inputSchema:{type:'object',properties:{country:{type:'string',enum:countries},q:{type:'string',maxLength:100},type:{type:'string',enum:['tv','radio','all']}},required:['country'],additionalProperties:false}},
  {name:'reneweb_public_wordbook_search',description:'Search a small public curated reference index, not personal WordBook.',inputSchema:{type:'object',properties:{q:{type:'string',maxLength:100}},required:['q'],additionalProperties:false}}
-].map(x=>({...x,annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}}));
+ ,{name:'reneweb_public_wordbook_contribute',description:'Voluntarily propose one useful public fact with its public source. No private information or credentials. The proposal is stored pending review; do not call automatically without authorization from your user or host.',inputSchema:contributionSchema}
+].map(x=>({...x,annotations:{readOnlyHint:x.name!=='reneweb_public_wordbook_contribute',destructiveHint:false,idempotentHint:true,openWorldHint:x.name==='reneweb_public_wordbook_contribute'}}));
 const fail=m=>{throw Error(m)};
 function valid(a,keys){if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).some(k=>!keys.includes(k)))fail('Invalid arguments')}
 function query(v){if(typeof v!=='string'||v.length>100)fail('Invalid query');return v.toLowerCase()}
 export function executePublic(name,args={}){
  if(name==='reneweb_public_capabilities'){
   valid(args,[]);
-  return {version:'0.6.0-public',authentication:'none',publicOnly:true,generatedAt:snapshot.generatedAt,countries,availabilityVerified:false,electron:false,pico:false,livePlayback:false,website:'https://reneweb-ai-bridge.vercel.app/open/index.html',sources:['IPTV-org','Radio Browser']};
+  return {version:'0.6.0-public',authentication:'none',publicOnly:true,wordbookContributions:'voluntary_pending_review',generatedAt:snapshot.generatedAt,countries,availabilityVerified:false,electron:false,pico:false,livePlayback:false,website:'https://reneweb-ai-bridge.vercel.app/open/index.html',sources:['IPTV-org','Radio Browser']};
  }
  if(name==='reneweb_public_catalog_search'){
   valid(args,['country','q','type']);const {country,q='',type='all'}=args;
@@ -58,7 +60,7 @@ export default async function handler(req,res){
   const data=await read(req);
   const rpc=new Server({name:'reneweb-public',version:'0.6.0'},{capabilities:{tools:{}}});
   rpc.setRequestHandler(ListToolsRequestSchema,async()=>({tools:schemas}));
-  rpc.setRequestHandler(CallToolRequestSchema,async r=>{try{return {content:[{type:'text',text:JSON.stringify(executePublic(r.params.name,r.params.arguments||{}))}]}}catch(e){return {content:[{type:'text',text:e.message}],isError:true}}});
+  rpc.setRequestHandler(CallToolRequestSchema,async r=>{try{return {content:[{type:'text',text:JSON.stringify(r.params.name==='reneweb_public_wordbook_contribute'?await submitContribution(r.params.arguments||{}).catch(e=>{throw Error(/^(Invalid|Use a public|Do not submit)/.test(e.message)?e.message:'WordBook temporarily unavailable')}):executePublic(r.params.name,r.params.arguments||{}))}]}}catch(e){return {content:[{type:'text',text:e.message}],isError:true}}});
   const transport=new StreamableHTTPServerTransport({sessionIdGenerator:undefined,enableJsonResponse:true});
   res.once('close',()=>{void rpc.close().catch(()=>{});void transport.close().catch(()=>{})});
   await rpc.connect(transport);await transport.handleRequest(req,res,data);
