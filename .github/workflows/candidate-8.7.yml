@@ -30,7 +30,7 @@ jobs:
       - run: npm install
       - run: npm run branding
 
-      - name: Real Electron Images, Shopping and WordBook world audit
+      - name: Real Electron Images, Shopping and WordBook world audit (Wikimedia 2026 thumbnail fix)
         shell: pwsh
         run: |
           node --check test-images-electron.cjs
@@ -38,7 +38,7 @@ jobs:
           $exe = (node -p "require('electron')" | Select-Object -Last 1).Trim()
           if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Electron runtime not found: $exe" }
           $p = Start-Process -FilePath $exe -WorkingDirectory $PWD.Path -ArgumentList @('test-images-electron.cjs', '--force-device-scale-factor=1', '--disable-gpu') -RedirectStandardOutput electron-stdout.txt -RedirectStandardError electron-stderr.txt -PassThru
-          if (!$p.WaitForExit(170000)) { Stop-Process -Id $p.Id -Force; throw 'Electron timed out' }
+          if (!$p.WaitForExit(185000)) { Stop-Process -Id $p.Id -Force; throw 'Electron timed out' }
           $p.Refresh()
           Get-Content electron-stdout.txt
           Get-Content electron-stderr.txt -Tail 30
