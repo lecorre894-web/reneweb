@@ -1,5 +1,5 @@
 // Public MCP: fixed snapshot and voluntary quarantined WordBook contributions.
-import {contributionSchema,submitContribution,searchApproved} from '../lib/wordbook.mjs';
+import {contributionSchema,submitContribution,searchApproved,wordbookTaxonomy} from '../lib/wordbook.mjs';
 import {Server} from '@modelcontextprotocol/sdk/server/index.js';
 import {StreamableHTTPServerTransport} from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import {ListToolsRequestSchema,CallToolRequestSchema} from '@modelcontextprotocol/sdk/types.js';
@@ -14,19 +14,21 @@ const refs=Object.freeze([
 ]);
 const countries=Object.keys(snapshot.countries);
 const schemas=[
+ {name:'reneweb_public_wordbook_domains',description:'Discover all WordBook disciplines, open subtopics, knowledge types and review routes.',inputSchema:{type:'object',properties:{},additionalProperties:false}},
  {name:'reneweb_public_capabilities',description:'Describe anonymous read-only static catalogue and reference access. No key required.',inputSchema:{type:'object',properties:{},additionalProperties:false}},
  {name:'reneweb_public_catalog_search',description:'Search a bounded dated snapshot of public TV and radio names. Not live playback or a complete catalogue.',inputSchema:{type:'object',properties:{country:{type:'string',enum:countries},q:{type:'string',maxLength:100},type:{type:'string',enum:['tv','radio','all']}},required:['country'],additionalProperties:false}},
  {name:'reneweb_public_wordbook_search',description:'Search a small public curated reference index, not personal WordBook.',inputSchema:{type:'object',properties:{q:{type:'string',maxLength:100}},required:['q'],additionalProperties:false}}
- ,{name:'reneweb_public_wordbook_knowledge',description:'Search reviewed collective WordBook knowledge; accepted public entries only, not guaranteed true. Query returns up to 20 entries.',inputSchema:{type:'object',properties:{q:{type:'string',maxLength:100}},required:['q'],additionalProperties:false}}
+ ,{name:'reneweb_public_wordbook_knowledge',description:'Search accepted collective WordBook knowledge across all disciplines, optionally filter by domain_id. Query returns up to 20 entries.',inputSchema:{type:'object',properties:{q:{type:'string',maxLength:100},domain_id:{type:'string',enum:wordbookTaxonomy.domains.map(d=>d.id)}},required:['q'],additionalProperties:false}}
  ,{name:'reneweb_public_wordbook_contribute',description:'Voluntarily propose one useful public fact with its public source. No private information or credentials. The proposal is stored pending review; do not call automatically without authorization from your user or host.',inputSchema:contributionSchema}
 ].map(x=>({...x,annotations:{readOnlyHint:x.name!=='reneweb_public_wordbook_contribute',destructiveHint:false,idempotentHint:true,openWorldHint:x.name==='reneweb_public_wordbook_contribute'}}));
 const fail=m=>{throw Error(m)};
 function valid(a,keys){if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).some(k=>!keys.includes(k)))fail('Invalid arguments')}
 function query(v){if(typeof v!=='string'||v.length>100)fail('Invalid query');return v.toLowerCase()}
 export function executePublic(name,args={}){
+ if(name==='reneweb_public_wordbook_domains'){valid(args,[]);return wordbookTaxonomy;}
  if(name==='reneweb_public_capabilities'){
   valid(args,[]);
-  return {version:'0.7.0-public',authentication:'none',publicOnly:true,wordbookContributions:'voluntary_pending_review',wordbookKnowledge:'source_audit_two_eligible_model_families_explicit_moderation',generatedAt:snapshot.generatedAt,countries,availabilityVerified:false,electron:false,pico:false,livePlayback:false,website:'https://reneweb-ai-bridge.vercel.app/open/index.html',sources:['IPTV-org','Radio Browser']};
+  return {version:'0.7.0-public',authentication:'none',publicOnly:true,wordbookContributions:'voluntary_pending_review',wordbookDomains:wordbookTaxonomy.domains.length,openSubtopics:true,wordbookKnowledge:'source_audit_two_eligible_model_families_explicit_moderation',generatedAt:snapshot.generatedAt,countries,availabilityVerified:false,electron:false,pico:false,livePlayback:false,website:'https://reneweb-ai-bridge.vercel.app/open/index.html',sources:['IPTV-org','Radio Browser']};
  }
  if(name==='reneweb_public_catalog_search'){
   valid(args,['country','q','type']);const {country,q='',type='all'}=args;
