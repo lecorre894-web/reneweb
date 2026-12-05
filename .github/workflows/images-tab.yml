@@ -1,0 +1,29 @@
+name: René Web Images tab audit
+on:
+  push:
+    branches: ['feature/reneweb-images-tab']
+    paths:
+      - 'index.html'
+      - 'images.html'
+      - 'rw-images.js'
+      - 'rw-image-index.js'
+      - 'test-images*.cjs'
+      - '.github/workflows/images-tab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  images:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node test-images.cjs
+      - run: npm install
+      - name: Real Electron application audit
+        run: npx electron test-images-electron.cjs
