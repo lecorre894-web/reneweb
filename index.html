@@ -29,6 +29,7 @@ body{background:var(--fond)}#barre,#onglets,#favs{background:var(--barre);backdr
 <div id="barre"><button id="bPrec" title="Précédent">←</button><button id="bSuiv" title="Suivant">→</button><button id="bRech" title="Recharger">⟳</button><button id="bNouv" title="Nouvel onglet">＋</button><button id="bAcc" title="Accueil">🏠</button><button id="bZm" title="Rétrécir (Ctrl -)">A−</button><button id="bZ0" title="Taille normale (Ctrl 0)" style="min-width:58px">100 %</button><button id="bZp" title="Agrandir (Ctrl +)">A+</button><button id="bTr" title="Rechercher dans la page (Ctrl F)">🔎</button><button id="bPrive" title="Onglet privé (rien n'est gardé)">🕶</button>
 <input id="adr" placeholder="adresse ou recherche (sans Google)…"><button id="bouclier" title="Bouclier : clic pour le baisser/relever sur ce site">🛡 0</button><button id="bFav" title="Ajouter aux favoris">☆</button><button id="bLire" title="Mode lecture">📖</button><button id="bTrad" title="Traduire la page en français">🌐</button><button id="bDL" title="Téléchargements (accéléré multi-connexions)">⬇</button><button id="bTV" title="René WebTV : chaînes et radios">📺</button><button id="bRobot" title="Double robot : explorateur + préchargeur">🤖</button><button id="bMenu" title="Historique, téléchargements, réglages">☰</button></div>
 <div id="trouve" style="display:none;gap:6px;padding:6px 8px;border-bottom:1px solid #1d2733;align-items:center"><input id="trQ" placeholder="chercher dans la page…" style="flex:0 1 320px;padding:6px 8px;border-radius:6px;border:1px solid #2a3a4c;background:#111821;color:#e8f2fb;font:inherit"><button id="trP" title="Précédent">▲</button><button id="trS" title="Suivant">▼</button><span id="trN" style="font-size:12px;color:#6f8396"></span><button id="trX" title="Fermer">✕</button></div><div id="onglets"></div><div id="favs"></div><div id="corps"><div id="vues"></div><div id="panneau"></div></div>
+<script src="rw-international.js"></script>
 <script>
 const $=s=>document.querySelector(s),MOT=['Mon index','DuckDuckGo','Bing','Brave','Yahoo','Mojeek','Wikipédia'],LS=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch(e){return d}},SS=(k,v)=>localStorage[k]=JSON.stringify(v);
 let stYT=LS('stYT',true);let choix=LS('choix3',['Mon index','DuckDuckGo','Bing','Brave','Yahoo','Mojeek']),favs=LS('favs',[]),histo=LS('histo',[]),baisses=LS('baisses',[]),https=LS('https',true),total=LS('total',0),dls={};
@@ -36,7 +37,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const racine=u=>{try{return new URL(u).hostname.split('.').slice(-2).join('.')}catch(e){return ''}};
 RW.baisses(baisses);RW.https(https);
 let O=[],cur=null;
-function onglet(type,url,prive){const o={type,prive:prive===true,titre:'Nouvel onglet',bloques:0,wid:null};
+function onglet(type,url,prive){if(type==='web')url=RWIntl.url(url);const o={type,prive:prive===true,titre:'Nouvel onglet',bloques:0,wid:null};
  if(type==='web'){o.el=document.createElement('webview');o.el.setAttribute('allowpopups','');o.el.setAttribute('plugins','');if(prive)o.el.setAttribute('partition','prive');o.el.setAttribute('src',url);o.titre=url;
   o.el.addEventListener('dom-ready',()=>{if(o.wid)return;try{o.wid=o.el.getWebContentsId();if(attente[o.wid]){o.bloques=attente[o.wid];delete attente[o.wid];if(o===cur)etatBarre()}}catch(e){}});
   o.el.addEventListener('page-title-updated',e=>{o.titre=e.title;rend();if(!o.prive)note(o.el.getURL(),e.title)});
@@ -49,11 +50,11 @@ function onglet(type,url,prive){const o={type,prive:prive===true,titre:'Nouvel o
 function urlDe(o){if(o?.type!=='web')return '';try{return o.el.getURL()}catch(e){return o.el.getAttribute('src')}}
 function montre(o){cur=o;O.forEach(x=>x.el.classList.toggle('on',x===o));$('#adr').value=urlDe(o);etatBarre();rend()}
 function ferme(o){o.el.remove();O=O.filter(x=>x!==o);if(!O.length)onglet('acc');else if(cur===o)montre(O[O.length-1]);rend()}
-function rend(){$('#onglets').innerHTML='';O.forEach(o=>{const d=document.createElement('div');d.className='og'+(o===cur?' on':'')+(o.prive?' pv':'');d.textContent=(o.prive?'🕶 ':'')+o.titre;const x=document.createElement('b');x.textContent='×';x.onclick=e=>{e.stopPropagation();ferme(o)};d.append(x);d.onclick=()=>montre(o);$('#onglets').append(d)})}
+function rend(){$('#onglets').innerHTML='';O.forEach(o=>{const d=document.createElement('div');d.className='og'+(o===cur?' on':'')+(o.prive?' pv':'');d.textContent=(o.prive?'🕶 ':'')+(o.type==='acc'?RWIntl.t(o.titre):o.titre);const x=document.createElement('b');x.textContent='×';x.onclick=e=>{e.stopPropagation();ferme(o)};d.append(x);d.onclick=()=>montre(o);$('#onglets').append(d)})}
 function etatBarre(){$('#bZ0').textContent=Math.round((cur?.zoom||1)*100)+' %';const u=urlDe(cur),r=racine(u),bas=r&&baisses.includes(r);$('#bouclier').className=bas?'bas':'';$('#bouclier').textContent=(bas?'⚠ ':'🛡 ')+(cur?.bloques||0);$('#bFav').textContent=favs.some(f=>f.u===u)?'★':'☆'}
 function rendFavs(){$('#favs').innerHTML='';favs.forEach(f=>{const s=document.createElement('span');s.textContent=f.t.slice(0,28);s.title=f.u;s.onclick=()=>ouvre(f.u);$('#favs').append(s)})}
 function note(u,t){if(!u||!/^https?:/.test(u))return;histo=histo.filter(h=>h.u!==u);histo.unshift({u,t,d:Date.now()});histo=histo.slice(0,2000);SS('histo',histo)}
-function ouvre(u,prive=cur?.prive){if(cur?.type==='web'&&!!prive===!!cur.prive){try{cur.el.loadURL(u);return}catch(e){}}const a=cur;onglet('web',u,prive);if(a&&a.type==='acc'&&a!==cur&&!!a.prive===!!prive)ferme(a)}
+function ouvre(u,prive=cur?.prive){u=RWIntl.url(u);if(cur?.type==='web'&&!!prive===!!cur.prive){try{cur.el.loadURL(u);return}catch(e){}}const a=cur;onglet('web',u,prive);if(a&&a.type==='acc'&&a!==cur&&!!a.prive===!!prive)ferme(a)}
 const attente={};RW.surBloque((id,n)=>{const o=O.find(x=>x.wid===id);if(!o){if(n>(attente[id]||0)){total+=n-(attente[id]||0);SS('total',total)}attente[id]=n;return}if(n>o.bloques){total+=n-o.bloques;SS('total',total)}o.bloques=n;if(o===cur)etatBarre()});
 RW.surOuvre(u=>onglet('web',u,cur?.prive));
 RW.surDl(d=>{dls[d.nom]=d;if(vue==='menu')menu()});
@@ -76,9 +77,9 @@ $('#bFav').onclick=()=>{const u=urlDe(cur);if(!u)return;const i=favs.findIndex(f
 const LECT=`(()=>{const T=document.title;const B=[...document.querySelectorAll('article p,main p,p,h1,h2,h3,li')].map(e=>e.innerText.trim()).filter(t=>t.length>40);document.head.innerHTML='<meta charset=utf-8><style>body{background:#0b0f14;color:#d7e3ee;font:19px/1.7 Georgia,serif;max-width:760px;margin:40px auto;padding:0 20px}h1{color:#9fd8ff}</style>';document.body.innerHTML='<h1>'+T+'</h1>'+B.map(t=>'<p>'+t.replace(/</g,'&lt;')+'</p>').join('')})()`;
 $('#bLire').onclick=()=>W(v=>v.executeJavaScript('!!window.__rwLect').then(on=>{if(on)v.reload();else v.executeJavaScript("(()=>{const S='[id*=cookie i],[class*=cookie i],[id*=consent i],[class*=consent i],[id*=didomi i],[class*=didomi i],#onetrust-consent-sdk,[id*=sp_message],[class*=sp_message],[id*=gdpr i],[class*=gdpr i],[id*=cmp i],[class*=qc-cmp],[aria-modal=true],[role=dialog],[role=alertdialog]',A=document.querySelector('article');document.querySelectorAll(S).forEach(e=>{try{if(e!==document.body&&e!==document.documentElement&&!(A&&e.contains(A))&&e.querySelectorAll('p').length<15)e.remove()}catch(x){}});return 1})()").catch(()=>{}).then(()=>v.executeJavaScript(LECT)).then(()=>v.executeJavaScript('window.__rwLect=1'))}).catch(()=>{}));
 function menu(){const P=$('#panneau');const D=Object.values(dls);
- P.innerHTML=`<h2>Réglages</h2><label><input type=checkbox id="cH" ${https?'checked':''}> Forcer HTTPS</label><br><label><input type=checkbox id="cY" ${stYT?'checked':''}> Couper les sous-titres YouTube</label><div class="stat" style="margin-top:6px">🛡 ${total.toLocaleString('fr-FR')} bloqués au total · bouclier baissé sur : ${baisses.join(', ')||'aucun site'}</div>
- <h2>Téléchargements (dossier Téléchargements)</h2>${D.map(d=>`<div class="l">${esc(d.nom)}<small>${d.etat==='completed'?'✔ terminé':d.etat==='progressing'?Math.round(d.recu/Math.max(1,d.total)*100)+' %':d.etat}</small></div>`).join('')||'<small>aucun</small>'}
- <h2>Historique <button id="bEff" style="font-size:11px;padding:1px 6px">effacer</button></h2>${histo.slice(0,150).map((h,i)=>`<div class="l" data-i="${i}">${esc(h.t||h.u)}<small>${new Date(h.d).toLocaleString('fr-FR')} · ${esc(h.u)}</small></div>`).join('')||'<small>vide</small>'}`;
+ P.innerHTML=`<h2>${esc(RWIntl.t('Réglages'))}</h2><label><input type=checkbox id="cH" ${https?'checked':''}> ${esc(RWIntl.t('Forcer HTTPS'))}</label><br><label><input type=checkbox id="cY" ${stYT?'checked':''}> ${esc(RWIntl.t('Couper les sous-titres YouTube'))}</label><div class="stat" style="margin-top:6px">🛡 ${total.toLocaleString('fr-FR')} bloqués au total · bouclier baissé sur : ${baisses.join(', ')||'aucun site'}</div>
+ <h2>${esc(RWIntl.t('Téléchargements'))}</h2>${D.map(d=>`<div class="l">${esc(d.nom)}<small>${d.etat==='completed'?'✔ terminé':d.etat==='progressing'?Math.round(d.recu/Math.max(1,d.total)*100)+' %':d.etat}</small></div>`).join('')||'<small>aucun</small>'}
+ <h2>${esc(RWIntl.t('Historique'))} <button id="bEff" style="font-size:11px;padding:1px 6px">${esc(RWIntl.t('effacer'))}</button></h2>${histo.slice(0,150).map((h,i)=>`<div class="l" data-i="${i}">${esc(h.t||h.u)}<small>${new Date(h.d).toLocaleString('fr-FR')} · ${esc(h.u)}</small></div>`).join('')||'<small>vide</small>'}`;
  $('#cH').onchange=e=>{https=e.target.checked;SS('https',https);RW.https(https)};$('#cY').onchange=e=>{stYT=e.target.checked;SS('stYT',stYT)};$('#bEff').onclick=()=>{histo=[];SS('histo',histo);menu()};
  P.querySelectorAll('.l[data-i]').forEach(l=>l.onclick=()=>ouvre(histo[+l.dataset.i].u))}
 $('#bMenu').onclick=()=>{const P=$('#panneau');if(vue==='menu'&&P.classList.contains('on')){P.classList.remove('on');vue='';return}vue='menu';P.classList.add('on');menu()};
@@ -121,7 +122,7 @@ function appliqueTheme(){const T=THEMES[theme]||THEMES.Aurore,r=document.documen
 const teinte=u=>{let h=0;const s=racine(u)||u||'';for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
 rend=function(){$('#onglets').innerHTML='';O.forEach(o=>{const d=document.createElement('div');d.className='og'+(o===cur?' on':'')+(o.prive?' pv':'');d.style.setProperty('--h',o.type==='web'?teinte(urlDe(o)):200);
  const i=document.createElement('img');i.src=o.icone||'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='hsl(${o.type==='web'?teinte(urlDe(o)):200},70%,55%)'/></svg>`);i.onerror=()=>{i.style.visibility='hidden'};
- const t=document.createElement('span');t.className='t';t.textContent=(o.prive?'🕶 ':o.type==='acc'?'🏠 ':'')+o.titre;
+ const t=document.createElement('span');t.className='t';t.textContent=(o.prive?'🕶 ':o.type==='acc'?'🏠 ':'')+(o.type==='acc'?RWIntl.t(o.titre):o.titre);
  const x=document.createElement('b');x.textContent='×';x.onclick=e=>{e.stopPropagation();ferme(o)};d.append(i,t,x);d.onclick=()=>montre(o);$('#onglets').append(d)})};
 const ongletAvant=onglet;onglet=function(type,url,prive){const o=ongletAvant(type,url,prive);if(type==='web')o.el.addEventListener('page-favicon-updated',e=>{o.icone=e.favicons&&e.favicons[0];rend()});return o};
 const accueilAvant=accueil;accueil=function(o){accueilAvant(o);const el=o.el;const kids=[...el.children];const h1=kids.shift();const c=document.createElement('div');c.className='carte';kids.forEach(k=>c.append(k));
@@ -575,4 +576,16 @@ const ref=document.getElementById('bMes')||document.getElementById('bMenu');if(r
  /*v8.3 telecommande*/window.rwTvo=tvo;window.rwYT=u=>{const o=O.find(x=>x.type==='web'&&(()=>{try{return /^https:\/\/(www|m)\.youtube\.com\//.test(x.el.getURL())}catch(e){return false}})());if(o){montre(o);try{o.el.loadURL(u)}catch(e){}return}onglet('web',u);rend()};
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rac]');if(!b)return;const k=b.dataset.rac;
   if(k==='tv')tvo('Tout');else if(k==='radio')tvo('Radio');else if(k==='monde')tvo('🌍 Monde');else if(k==='yt')ouvre('https://www.youtube.com/');else if(k==='wb')document.getElementById('bWB')?.click();else if(k==='tele')ouvre('http://127.0.0.1:8740/qr');else if(k==='zs')rwZS();else if(k==='lect'){const o=O.find(x=>x.type==='web'&&(()=>{try{return /lecteur\.html/.test(x.el.getURL())}catch(e){return false}})());if(o)montre(o);else{onglet('web',new URL('lecteur.html',location.href).href);rend()}}})}
+
+/* v8.6 international UI: translate application chrome, not web content. */
+;(()=>{
+const R=RWIntl, labels={tv:'TV',radio:'Radio',monde:'Monde',tele:'Télécommande',lect:'Lecteur',zs:'Zone sensible'};
+const titles={bPrec:'Précédent',bSuiv:'Suivant',bRech:'Recharger',bNouv:'Nouvel onglet',bAcc:'Accueil',bDL:'Téléchargements',bTV:'TV',bMenu:'Paramètres',bFav:'Favoris',trP:'Précédent',trS:'Suivant',trX:'Fermer',ogPlus:'Nouvel onglet'};
+function home(o){if(o.type!=='acc')return;for(const [k,v] of Object.entries(labels)){const b=o.el.querySelector('[data-rac="'+k+'"] b');if(b)b.textContent=R.t(v)}const h=o.el.querySelector('h1');if(h)h.textContent=R.t('RENÉ WEB · SANS GOOGLE');const a=o.el.querySelectorAll('h2');if(a[0])a[0].textContent=R.t('Rechercher');if(a[1])a[1].textContent=R.t('Favoris')}
+function chrome(){for(const [k,v] of Object.entries(titles)){const e=document.getElementById(k);if(e)e.title=R.t(v)}$('#adr').placeholder=R.t('adresse ou recherche (sans Google)…');O.forEach(home)}
+const orig=accueil;accueil=function(o){orig.apply(this,arguments);home(o)};
+const render=rend;rend=function(){render.apply(this,arguments);chrome()};
+R.mount(document.getElementById('barre'),()=>{rend();if(vue==='menu')menu();for(const o of O){if(o.type!=='web')continue;try{const u=o.el.getURL(),v=R.url(u);if(v!==u&&/^file:/.test(u))o.el.loadURL(v)}catch(e){}}});
+chrome();rend();
+})();
 </script></html>

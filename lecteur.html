@@ -53,8 +53,13 @@ tbody tr:nth-child(even) td{background:#0e141c}td.n{text-align:right;font-varian
  <section class="vue" id="pdf"><div id="pdfbar"><span id="pdfnom"></span><select id="pdfsel" class="bt"></select></div><iframe id="pdfv" title="PDF"></iframe></section>
  <section class="vue" id="tab"><div id="tabbar"><b id="tabnom"></b><div id="feuilles"></div><input id="filtre" placeholder="Filtrer les lignes…"><select id="tabsel" class="bt"></select><span id="info"></span></div><div id="grille"></div></section>
 </main>
+<script src="rw-international.js"></script>
 <script src="xlsx.full.min.js"></script>
 <script>
+const rwTr=RWIntl.t;
+for(const [id,key] of Object.entries({bOuvre:"Ouvrir des fichiers",bVide:"Vider la liste"}))document.getElementById(id).textContent=rwTr(key);
+for(const [key,icon,label] of [["media","🎬","Médias"],["pdf","📄","PDF"],["tab","📊","Tableau"]])document.querySelector(`[data-v="${key}"]`).textContent=icon+" "+rwTr(label);
+document.getElementById("filtre").placeholder=rwTr("Filtrer les lignes…");document.getElementById("bMel").title=rwTr("Lecture aléatoire");document.getElementById("bBou").title=rwTr("Répéter la liste");document.querySelector("header h1").firstChild.nodeValue="📂 "+rwTr("Lecteur")+" ";document.title=rwTr("Lecteur")+" René Web";
 const $=s=>document.querySelector(s),T=s=>document.createTextNode(s);
 const MED=/\.(mp4|webm|mkv|mov|m4v|mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i,PDF=/\.pdf$/i,TAB=/\.(xlsx|xlsm|xlsb|xls|ods|csv|tsv)$/i,AUD=/\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i;
 let L=[],I=-1,mel=false,bou=true,P=[],TB=[];
@@ -75,7 +80,7 @@ function prend(F){let v=null;const m=[],p=[],t=[],x=[];
 function rendPL(){const d=$('#pl');d.textContent='';L.forEach((o,i)=>{const e=document.createElement('div');e.className='it'+(i===I?' on':'');const ic=document.createElement('i');ic.textContent=AUD.test(o.n)?'🎵':'🎬';e.append(ic,T(o.n));e.onclick=()=>joue(i);d.append(e)})}
 function joue(i){if(!L[i])return;I=i;const o=L[i],v=$('#vid');$('#msgM').textContent='';v.src=o.u;v.play().catch(()=>{});$('#titreM').textContent=o.n;const a=AUD.test(o.n);$('#disque').classList.toggle('on',a);$('#dtitre').textContent=a?o.n:'';document.title=o.n+' — Lecteur René Web';rendPL()}
 function suiv(d){if(!L.length)return;let i;if(mel&&L.length>1){do{i=Math.floor(Math.random()*L.length)}while(i===I)}else{i=I+d;if(i>=L.length){if(!bou)return;i=0}if(i<0)i=L.length-1}joue(i)}
-$('#vid').onended=()=>suiv(1);$('#vid').onerror=()=>{$('#msgM').textContent='⚠ Ce fichier ne peut pas être lu (codage non pris en charge)';setTimeout(()=>suiv(1),2500)};
+$('#vid').onended=()=>suiv(1);$('#vid').onerror=()=>{$('#msgM').textContent='⚠ '+rwTr('Ce fichier ne peut pas être lu (codage non pris en charge)');setTimeout(()=>suiv(1),2500)};
 $('#vid').onloadedmetadata=()=>{const v=$('#vid');if(!AUD.test(L[I]?.n||'')&&!v.videoWidth){$('#disque').classList.add('on');$('#dtitre').textContent=L[I].n}};
 $('#bPrec').onclick=()=>suiv(-1);$('#bSuiv').onclick=()=>suiv(1);
 $('#bMel').onclick=()=>{mel=!mel;$('#bMel').style.borderColor=mel?'#33e1ff':''};$('#bBou').onclick=()=>{bou=!bou;$('#bBou').style.borderColor=bou?'#33e1ff':''};$('#bBou').style.borderColor='#33e1ff';
@@ -86,9 +91,9 @@ function pdf(i){const o=P[i];if(!o)return;$('#pdfv').src=o.u;$('#pdfnom').textCo
 $('#pdfsel').onchange=e=>pdf(+e.target.value);
 /* tableau */
 let W=null,FE=0,R=[],tri=null;
-async function tableau(i){const o=TB[i];if(!o)return;$('#tabnom').textContent='📊 '+o.n;$('#grille').textContent='Lecture…';
+async function tableau(i){const o=TB[i];if(!o)return;$('#tabnom').textContent='📊 '+o.n;$('#grille').textContent=rwTr('Lecture…');
  const s=$('#tabsel');s.textContent='';TB.forEach((x,j)=>{const op=document.createElement('option');op.value=j;op.textContent=x.n;if(j===i)op.selected=true;s.append(op)});s.style.display=TB.length>1?'':'none';
- try{const b=await o.f.arrayBuffer();W=XLSX.read(b,{type:'array',cellDates:true,dense:true});FE=0;rendFeuilles();lit()}catch(e){$('#grille').textContent='⚠ Impossible de lire ce fichier : '+e.message}}
+ try{const b=await o.f.arrayBuffer();W=XLSX.read(b,{type:'array',cellDates:true,dense:true});FE=0;rendFeuilles();lit()}catch(e){$('#grille').textContent='⚠ '+rwTr('Impossible de lire ce fichier')+' : '+e.message}}
 $('#tabsel').onchange=e=>tableau(+e.target.value);
 function rendFeuilles(){const d=$('#feuilles');d.textContent='';W.SheetNames.forEach((n,j)=>{const b=document.createElement('button');b.className='bt'+(j===FE?' on':'');b.textContent=n;b.onclick=()=>{FE=j;tri=null;rendFeuilles();lit()};d.append(b)})}
 function lit(){const ws=W.Sheets[W.SheetNames[FE]];R=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});rend()}
@@ -96,7 +101,7 @@ const col=n=>{let s='';n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+
 function rend(){const q=$('#filtre').value.trim().toLowerCase();let rows=R.map((r,i)=>[i,r]);if(q)rows=rows.filter(([,r])=>r.some(c=>String(c).toLowerCase().includes(q)));
  let tete=null;if(tri&&!q&&rows.length&&rows[0][0]===0)tete=rows.shift();if(tri){const [c,s]=tri;rows.sort((a,b)=>{const x=a[1][c]??'',y=b[1][c]??'';const nx=parseFloat(String(x).replace(/\s/g,'').replace(',','.')),ny=parseFloat(String(y).replace(/\s/g,'').replace(',','.'));const r=(!isNaN(nx)&&!isNaN(ny))?nx-ny:String(x).localeCompare(String(y),'fr');return s*r})}
  if(tete)rows.unshift(tete);const nc=R.reduce((m,r)=>Math.max(m,r.length),0),MAX=3000,t=document.createElement('table'),th=document.createElement('thead'),hr=document.createElement('tr');hr.append(document.createElement('th'));
- for(let c=0;c<nc;c++){const h=document.createElement('th');h.textContent=col(c)+(tri&&tri[0]===c?(tri[1]>0?' ▲':' ▼'):'');h.title='Trier';h.onclick=()=>{tri=tri&&tri[0]===c?[c,-tri[1]]:[c,1];rend()};hr.append(h)}th.append(hr);t.append(th);
+ for(let c=0;c<nc;c++){const h=document.createElement('th');h.textContent=col(c)+(tri&&tri[0]===c?(tri[1]>0?' ▲':' ▼'):'');h.title=rwTr('Trier');h.onclick=()=>{tri=tri&&tri[0]===c?[c,-tri[1]]:[c,1];rend()};hr.append(h)}th.append(hr);t.append(th);
  const tb=document.createElement('tbody');for(const [i,r] of rows.slice(0,MAX)){const tr=document.createElement('tr'),n=document.createElement('th');n.textContent=i+1;tr.append(n);for(let c=0;c<nc;c++){const d=document.createElement('td'),v=r[c]??'';d.textContent=v;d.title=v;if(v!==''&&!isNaN(String(v).replace(/[\s%€$]/g,'').replace(',','.')))d.className='n';tr.append(d)}tb.append(tr)}t.append(tb);
  const g=$('#grille');g.textContent='';g.append(t);$('#info').textContent=rows.length+' ligne'+(rows.length>1?'s':'')+(rows.length>MAX?' (3 000 premières affichées, filtre pour affiner)':'')+' · '+nc+' colonne'+(nc>1?'s':'')}
 $('#filtre').oninput=()=>{clearTimeout(window.__f);window.__f=setTimeout(rend,200)};
