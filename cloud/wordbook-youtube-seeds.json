@@ -33,7 +33,7 @@
     },
     {
       "name": "Radio-Canada Info",
-      "url": "https://www.youtube.com/@RadioCanadaInfo",
+      "url": "https://www.youtube.com/channel/UClxaaAzHu1B5EoTtBYea7ig",
       "language": "fr",
       "scope": "channel_reference_not_complete_inventory"
     },
@@ -42,8 +42,31 @@
       "url": "https://www.youtube.com/@RTSinfo",
       "language": "fr",
       "scope": "channel_reference_not_complete_inventory"
+    },
+    {
+      "name": "CERN",
+      "url": "https://www.youtube.com/channel/UCrHXK2A9JtiexqwHuWGeSMg",
+      "language": "multilingual",
+      "scope": "channel_reference_not_complete_inventory"
     }
   ],
-  "videos": [],
+  "videos": [
+    {
+      "title": "Sommet de la Francophonie : 1001 façons d'apprendre le français",
+      "url": "https://www.youtube.com/watch?v=QW99KXd0zA4",
+      "channel": "TV5MONDE Info",
+      "domain_id": "education",
+      "language": "fr",
+      "availability": "not_playback_verified"
+    },
+    {
+      "title": "Notre univers quantique | Documentaire | ARTE",
+      "url": "https://www.youtube.com/watch?v=_2Mny9-sqv8",
+      "channel": "ARTE",
+      "domain_id": "physics",
+      "language": "fr",
+      "availability": "archival_reference; announced availability ended 2026-11-25"
+    }
+  ],
   "scope": "Public channel references, not an exhaustive video catalogue. No automated scraping or media copying. Future individual public video references may be proposed via WordBook and reviewed."
 }
