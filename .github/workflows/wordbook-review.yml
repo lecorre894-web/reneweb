@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: ['qwen3:1.7b','gemma3:1b']
+        model: ['qwen3:4b','gemma3:4b']
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
