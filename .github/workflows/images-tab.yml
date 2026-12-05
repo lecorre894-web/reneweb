@@ -5,6 +5,9 @@ on:
     paths:
       - 'index.html'
       - 'images.html'
+      - 'shopping.html'
+      - 'rw-shopping.js'
+      - 'test-shopping.cjs'
       - 'rw-images.js'
       - 'rw-image-index.js'
       - 'test-images*.cjs'
@@ -24,6 +27,7 @@ jobs:
         with:
           node-version: 22
       - run: node test-images.cjs
+      - run: node test-shopping.cjs
       - run: npm install
       - name: Real Electron application audit
         run: npx electron test-images-electron.cjs
