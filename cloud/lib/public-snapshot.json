@@ -1,6 +1,6 @@
 {
   "version": "0.6.0",
-  "generatedAt": "2026-12-05T15:38:54.183Z",
+  "generatedAt": "2026-12-05T15:40:15.060Z",
   "mode": "bounded_public_snapshot",
   "availabilityVerified": false,
   "countries": {
@@ -342,9 +342,170 @@
     "GB": {
       "label": "United Kingdom",
       "tv": {
-        "status": "unavailable",
-        "entries": [],
-        "total": null
+        "status": "retrieved",
+        "total": 275,
+        "entries": [
+          {
+            "name": "5 Cops",
+            "group": "Series"
+          },
+          {
+            "name": "Aaj Tak (720p)",
+            "group": "News"
+          },
+          {
+            "name": "Aastha UK (576p)",
+            "group": "Religious"
+          },
+          {
+            "name": "Aastha International (576p)",
+            "group": "Religious"
+          },
+          {
+            "name": "Aathavan TV (720p)",
+            "group": "Entertainment"
+          },
+          {
+            "name": "Adventure Earth (1080p)",
+            "group": "Documentary"
+          },
+          {
+            "name": "Afrobeat TV Entertainment (1080p)",
+            "group": "Music"
+          },
+          {
+            "name": "Ahlulbayt TV (1080p)",
+            "group": "Religious"
+          },
+          {
+            "name": "Akaal Channel (396p) [Geo-blocked]",
+            "group": "Religious"
+          },
+          {
+            "name": "Al Hiwar TV (1080p) [Not 24/7]",
+            "group": "Education"
+          },
+          {
+            "name": "Alb UK TV (1080p) [Not 24/7]",
+            "group": "General"
+          },
+          {
+            "name": "Anand TV (United Kingdom) (720p) [Not 24/7]",
+            "group": "General"
+          },
+          {
+            "name": "Andromeda UK",
+            "group": "Series"
+          },
+          {
+            "name": "Anthony Bourdain: Parts Unknown",
+            "group": "Series"
+          },
+          {
+            "name": "ATN Bangla UK (576p)",
+            "group": "General"
+          },
+          {
+            "name": "Auction Hunters (Germany) GB",
+            "group": "Entertainment"
+          },
+          {
+            "name": "Autentic History (1080p)",
+            "group": "Documentary"
+          },
+          {
+            "name": "Autentic Travel (1080p)",
+            "group": "Lifestyle"
+          },
+          {
+            "name": "Avatar (Germany)",
+            "group": "Animation;Kids;Series"
+          },
+          {
+            "name": "BBC Alba",
+            "group": "General"
+          },
+          {
+            "name": "BBC Four",
+            "group": "Culture;Documentary"
+          },
+          {
+            "name": "BBC Four/CBeebies (720p)",
+            "group": "Animation;General;Kids"
+          },
+          {
+            "name": "BBC News UK HD (1080p)",
+            "group": "News"
+          },
+          {
+            "name": "BBC News Pashto (720p)",
+            "group": "Undefined"
+          },
+          {
+            "name": "BBC One (720p)",
+            "group": "General"
+          },
+          {
+            "name": "BBC One East (720p) [Geo-blocked]",
+            "group": "General"
+          },
+          {
+            "name": "BBC One East Midlands (720p) [Geo-blocked]",
+            "group": "General"
+          },
+          {
+            "name": "BBC One East Midlands HD [Geo-blocked]",
+            "group": "General"
+          },
+          {
+            "name": "BBC One London HD (720p)",
+            "group": "General"
+          },
+          {
+            "name": "BBC One North East & Cumbria (720p) [Geo-blocked]",
+            "group": "General"
+          },
+          {
+            "name": "BBC One North East & Cumbria HD [Geo-blocked]",
+            "group": "General"
+          },
+          {
+            "name": "BBC One North West (720p) [Geo-blocked]",
+            "group": "General"
+          },
+          {
+            "name": "BBC One North West HD [Geo-blocked]",
+            "group": "General"
+          },
+          {
+            "name": "BBC One Northern Ireland (720p) [Geo-blocked]",
+            "group": "General"
+          },
+          {
+            "name": "BBC One Northern Ireland HD [Geo-blocked]",
+            "group": "General"
+          },
+          {
+            "name": "BBC One Scotland (540p) [Geo-blocked]",
+            "group": "General"
+          },
+          {
+            "name": "BBC One Scotland HD (720p) [Geo-blocked]",
+            "group": "General"
+          },
+          {
+            "name": "BBC One South (720p) [Geo-blocked]",
+            "group": "General"
+          },
+          {
+            "name": "BBC One South East (720p) [Geo-blocked]",
+            "group": "General"
+          },
+          {
+            "name": "BBC One South West (720p) [Geo-blocked]",
+            "group": "General"
+          }
+        ]
       },
       "radio": {
         "status": "retrieved",
