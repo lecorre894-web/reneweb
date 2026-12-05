@@ -1,7 +1,7 @@
 {
   "name": "rene-web",
-  "version": "8.6.0",
-  "description": "René Web — navigateur Windows gratuit, sans Google : web, TV et radio du monde, YouTube, robots et WordBook",
+  "version": "8.7.0",
+  "description": "René Web — navigateur Windows gratuit : Web, TV, radio, YouTube, WordBook, Images et Shopping",
   "main": "main.js",
   "productName": "René Web",
   "license": "MIT",
@@ -35,7 +35,11 @@
       "!generate-branding.cjs",
       "!**/test-intl.cjs",
       "!**/electron-stdout.txt",
-      "!**/electron-stderr.txt"
+      "!**/electron-stderr.txt",
+      "!test-images*.cjs",
+      "!test-shopping.cjs",
+      "!dist-store/**",
+      "!cloud/**"
     ],
     "win": {
       "target": "nsis",
