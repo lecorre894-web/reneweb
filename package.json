@@ -12,7 +12,8 @@
     "branding": "node generate-branding.cjs",
     "preinstallateur": "npm run branding",
     "prestart": "npm run branding",
-    "ai:mcp": "node ai-mcp.mjs"
+    "ai:mcp": "node ai-mcp.mjs",
+    "ai:http": "node ai-http.mjs"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
@@ -47,7 +48,9 @@
       "!ai-public-report.json",
       "!ai-*-stdout.txt",
       "!ai-*-stderr.txt",
-      "!AI-LAB.md"
+      "!AI-LAB.md",
+      "!ai-http.mjs",
+      "!ai-http-test.mjs"
     ],
     "win": {
       "target": "nsis",
