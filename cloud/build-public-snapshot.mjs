@@ -11,7 +11,7 @@ async function get(url){
 }
 function unique(a){const seen=new Set();return a.filter(x=>x.name&&!seen.has(x.name.toLowerCase())&&seen.add(x.name.toLowerCase()))}
 async function tv(cc){
- const raw=await get('https://iptv-org.github.io/iptv/countries/'+cc.toLowerCase()+'.m3u');
+ const raw=await get('https://iptv-org.github.io/iptv/countries/'+(cc==='GB'?'uk':cc.toLowerCase())+'.m3u');
  let cur=null,rows=[];
  for(const line of raw.split(/\r?\n/)){
   if(line.startsWith('#EXTINF'))cur={name:clean(line.slice(line.lastIndexOf(',')+1)),group:clean((line.match(/group-title="([^"]*)"/)||[])[1]||'General')};
