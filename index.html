@@ -588,4 +588,25 @@ const render=rend;rend=function(){render.apply(this,arguments);chrome()};
 R.mount(document.getElementById('barre'),()=>{rend();if(vue==='menu')menu();for(const o of O){if(o.type!=='web')continue;try{const u=o.el.getURL(),v=R.url(u);if(v!==u&&/^file:/.test(u))o.el.loadURL(v)}catch(e){}}});
 chrome();rend();
 })();
+
+/* Images: isolated tab, adjacent to WordBook; reuse only a matching privacy mode. */
+;(()=>{
+ const button=document.createElement('button');
+ button.id='bImages';
+ const names={fr:'Images',en:'Images',de:'Bilder',es:'Imágenes',it:'Immagini',pt:'Imagens',ja:'画像'};
+ function label(){const title=names[RWIntl.lang]||names.fr;button.textContent='🖼 '+title;button.title=title;button.setAttribute('aria-label',title)}
+ label();
+ const ref=document.getElementById('bWB');
+ if(ref)ref.after(button);else document.getElementById('bMenu').before(button);
+ const target=new URL('images.html',location.href);
+ const isImageTab=o=>{try{const u=new URL(urlDe(o));return u.protocol===target.protocol&&u.pathname===target.pathname&&u.host===target.host}catch{return false}};
+ button.onclick=()=>{
+  const prive=cur?.prive===true;
+  const existing=O.find(o=>o.type==='web'&&o.prive===prive&&isImageTab(o));
+  if(existing){montre(existing);return}
+  const u=new URL(target.href);u.searchParams.set('rwlang',RWIntl.lang);
+  const o=onglet('web',u.href,prive);o.titre=names[RWIntl.lang]||names.fr;rend();
+ };
+ const render=rend;rend=function(){render.apply(this,arguments);label()};
+})();
 </script></html>
