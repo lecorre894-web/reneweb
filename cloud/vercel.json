@@ -7,7 +7,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "/api/gateway"
+      "destination": "/api/gateway?rwroute=:path*"
     }
   ]
 }
