@@ -1,6 +1,6 @@
 {
   "name": "rene-web",
-  "version": "8.5.2",
+  "version": "8.6.0",
   "description": "René Web — navigateur Windows gratuit, sans Google : web, TV et radio du monde, YouTube, robots et WordBook",
   "main": "main.js",
   "productName": "René Web",
@@ -8,14 +8,18 @@
   "author": "Les auteurs de René Web",
   "scripts": {
     "start": "electron .",
-    "installateur": "electron-builder --win nsis"
+    "installateur": "electron-builder --win nsis",
+    "branding": "node generate-branding.cjs",
+    "preinstallateur": "npm run branding",
+    "prestart": "npm run branding"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
   },
   "devDependencies": {
     "electron": "45.6.1",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^26.18.0",
+    "@resvg/resvg-js": "2.6.2"
   },
   "build": {
     "appId": "org.reneweb.navigateur",
@@ -27,10 +31,15 @@
       "!.github/**",
       "!dist/**",
       "!build/**",
-      "!NOUVEAUTES.md"
+      "!NOUVEAUTES.md",
+      "!generate-branding.cjs",
+      "!**/test-intl.cjs",
+      "!**/electron-stdout.txt",
+      "!**/electron-stderr.txt"
     ],
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "build/icon.png"
     },
     "nsis": {
       "oneClick": false,
