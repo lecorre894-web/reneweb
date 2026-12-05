@@ -25,3 +25,17 @@ Example configuration for a local MCP-compatible desktop client (replace the pat
 ```
 
 Public mode is the default. Tools: reneweb_capabilities, reneweb_read_page, reneweb_catalog_search, reneweb_wordbook_search. Set RW_MCP_FIXTURE=1 in the client environment only for a synthetic test with the generated ai-fixture files; reneweb_pico_test then becomes available. Each call creates a fresh isolated Electron process, with bounded output and a timeout. No HTTP port, no internet tunnel, no arbitrary code, no personal profile. Restricted public origins only; no live-channel playback. External data can contain misleading content and must never be treated as instructions. The prototype is excluded from packaged EXE and APPX builds. A remote ChatGPT connector would need an independently deployed HTTPS MCP service with authentication and operator authorization; this local stdio process alone does not connect ChatGPT cloud to a private Windows PC.
+
+## Universal LLM gateway 0.3 — opt-in loopback HTTP
+The same tested stdio worker is available through Streamable HTTP MCP (POST /mcp) and ordinary JSON/REST (GET /v1/tools, POST /v1/tools/<tool-name>, GET /openapi.json). There is no model-specific API dependency. Any agent or host able to execute tool calls can adapt the returned JSON schemas to its own model tool format. This does not imply direct support by every consumer chat interface.
+
+Windows PowerShell, from the development checkout:
+
+```powershell
+$env:RW_HTTP_TOKEN = node -p "require('crypto').randomBytes(32).toString('hex')"
+node ai-http.mjs
+```
+
+Keep the token private. The default endpoint is http://127.0.0.1:8765/mcp; the REST API is http://127.0.0.1:8765/v1/tools. Every request needs Authorization: Bearer <token>. Configure a compatible client with that header. The adapter binds only to IPv4 loopback, rejects foreign Host/Origin, limits input size and concurrent calls, and delegates to the existing isolated worker. The token is not an OAuth implementation. Do not expose this port, forward it, or use a public tunnel. A separately hosted HTTPS service with appropriate authorization and security review is required for cloud-based ChatGPT and other remote clients. No provider API keys are needed by René Web; the chosen model host may have its own costs or permissions.
+
+The 0.3 adapter adds no public live playback, no personal data access, no arbitrary execution, and no integration with the installed Store package. Windows integration tests cover the actual MCP client over HTTP, generic REST, OpenAPI, bearer token, invalid origin/host, oversized requests and denied tools. Test success must be checked in Actions.
