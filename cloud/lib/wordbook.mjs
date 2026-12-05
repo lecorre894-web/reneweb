@@ -11,7 +11,7 @@ export function normalize(a){
  return {title,summary,source_url:u.href,language,contributor};
 }
 function database(){const url=process.env.RW_WORDBOOK_DATABASE_URL;if(!url)throw Error('WordBook temporarily unavailable');return neon(url,{fetchOptions:{signal:AbortSignal.timeout(12000)}})}
-export async function submitContribution(args,save=async a=>{const sql=database();const rows=await sql\`SELECT wordbook_api.submit(\${a.title},\${a.summary},\${a.source_url},\${a.language},\${a.contributor}) AS result\`;return rows[0].result}){
+export async function submitContribution(args,save=async a=>{const sql=database();const rows=await sql`SELECT wordbook_api.submit(${a.title},${a.summary},${a.source_url},${a.language},${a.contributor}) AS result`;return rows[0].result}){
  const a=normalize(args);return await save(a);
 }
-export async function approvedEntries(){const sql=database();const rows=await sql\`SELECT wordbook_api.approved_entries() AS result\`;return rows[0].result}
+export async function approvedEntries(){const sql=database();const rows=await sql`SELECT wordbook_api.approved_entries() AS result`;return rows[0].result}
