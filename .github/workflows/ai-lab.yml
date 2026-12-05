@@ -53,6 +53,11 @@ jobs:
         run: |
           node ai-mcp-test.mjs
           if ($LASTEXITCODE -ne 0) { throw 'MCP integration tests failed' }
+      - name: Provider-neutral HTTP and MCP integration test
+        shell: pwsh
+        run: |
+          node ai-http-test.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'HTTP MCP integration tests failed' }
       - name: Optional real public catalogue and website probe
         if: success()
         continue-on-error: true
