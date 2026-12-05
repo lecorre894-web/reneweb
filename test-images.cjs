@@ -19,3 +19,12 @@ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
 assert.equal((html.match(/button.id='bImages'/g)||[]).length,1);
 for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))if(m[1].trim())new vm.Script(m[1]);
 console.log('PASS: 355 indexed references, French/accent search, URL safety, thumbnails, remote parser, single toolbar insertion and renderer syntax');
+
+assert.equal(lib.safeThumb('https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/example.jpg/330px-example.jpg'),'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/example.jpg/330px-example.jpg');
+assert.equal(lib.safeThumb('https://thumb.wikimedia.org.evil.example/a'),'');
+const standard=lib.thumb({width:1920,image_url:'https://upload.wikimedia.org/wikipedia/commons/a/ab/example.jpg'});
+assert.equal(standard,'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/example.jpg/330px-example.jpg');
+assert.equal(new URL(lib.searchUrl('Andromeda Galaxy')).searchParams.get('iiurlwidth'),'330');
+const canonical=lib.parseRemote({query:{pages:[{pageid:3,title:'File:Galaxy.jpg',imageinfo:[{mime:'image/jpeg',descriptionurl:'https://commons.wikimedia.org/wiki/File:Galaxy.jpg',url:'https://upload.wikimedia.org/a.jpg',thumburl:'https://thumb.wikimedia.org/b.jpg',extmetadata:{Artist:{value:'Artist'},LicenseShortName:{value:'CC BY 4.0'}}}]}]}});
+assert.equal(canonical.length,1);assert.equal(canonical[0].thumbnail,'https://thumb.wikimedia.org/b.jpg');
+console.log('PASS: Wikimedia 2026 canonical thumb host, standard width and strict URL allowlist');
