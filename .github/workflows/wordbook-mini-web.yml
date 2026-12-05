@@ -20,3 +20,5 @@ jobs:
         with:
           node-version: 22
       - run: node cloud/wordbook-mini-web-test.mjs
+        env:
+          REQUIRE_IMAGES: '1'
