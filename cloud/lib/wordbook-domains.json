@@ -6,154 +6,264 @@
       "fr": "Mathématiques et logique",
       "en": "Mathematics and logic",
       "evidence": "exact_proof",
-      "examples": "Calcul, algèbre, géométrie, statistiques, logique"
+      "examples": "Calcul, algèbre, géométrie, statistiques, logique",
+      "startingReference": {
+        "name": "NIST Digital Library of Mathematical Functions",
+        "url": "https://dlmf.nist.gov/",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "physics",
       "fr": "Physique",
       "en": "Physics",
       "evidence": "measurement",
-      "examples": "Mécanique, quantique, relativité, thermodynamique"
+      "examples": "Mécanique, quantique, relativité, thermodynamique",
+      "startingReference": {
+        "name": "CERN",
+        "url": "https://home.cern/",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "chemistry",
       "fr": "Chimie",
       "en": "Chemistry",
       "evidence": "measurement",
-      "examples": "Chimie organique, analytique, matériaux"
+      "examples": "Chimie organique, analytique, matériaux",
+      "startingReference": {
+        "name": "IUPAC",
+        "url": "https://iupac.org/",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "astronomy",
       "fr": "Astronomie et espace",
       "en": "Astronomy and space",
       "evidence": "measurement",
-      "examples": "Astrophysique, cosmologie, exploration spatiale"
+      "examples": "Astrophysique, cosmologie, exploration spatiale",
+      "startingReference": {
+        "name": "NASA Science",
+        "url": "https://science.nasa.gov/",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "earth_environment",
       "fr": "Terre, climat et environnement",
       "en": "Earth, climate and environment",
       "evidence": "measurement",
-      "examples": "Géologie, climatologie, océanographie, écologie"
+      "examples": "Géologie, climatologie, océanographie, écologie",
+      "startingReference": {
+        "name": "IPCC",
+        "url": "https://www.ipcc.ch/",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "biology",
       "fr": "Biologie et sciences du vivant",
       "en": "Biology and life sciences",
       "evidence": "measurement",
-      "examples": "Génétique, zoologie, botanique, évolution"
+      "examples": "Génétique, zoologie, botanique, évolution",
+      "startingReference": {
+        "name": "NCBI Bookshelf",
+        "url": "https://www.ncbi.nlm.nih.gov/books/",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "health",
       "fr": "Médecine et santé",
       "en": "Medicine and health",
       "evidence": "clinical_evidence",
-      "examples": "Médecine, santé publique, pharmacologie, nutrition"
+      "examples": "Médecine, santé publique, pharmacologie, nutrition",
+      "startingReference": {
+        "name": "OMS / WHO",
+        "url": "https://www.who.int/",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "computing",
       "fr": "Informatique et intelligence artificielle",
       "en": "Computing and AI",
       "evidence": "reproduction",
-      "examples": "Algorithmique, logiciels, réseaux, IA, cybersécurité"
+      "examples": "Algorithmique, logiciels, réseaux, IA, cybersécurité",
+      "startingReference": {
+        "name": "W3C Standards",
+        "url": "https://www.w3.org/standards/",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "engineering",
       "fr": "Ingénierie et technologies",
       "en": "Engineering and technology",
       "evidence": "reproduction",
-      "examples": "Énergie, électronique, mécanique, robotique"
+      "examples": "Énergie, électronique, mécanique, robotique",
+      "startingReference": {
+        "name": "NIST",
+        "url": "https://www.nist.gov/",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "agriculture",
       "fr": "Agriculture et alimentation",
       "en": "Agriculture and food",
       "evidence": "measurement",
-      "examples": "Agronomie, élevage, aquaculture, alimentation"
+      "examples": "Agronomie, élevage, aquaculture, alimentation",
+      "startingReference": {
+        "name": "FAO",
+        "url": "https://www.fao.org/",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "economics",
       "fr": "Économie et finance",
       "en": "Economics and finance",
       "evidence": "dated_source",
-      "examples": "Économie, comptabilité, marchés, monnaie"
+      "examples": "Économie, comptabilité, marchés, monnaie",
+      "startingReference": {
+        "name": "World Bank Open Data",
+        "url": "https://data.worldbank.org/",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "law",
       "fr": "Droit et institutions",
       "en": "Law and institutions",
       "evidence": "jurisdiction_date",
-      "examples": "Droit, administration, normes, institutions"
+      "examples": "Droit, administration, normes, institutions",
+      "startingReference": {
+        "name": "EUR-Lex",
+        "url": "https://eur-lex.europa.eu/",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "history",
       "fr": "Histoire et archéologie",
       "en": "History and archaeology",
       "evidence": "source_context",
-      "examples": "Archives, chronologie, civilisations, patrimoine"
+      "examples": "Archives, chronologie, civilisations, patrimoine",
+      "startingReference": {
+        "name": "Archives nationales (France)",
+        "url": "https://www.archives-nationales.culture.gouv.fr/",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "geography",
       "fr": "Géographie et territoires",
       "en": "Geography and territories",
       "evidence": "dated_source",
-      "examples": "Cartographie, démographie, géopolitique"
+      "examples": "Cartographie, démographie, géopolitique",
+      "startingReference": {
+        "name": "UN Geospatial",
+        "url": "https://www.un.org/geospatial/",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "social_sciences",
       "fr": "Sciences humaines et sociales",
       "en": "Humanities and social sciences",
       "evidence": "source_context",
-      "examples": "Sociologie, psychologie, anthropologie, politique"
+      "examples": "Sociologie, psychologie, anthropologie, politique",
+      "startingReference": {
+        "name": "UNESCO Social and Human Sciences",
+        "url": "https://www.unesco.org/en/social-human-sciences",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "philosophy",
       "fr": "Philosophie, éthique et religions",
       "en": "Philosophy, ethics and religions",
       "evidence": "interpretation",
-      "examples": "Épistémologie, morale, métaphysique, traditions"
+      "examples": "Épistémologie, morale, métaphysique, traditions",
+      "startingReference": {
+        "name": "Stanford Encyclopedia of Philosophy",
+        "url": "https://plato.stanford.edu/",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "language",
       "fr": "Langues et linguistique",
       "en": "Languages and linguistics",
       "evidence": "source_context",
-      "examples": "Grammaire, traduction, lexicographie"
+      "examples": "Grammaire, traduction, lexicographie",
+      "startingReference": {
+        "name": "Glottolog",
+        "url": "https://glottolog.org/",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "arts",
       "fr": "Arts, littérature et culture",
       "en": "Arts, literature and culture",
       "evidence": "interpretation",
-      "examples": "Musique, cinéma, littérature, arts visuels"
+      "examples": "Musique, cinéma, littérature, arts visuels",
+      "startingReference": {
+        "name": "Europeana",
+        "url": "https://www.europeana.eu/",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "education",
       "fr": "Éducation et pédagogie",
       "en": "Education and pedagogy",
       "evidence": "source_context",
-      "examples": "Apprentissage, didactique, formation"
+      "examples": "Apprentissage, didactique, formation",
+      "startingReference": {
+        "name": "UNESCO Education",
+        "url": "https://www.unesco.org/en/education",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "society_daily",
       "fr": "Vie quotidienne, métiers et loisirs",
       "en": "Everyday life, occupations and leisure",
       "evidence": "source_context",
-      "examples": "Artisanat, sport, cuisine, transport, habitat"
+      "examples": "Artisanat, sport, cuisine, transport, habitat",
+      "startingReference": {
+        "name": "International Labour Organization",
+        "url": "https://www.ilo.org/",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "media_information",
       "fr": "Médias et information",
       "en": "Media and information",
       "evidence": "dated_source",
-      "examples": "Journalisme, radio, télévision, documentation"
+      "examples": "Journalisme, radio, télévision, documentation",
+      "startingReference": {
+        "name": "UNESCO Communication and Information",
+        "url": "https://www.unesco.org/en/communication-information",
+        "status": "navigation_only_not_reviewed"
+      }
     },
     {
       "id": "interdisciplinary",
       "fr": "Interdisciplinaire et nouveaux domaines",
       "en": "Interdisciplinary and emerging domains",
       "evidence": "source_context",
-      "examples": "Tout autre champ, y compris les disciplines émergentes"
+      "examples": "Tout autre champ, y compris les disciplines émergentes",
+      "startingReference": {
+        "name": "OpenAlex",
+        "url": "https://openalex.org/",
+        "status": "navigation_only_not_reviewed"
+      }
     }
   ],
   "kinds": [
