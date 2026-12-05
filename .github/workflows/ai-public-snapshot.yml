@@ -1,0 +1,26 @@
+name: René Web public catalogue snapshot
+on:
+  push:
+    branches: ['feature/reneweb-ai-bridge']
+    paths:
+      - 'cloud/build-public-snapshot.mjs'
+      - '.github/workflows/ai-public-snapshot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node cloud/build-public-snapshot.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reneweb-public-catalogue
+          path: public-snapshot.json
