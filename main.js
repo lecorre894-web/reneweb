@@ -454,3 +454,6 @@ app.whenReady().then(()=>{try{if(!app.isPackaged||global.RW_ZS)return;let U;try{
  ipcMain.handle('rw-tor-etat',()=>({exe:trouve()}));
  ipcMain.handle('rw-tor-ouvre',(e,u)=>{const x=trouve();if(!x)return 'absent';const A=/^https?:\/\//i.test(u||'')?[u]:[];try{cp.spawn(x,A,{cwd:path.dirname(x),detached:true,stdio:'ignore'}).unref();return 'ok'}catch(er){return 'erreur'}});
  ipcMain.handle('rw-tor-choisir',async()=>{const {dialog}=require('electron');const r=await dialog.showOpenDialog(W,{title:'Où est Tor Browser ? Choisis Browser\\firefox.exe dans le dossier Tor Browser',properties:['openFile'],filters:[{name:'Tor Browser (firefox.exe)',extensions:['exe']}]});if(r.canceled||!r.filePaths[0])return null;const p=r.filePaths[0];if(!/firefox\.exe$/i.test(p)||!/tor browser/i.test(p))return 'refuse';const c=lit();c.torExe=p;try{fs.writeFileSync(F(),JSON.stringify(c))}catch(x){}return p})}
+
+/* v8.6: OS language and region, no geolocation or network lookup. */
+ipcMain.on('rw-intl-system',(event)=>{let language='',country='';try{language=app.getPreferredSystemLanguages()[0]||app.getLocale()}catch(e){}try{country=app.getLocaleCountryCode()}catch(e){}event.returnValue={language,country}});
