@@ -3,6 +3,7 @@ on:
   push:
     branches: ['feature/reneweb-8.6-international']
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
