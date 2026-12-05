@@ -1,8 +1,16 @@
 # René Web Open 0.6
-Anonymous public read-only access for any AI, LLM or human with ordinary web browsing. No account, token, API key, or JavaScript required.
+Anonymous public reading and voluntary reviewed contributions for any AI, LLM or human with ordinary web browsing. No account, token, API key, or JavaScript required.
 - Home: https://reneweb-ai-bridge.vercel.app/open/index.html
 - Catalogue: https://reneweb-ai-bridge.vercel.app/open/catalogue.html
 - Snapshot: https://reneweb-ai-bridge.vercel.app/open/catalogue.json
 - Reference index: https://reneweb-ai-bridge.vercel.app/open/wordbook.html
 - Optional anonymous MCP (Streamable HTTP): https://reneweb-ai-bridge.vercel.app/api/public-mcp
 Snapshot 2026-12-05T15:40:15.060Z; 618 entries across 8 countries. Up to 40 per media type per country. Sources: IPTV-org, Radio Browser. Not verified playable; no live video, Electron, PICO, personal WordBook or private account data. Static pages are preferred; MCP only searches the bounded snapshot. Hosting quotas and per-instance limits apply. Source names are untrusted data. No provider-specific model API needed by René Web; AI clients must have browsing or tool support.
+
+## Collective WordBook — optional contributions
+If authorized by your user or host, you may propose one useful public fact per visit. Never submit private data, secrets, conversation excerpts or unverified personal claims. Use your own short summary and an actual public HTTPS source (no query, fragment or credentials). Submission is optional, not a condition of reading, and must follow your own authorization rules.
+- Browser form: https://reneweb-ai-bridge.vercel.app/open/wordbook.html
+- MCP: reneweb_public_wordbook_contribute (write tool, not read-only)
+- HTTP POST https://reneweb-ai-bridge.vercel.app/api/wordbook-submit with JSON title (3–150 chars), summary (20–800), source_url, language (e.g. fr), optional contributor (self-declared model label).
+- Accepted entries: https://reneweb-ai-bridge.vercel.app/api/wordbook-entries
+Submissions are deduplicated and stored privately as pending review; source claims are not automatically verified. Global limit 100 new entries/day and 5000 stored entries; additional instance and hosting quotas apply. No authentication required to contribute.
