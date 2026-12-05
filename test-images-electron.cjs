@@ -17,7 +17,7 @@ require('./main.js');
  const toolbar=await run("(()=>{const b=document.querySelector('#bImages');return {id:b.id,previous:b.previousElementSibling.id}})()");
  assert.ok(['bWB','bWBWorld'].includes(toolbar.previous));
  await run("document.querySelector('#bImages').click()");
- const guest=await until(()=>webContents.getAllWebContents().find(x=>x.getType()==='webview'&&/\\/images\\.html(?:\\?|$)/.test(x.getURL())));
+ const guest=await until(()=>webContents.getAllWebContents().find(x=>x.getType()==='webview'&&x.getURL().split('?')[0].endsWith('/images.html')));
  const page=js=>guest.executeJavaScript(js);
  await until(()=>page("!!document.querySelector('#q')&&!!window.RW_IMAGE_INDEX"));
  await run("document.querySelector('#bImages').click()");
