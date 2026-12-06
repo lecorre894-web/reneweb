@@ -38,7 +38,7 @@ const racine=u=>{try{return new URL(u).hostname.split('.').slice(-2).join('.')}c
 RW.baisses(baisses);RW.https(https);
 let O=[],cur=null;
 function onglet(type,url,prive){if(type==='web')url=RWIntl.url(url);const o={type,prive:prive===true,titre:'Nouvel onglet',bloques:0,wid:null};
- if(type==='web'){o.el=document.createElement('webview');o.el.setAttribute('allowpopups','');o.el.setAttribute('plugins','');if(prive)o.el.setAttribute('partition','prive');o.el.setAttribute('src',url);o.titre=url;
+ if(type==='web'){o.el=document.createElement('webview');o.el.setAttribute('allowpopups','');o.el.setAttribute('plugins','');if(/^rg-game:\/\/app\//.test(url)){o.gamer=true;o.el.removeAttribute('allowpopups');o.el.removeAttribute('plugins');o.el.setAttribute('partition',prive||window.RWG?.sensitive?'rene-gamer-private':'persist:rene-gamer')}else if(prive)o.el.setAttribute('partition','prive');o.el.setAttribute('src',url);o.titre=url;
   o.el.addEventListener('dom-ready',()=>{if(o.wid)return;try{o.wid=o.el.getWebContentsId();if(attente[o.wid]){o.bloques=attente[o.wid];delete attente[o.wid];if(o===cur)etatBarre()}}catch(e){}});
   o.el.addEventListener('page-title-updated',e=>{o.titre=e.title;rend();if(!o.prive)note(o.el.getURL(),e.title)});
   const nav=e=>{if(e.isMainFrame===false)return;o.bloques=0;if(o.wid)RW.raz(o.wid);if(cur===o){$('#adr').value=e.url;etatBarre()}};
@@ -54,7 +54,7 @@ function rend(){$('#onglets').innerHTML='';O.forEach(o=>{const d=document.create
 function etatBarre(){$('#bZ0').textContent=Math.round((cur?.zoom||1)*100)+' %';const u=urlDe(cur),r=racine(u),bas=r&&baisses.includes(r);$('#bouclier').className=bas?'bas':'';$('#bouclier').textContent=(bas?'⚠ ':'🛡 ')+(cur?.bloques||0);$('#bFav').textContent=favs.some(f=>f.u===u)?'★':'☆'}
 function rendFavs(){$('#favs').innerHTML='';favs.forEach(f=>{const s=document.createElement('span');s.textContent=f.t.slice(0,28);s.title=f.u;s.onclick=()=>ouvre(f.u);$('#favs').append(s)})}
 function note(u,t){if(!u||!/^https?:/.test(u))return;histo=histo.filter(h=>h.u!==u);histo.unshift({u,t,d:Date.now()});histo=histo.slice(0,2000);SS('histo',histo)}
-function ouvre(u,prive=cur?.prive){u=RWIntl.url(u);if(cur?.type==='web'&&!!prive===!!cur.prive){try{cur.el.loadURL(u);return}catch(e){}}const a=cur;onglet('web',u,prive);if(a&&a.type==='acc'&&a!==cur&&!!a.prive===!!prive)ferme(a)}
+function ouvre(u,prive=cur?.prive){u=RWIntl.url(u);if(cur?.type==='web'&&!!prive===!!cur.prive&&!!cur.gamer===/^rg-game:\/\/app\//.test(u)){try{cur.el.loadURL(u);return}catch(e){}}const a=cur;onglet('web',u,prive);if(a&&a.type==='acc'&&a!==cur&&!!a.prive===!!prive)ferme(a)}
 const attente={};RW.surBloque((id,n)=>{const o=O.find(x=>x.wid===id);if(!o){if(n>(attente[id]||0)){total+=n-(attente[id]||0);SS('total',total)}attente[id]=n;return}if(n>o.bloques){total+=n-o.bloques;SS('total',total)}o.bloques=n;if(o===cur)etatBarre()});
 RW.surOuvre(u=>onglet('web',u,cur?.prive));
 RW.surDl(d=>{dls[d.nom]=d;if(vue==='menu')menu()});
@@ -634,5 +634,5 @@ chrome();rend();
  b.onclick=()=>{const p=cur?.prive===true;const old=O.find(o=>o.type==='web'&&o.prive===p&&(()=>{try{const x=new URL(urlDe(o));return x.protocol===u.protocol&&x.host===u.host&&x.pathname===u.pathname}catch{return false}})());if(old)montre(old);else onglet('web',u.href,p)};
 })();
 /* René Gamer — local arcade, separate normal/private tabs. */
-;(()=>{const b=document.createElement('button');b.id='bGamer';b.textContent='🎮 René Gamer';b.title='René Gamer';document.getElementById('bShopping').after(b);const u=new URL('gamer/index.html',location.href);b.onclick=()=>{const p=cur?.prive===true;const old=O.find(o=>o.type==='web'&&o.prive===p&&(()=>{try{const x=new URL(urlDe(o));return x.protocol===u.protocol&&x.host===u.host&&x.pathname===u.pathname}catch(e){return false}})());if(old)montre(old);else onglet('web',u.href,p)}})();
+;(()=>{const b=document.createElement('button');b.id='bGamer';b.textContent='🎮 René Gamer';b.title='René Gamer — Maj+clic : dossier des moteurs facultatifs';document.getElementById('bShopping').after(b);const u=new URL('rg-game://app/gamer/index.html');b.onclick=e=>{if(e.shiftKey){RWG.folder().then(x=>{if(x)alert(x)});return}const p=cur?.prive===true;const old=O.find(o=>o.type==='web'&&o.prive===p&&(()=>{try{const x=new URL(urlDe(o));return x.protocol===u.protocol&&x.host===u.host&&x.pathname===u.pathname}catch(e){return false}})());if(old)montre(old);else onglet('web',u.href,p)}})();
 </script></html>
