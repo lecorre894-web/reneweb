@@ -1,0 +1,47 @@
+name: René Gamer Windows core graphics
+on:
+  push:
+    branches: ['feature/rene-gamer']
+    paths: ['.github/workflows/gamer-windows-cores.yml','gamer/windows-cores-test.cjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        console: [nes, gb, atari2600, psx, snes, megadrive, gba]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run branding
+      - run: node gamer/install-cores.mjs
+      - run: node gamer/make-diagnostics.mjs
+      - run: node gamer/make-advanced-diagnostics.mjs
+        shell: bash
+      - run: node gamer/make-16-32-diagnostics.mjs
+      - name: Real Electron test
+        shell: pwsh
+        run: |
+          $exe = (node -p "require('electron')" | Select-Object -Last 1).Trim()
+          $p = Start-Process -FilePath $exe -WorkingDirectory $PWD.Path -ArgumentList @('gamer/windows-cores-test.cjs','${{ matrix.console }}','--disable-gpu') -RedirectStandardOutput gamer-stdout.txt -RedirectStandardError gamer-stderr.txt -PassThru
+          if (!$p.WaitForExit(75000)) { Stop-Process -Id $p.Id -Force; throw 'Electron timed out' }
+          $p.Refresh()
+          Get-Content gamer-stdout.txt
+          Get-Content gamer-stderr.txt -Tail 40
+          if ($p.ExitCode -ne 0) { throw "Electron failed: $($p.ExitCode)" }
+          if (!(Select-String -Path gamer-stdout.txt -SimpleMatch 'RG_WIN_GRAPHICS')) { throw 'Missing real graphics result' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-graphics-${{ matrix.console }}
+          path: gamer/proofs/
+          if-no-files-found: ignore
