@@ -1,0 +1,28 @@
+name: René Gamer Geolith EagleBIOS boot trials
+on:
+  push:
+    branches: ['research/rene-gamer-roms']
+    paths: ['gamer/research/geolith-boot*','.github/workflows/geolith-boot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  boot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          git clone --no-checkout https://github.com/libretro/geolith-libretro.git geolith-upstream
+          git -C geolith-upstream checkout --detach b165a0dfbfcb3b048f6da3f61cbeab2cc57f9a43
+          make -C geolith-upstream/libretro -j2 platform=unix
+          gcc -O2 -Wall -Igeolith-upstream/libretro gamer/research/geolith-boot.c geolith-upstream/libretro/geolith_libretro.so -Wl,-rpath,"$PWD/geolith-upstream/libretro" -o geolith-boot
+      - run: python3 gamer/research/geolith-boot.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rene-Gamer-Geolith-EagleBIOS-boot-report
+          path: geolith-boot-report/
+          if-no-files-found: warn
