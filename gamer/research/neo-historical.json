@@ -1,0 +1,38 @@
+{
+  "candidates": [
+    {
+      "title": "Neo Thunder",
+      "year": 2012,
+      "source": "https://sebastianmihai.com/neogeo-neo-thunder.html",
+      "status": "site unavailable; historical reference only"
+    },
+    {
+      "title": "SantaBall",
+      "source": "https://www.neohomebrew.com/projects/santaball-neo-geo-christmas-tennis-game.php",
+      "status": "author page indexed; permission review"
+    },
+    {
+      "title": "Neo 2500 Demo",
+      "year": 2004,
+      "source": "https://github.com/libretro/fbalpha2012_neogeo/blob/master/gamelist.txt",
+      "status": "historical metadata only"
+    },
+    {
+      "title": "NEON RUSH",
+      "source": "https://neo-box.app/neonrush",
+      "status": "author offers sharing with CREDITS; source archive and licensing terms review"
+    },
+    {
+      "title": "Sea Fighter",
+      "source": "https://github.com/kl3mousse/seafighter",
+      "status": "GPL repository; derived assets and code review required"
+    }
+  ],
+  "engine": {
+    "name": "Geolith",
+    "repository": "https://github.com/libretro/geolith-libretro",
+    "commit": "b165a0dfbfcb3b048f6da3f61cbeab2cc57f9a43",
+    "license": "BSD-3-Clause",
+    "status": "format reference only"
+  }
+}

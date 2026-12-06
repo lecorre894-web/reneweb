@@ -1,0 +1,26 @@
+name: René Gamer Neo Geo bulk binary audit
+on:
+  push:
+    branches: ['research/rene-gamer-roms']
+    paths: ['gamer/research/neo-*','.github/workflows/neo-research.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  neo-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node gamer/research/neo-audit.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rene-Gamer-NeoGeo-audit
+          path: neo-research-report/
+          if-no-files-found: error

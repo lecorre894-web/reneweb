@@ -1,0 +1,268 @@
+{
+  "repository": "eaglesoftware777/neogeosdk",
+  "commit": "eaf914b843534ef2a9c9870c6d421a2391109784",
+  "files": [
+    {
+      "path": "dist/release/MahjongDemo-WIP-NeoSD_AES_v1.0.1.neo",
+      "size": 11276288,
+      "gitBlob": "7204dd22743e616325a181bc63ee78ddf48c638d"
+    },
+    {
+      "path": "dist/release/MahjongDemo-WIP-NeoSD_AES_v1.neo",
+      "size": 11276288,
+      "gitBlob": "47e5411c4da17a53f0c76e862333db94d10e254c"
+    },
+    {
+      "path": "dist/release/MahjongDemo-WIP-NeoSD_MVS_v1.0.1.neo",
+      "size": 11276288,
+      "gitBlob": "ee99e25a90d48548881a75dfc2ae2c58404122c9"
+    },
+    {
+      "path": "dist/release/MahjongDemo-WIP-NeoSD_MVS_v1.neo",
+      "size": 11276288,
+      "gitBlob": "65e260faab7514de32cc6bdc6de61a9c4ee0f77b"
+    },
+    {
+      "path": "dist/release/Maiya-WIP-NeoSD_AES_v4.0.1.neo",
+      "size": 17567744,
+      "gitBlob": "70cbee6180f55787cc123c2eceb08afdebef6d07"
+    },
+    {
+      "path": "dist/release/Maiya-WIP-NeoSD_AES_v4.1.0.neo",
+      "size": 17567744,
+      "gitBlob": "abd8730a849e055c55bc30bc258cb800857289bd"
+    },
+    {
+      "path": "dist/release/Maiya-WIP-NeoSD_MVS_v4.0.1.neo",
+      "size": 17567744,
+      "gitBlob": "7ad1034f3ea8af509a79a6dba92cd6a004571f91"
+    },
+    {
+      "path": "dist/release/Maiya-WIP-NeoSD_MVS_v4.1.0.neo",
+      "size": 17567744,
+      "gitBlob": "5f5438fb5058c575b325d1796c48aae580ab89d7"
+    },
+    {
+      "path": "dist/release/MaiyaLuna-WIP-NeoSD_AES_v1.neo",
+      "size": 17567744,
+      "gitBlob": "24bf707d6e3a3011f893b9e25ba45e42c5d6c304"
+    },
+    {
+      "path": "dist/release/MaiyaLuna-WIP-NeoSD_AES_v2.0.1.neo",
+      "size": 17567744,
+      "gitBlob": "33b93ac9a7d1e73b88d0589bab5dd2a5d89fd202"
+    },
+    {
+      "path": "dist/release/MaiyaLuna-WIP-NeoSD_AES_v2.0.2.neo",
+      "size": 17567744,
+      "gitBlob": "a0285c16ef107a31da3d13ce541271a023b8f116"
+    },
+    {
+      "path": "dist/release/MaiyaLuna-WIP-NeoSD_AES_v2.neo",
+      "size": 17567744,
+      "gitBlob": "33b93ac9a7d1e73b88d0589bab5dd2a5d89fd202"
+    },
+    {
+      "path": "dist/release/MaiyaLuna-WIP-NeoSD_MVS_v1.neo",
+      "size": 17567744,
+      "gitBlob": "00e8b4d84ece659e1fc29edffe4876bbe6c88bcd"
+    },
+    {
+      "path": "dist/release/MaiyaLuna-WIP-NeoSD_MVS_v2.0.1.neo",
+      "size": 17567744,
+      "gitBlob": "1904546cbd6136068edcc55e44510c04713a41ee"
+    },
+    {
+      "path": "dist/release/MaiyaLuna-WIP-NeoSD_MVS_v2.0.2.neo",
+      "size": 17567744,
+      "gitBlob": "908774137e143898ac57622a7bb9dcfa7affb0e5"
+    },
+    {
+      "path": "dist/release/MaiyaLuna-WIP-NeoSD_MVS_v2.neo",
+      "size": 17567744,
+      "gitBlob": "1904546cbd6136068edcc55e44510c04713a41ee"
+    },
+    {
+      "path": "dist/release/NoSignal-WIP-NeoSD_AES_v1.neo",
+      "size": 17567744,
+      "gitBlob": "188eaa19e4c164a5a4f71ad01d2844ce49483bfe"
+    },
+    {
+      "path": "dist/release/NoSignal-WIP-NeoSD_AES_v2.neo",
+      "size": 17567744,
+      "gitBlob": "8dae82e669fec8546c351a8896868d405bebe0f0"
+    },
+    {
+      "path": "dist/release/NoSignal-WIP-NeoSD_AES_v3.0.1.neo",
+      "size": 17567744,
+      "gitBlob": "e80a114e0a1cc113eef40ee1b180ccc57f0a3e92"
+    },
+    {
+      "path": "dist/release/NoSignal-WIP-NeoSD_AES_v3.neo",
+      "size": 17567744,
+      "gitBlob": "c3112abda328aee3d92f221de3e6dfff7d668b58"
+    },
+    {
+      "path": "dist/release/NoSignal-WIP-NeoSD_MVS_v1.neo",
+      "size": 17567744,
+      "gitBlob": "084d501746cc27de1994d5e2717a290843eedd0b"
+    },
+    {
+      "path": "dist/release/NoSignal-WIP-NeoSD_MVS_v2.neo",
+      "size": 17567744,
+      "gitBlob": "50f7df836f1ed6fda8e054a99178be53410d4ad0"
+    },
+    {
+      "path": "dist/release/NoSignal-WIP-NeoSD_MVS_v3.0.1.neo",
+      "size": 17567744,
+      "gitBlob": "33fd77ca58ff0d4f3aaffd2dc446d3f49513a9db"
+    },
+    {
+      "path": "dist/release/NoSignal-WIP-NeoSD_MVS_v3.neo",
+      "size": 17567744,
+      "gitBlob": "18581699e37f2041f6380a0a7169fdc2dc314af4"
+    },
+    {
+      "path": "dist/release/SevenWonders-WIP-NeoSD_AES_v1.0.1.neo",
+      "size": 13373440,
+      "gitBlob": "c24f4db8164a3bfb58a1cabc45012be5cbf121f5"
+    },
+    {
+      "path": "dist/release/SevenWonders-WIP-NeoSD_AES_v1.0.2.neo",
+      "size": 13373440,
+      "gitBlob": "96a20862fb8a76b6e4ee3fd23007dbb088d4084f"
+    },
+    {
+      "path": "dist/release/SevenWonders-WIP-NeoSD_AES_v1.neo",
+      "size": 13373440,
+      "gitBlob": "c24f4db8164a3bfb58a1cabc45012be5cbf121f5"
+    },
+    {
+      "path": "dist/release/SevenWonders-WIP-NeoSD_MVS_v1.0.1.neo",
+      "size": 13373440,
+      "gitBlob": "c247c54b897434f300e76b5e39ce30c0afac6e70"
+    },
+    {
+      "path": "dist/release/SevenWonders-WIP-NeoSD_MVS_v1.0.2.neo",
+      "size": 13373440,
+      "gitBlob": "8d379f87932b6a9b0817b80093177b15bc621d0f"
+    },
+    {
+      "path": "dist/release/SevenWonders-WIP-NeoSD_MVS_v1.neo",
+      "size": 13373440,
+      "gitBlob": "c247c54b897434f300e76b5e39ce30c0afac6e70"
+    },
+    {
+      "path": "dist/release/ShadowLeague-WIP-NeoSD_AES_v2.neo",
+      "size": 11276288,
+      "gitBlob": "e5fefa8dca555cd64e85e2a5883d984f8c02af19"
+    },
+    {
+      "path": "dist/release/ShadowLeague-WIP-NeoSD_AES_v3.1.0.neo",
+      "size": 28577792,
+      "gitBlob": "b5b217e00e0108cb45d00aab6e3b233bef5bd0c6"
+    },
+    {
+      "path": "dist/release/ShadowLeague-WIP-NeoSD_AES_v3.2.0.neo",
+      "size": 28577792,
+      "gitBlob": "903bbd3066e25c0bfbae11518a6a9e49c41c38a4"
+    },
+    {
+      "path": "dist/release/ShadowLeague-WIP-NeoSD_AES_v3.2.1.neo",
+      "size": 28577792,
+      "gitBlob": "27e1c36858638444be0517e998e38d7c768c32e5"
+    },
+    {
+      "path": "dist/release/ShadowLeague-WIP-NeoSD_AES_v3.3.0.neo",
+      "size": 53743616,
+      "gitBlob": "130a876f3c2035b1e96e346b8e1aee210bb58fdc"
+    },
+    {
+      "path": "dist/release/ShadowLeague-WIP-NeoSD_AES_v3.neo",
+      "size": 28577792,
+      "gitBlob": "297c6a5e893eb89cc8ccc47f1fd6f969cab7093d"
+    },
+    {
+      "path": "dist/release/ShadowLeague-WIP-NeoSD_MVS_v2.neo",
+      "size": 11276288,
+      "gitBlob": "3494109a9dc127a6d5d3ae4d6575ceed8493a0a3"
+    },
+    {
+      "path": "dist/release/ShadowLeague-WIP-NeoSD_MVS_v3.1.0.neo",
+      "size": 28577792,
+      "gitBlob": "8c344727b2293b06ea188be179f0bce09e365702"
+    },
+    {
+      "path": "dist/release/ShadowLeague-WIP-NeoSD_MVS_v3.2.0.neo",
+      "size": 28577792,
+      "gitBlob": "95ac2473264b8cfb41007c8b924e7a75449e198b"
+    },
+    {
+      "path": "dist/release/ShadowLeague-WIP-NeoSD_MVS_v3.2.1.neo",
+      "size": 28577792,
+      "gitBlob": "00af5d22d9720a7c821fab820acc1a1fe5395160"
+    },
+    {
+      "path": "dist/release/ShadowLeague-WIP-NeoSD_MVS_v3.3.0.neo",
+      "size": 53743616,
+      "gitBlob": "e518543ac57e075f835bebb86cc0eab57bce3505"
+    },
+    {
+      "path": "dist/release/ShadowLeague-WIP-NeoSD_MVS_v3.neo",
+      "size": 28577792,
+      "gitBlob": "a7956f30ca7c41b50eb9f339af85e0a853852695"
+    },
+    {
+      "path": "dist/release/SkyLance-WIP-NeoSD_AES_v1.neo",
+      "size": 17567744,
+      "gitBlob": "44c7d9d2d479596f81d13a7ac949018ecb8f6cb5"
+    },
+    {
+      "path": "dist/release/SkyLance-WIP-NeoSD_AES_v2.1.0.neo",
+      "size": 17567744,
+      "gitBlob": "3dfd6401e08029143efc927afebd60a7a98b92d7"
+    },
+    {
+      "path": "dist/release/SkyLance-WIP-NeoSD_AES_v2.1.1.neo",
+      "size": 17567744,
+      "gitBlob": "a815419853b3a90cd34daa22958fbff7dc0a828d"
+    },
+    {
+      "path": "dist/release/SkyLance-WIP-NeoSD_AES_v2.neo",
+      "size": 17567744,
+      "gitBlob": "9b00f9eb58fa1162432063a6efb2d5dc4c38a873"
+    },
+    {
+      "path": "dist/release/SkyLance-WIP-NeoSD_MVS_v1.neo",
+      "size": 17567744,
+      "gitBlob": "79b84bf18752e119f60e69d69c9860b9044ef3ae"
+    },
+    {
+      "path": "dist/release/SkyLance-WIP-NeoSD_MVS_v2.1.0.neo",
+      "size": 17567744,
+      "gitBlob": "9da53323c4b3ed1a634188adebd2c98805e5bdbb"
+    },
+    {
+      "path": "dist/release/SkyLance-WIP-NeoSD_MVS_v2.1.1.neo",
+      "size": 17567744,
+      "gitBlob": "31348913964aa713e153aa869d6fc364b85b94fa"
+    },
+    {
+      "path": "dist/release/SkyLance-WIP-NeoSD_MVS_v2.neo",
+      "size": 17567744,
+      "gitBlob": "b8424ab87a4f91fef1d6cd9644ca885d01c78d21"
+    }
+  ],
+  "projects": [
+    "MahjongDemo",
+    "Maiya",
+    "MaiyaLuna",
+    "NoSignal",
+    "SevenWonders",
+    "ShadowLeague",
+    "SkyLance"
+  ],
+  "uniqueBlobs": 46,
+  "uniqueBytes": 914022400,
+  "status": "research only; author code MIT; verify individual artwork/music and ROM redistribution terms"
+}
