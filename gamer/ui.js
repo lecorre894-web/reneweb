@@ -30,10 +30,12 @@ function renderSystems(cores){
 const box=$('#systems');box.replaceChildren();for(const x of RGSystems){
  const card=document.createElement('article'),h=document.createElement('h3'),p=document.createElement('p');h.textContent=x.name+' · '+x.year;
  const ready=validated.has(x.id)&&cores.includes(x.core);
- p.textContent=x.id==='neogeo'?'GnGeo natif expérimental : Ctrl+clic sur René Gamer. FinalBurn Neo non validé.':validated.has(x.id)?(ready?'Noyau facultatif détecté · diagnostic en laboratoire réussi':'Noyau facultatif non installé'):x.native?'Candidat natif non intégré : '+x.native:'Recherche / non pris en charge';
- card.append(h,p);if(ready){const a=document.createElement('a');a.textContent='Importer un jeu autorisé';a.href='play.html?system='+encodeURIComponent(x.id);card.append(a)}box.append(card)
+ p.textContent=x.id==='nes'?'Moteur JSNES inclus · jeu original et import ROM autorisée':x.id==='neogeo'?'GnGeo natif expérimental : Ctrl+clic sur René Gamer. FinalBurn Neo non validé.':validated.has(x.id)?(ready?'Noyau facultatif détecté · diagnostic en laboratoire réussi':'Noyau facultatif non installé'):x.native?'Candidat natif non intégré : '+x.native:'Recherche / non pris en charge';
+ card.append(h,p);if(x.id==='nes'){const a=document.createElement('a');a.textContent='Jouer à Interception 8 bits';a.href='nes.html';card.append(a)}else if(ready){const a=document.createElement('a');a.textContent='Importer un jeu autorisé';a.href='play.html?system='+encodeURIComponent(x.id);card.append(a)}box.append(card)
 }}
 renderSystems([]);async function library(){try{const r=await fetch('vendor/manifest.json');if(r.ok){const m=await r.json();if(m.version==='4.2.3'&&Array.isArray(m.cores))renderSystems(m.cores)}}catch{}}
 library();
 const home=$('#homebrew');for(const game of RGGames.games){const card=document.createElement('article'),h=document.createElement('h3'),p=document.createElement('p'),b=document.createElement('button');h.textContent=game.name;p.textContent=game.description+' · CHIP-8 · MIT';b.textContent='Jouer maintenant';b.dataset.game=game.id;b.onclick=()=>{$('#chip').click();gameSelect.value=game.id;showDescription();start(game.bytes)};card.append(h,p,b);home.append(card)}
 {const card=document.createElement('article'),h=document.createElement('h3'),p=document.createElement('p'),b=document.createElement('button');h.textContent='René Mini';p.textContent='Animal virtuel original · MIT';b.textContent='Jouer maintenant';b.onclick=()=>$('#pet').click();card.append(h,p,b);home.append(card)}
+
+{const card=document.createElement('article'),h=document.createElement('h3'),p=document.createElement('p'),a=document.createElement('a');h.textContent='René — Interception 8 bits';p.textContent='Jeu NES NROM original · MIT · moteur JSNES embarqué';a.textContent='Jouer maintenant';a.href='nes.html';card.append(h,p,a);home.append(card)}

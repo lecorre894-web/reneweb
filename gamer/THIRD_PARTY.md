@@ -1,7 +1,7 @@
 # René Gamer — composants facultatifs et licences
 
 René Web Gaming embarque les créations originales CHIP-8, Chasse aux étoiles, Pluie de météores, Attrape-cristaux, Poursuite orbitale et René Mini (MIT).
-Il n'embarque **aucun** noyau EmulatorJS, BIOS propriétaire, jeu commercial ou logiciel tiers de jeu.
+Il embarque JSNES 1.2.1 (Apache-2.0) pour le jeu NES original Interception 8 bits. Aucun noyau EmulatorJS, BIOS propriétaire ou jeu commercial fourni.
 Les noyaux sont téléchargés uniquement par le laboratoire ou par l'utilisateur qui lance lui-même l'installateur source. L'application n'effectue aucun téléchargement de noyau.
 
 | Composant | Licence déclarée en amont / réserve | Sources |
@@ -21,7 +21,7 @@ Les noyaux sont téléchargés uniquement par le laboratoire ou par l'utilisateu
 Sources complémentaires : https://docs.libretro.com/development/licenses/
 
 Les étiquettes ci-dessus sont un inventaire de premier niveau, pas une autorisation de redistribution.
-L'intégrité npm ne prouve pas à elle seule la conformité de licence ou la sécurité du code. Les paquets de laboratoire n'entrent jamais dans les artefacts EXE/APPX. Les licences et sources correspondantes doivent être auditées avant toute redistribution future.
+L'intégrité npm ne prouve pas à elle seule la conformité de licence ou la sécurité du code. Les paquets EmulatorJS de laboratoire n'entrent jamais dans les artefacts EXE/APPX. Les licences et sources correspondantes doivent être auditées avant toute redistribution future.
 
 ## Installation locale facultative (utilisateur qui accepte les licences)
 
@@ -32,3 +32,6 @@ L'intégrité npm ne prouve pas à elle seule la conformité de licence ou la s�
 4. Dans René Gamer, choisir une console et importer un fichier de jeu que vous êtes autorisé à utiliser. Certains jeux demandent un firmware autorisé. Neo Geo n'est pas encore validé via FinalBurn Neo.
 
 Ne placer dans ce dossier que les moteurs de confiance. Les fichiers restent dans une partition de navigation isolée, sans IPC privilégié et sans accès réseau extérieur. Le Microsoft Store ne distribue pas ces paquets.
+
+## NES intégré
+JSNES 1.2.1, Ben Firshman et contributeurs, Apache-2.0. Sources originales des modules incorporées sans modification dans `nes-core.js`, sous un adaptateur local CommonJS. Licence et auteurs : `nes-license.txt`, `nes-authors.txt`. https://github.com/bfirsh/jsnes/tree/v1.2.1. Le jeu Interception 8 bits est original MIT, sans ROM commerciale ni BIOS. Le moteur ne télécharge rien.
