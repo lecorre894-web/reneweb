@@ -1,0 +1,102 @@
+[
+  {
+    "id": "racing",
+    "title": "Starter Kit Racing",
+    "repo": "mrdoob/starter-kit-racing",
+    "sha": "40942fbcefc833a80db6583040fcba27e0e7e6c1",
+    "entry": "index.html",
+    "kind": "racing",
+    "codeLicense": "MIT",
+    "distribution": "PENDING_ASSET_AND_STORE_REVIEW"
+  },
+  {
+    "id": "tiny-planet",
+    "title": "Tiny Planet",
+    "repo": "webgl-games/arcade-3d",
+    "sha": "43e8381a1de070da14e1f359b8abca1e57ac208d",
+    "entry": "public/tiny-planet.html",
+    "kind": "arcade",
+    "codeLicense": "MIT",
+    "distribution": "PENDING_ASSET_AND_STORE_REVIEW"
+  },
+  {
+    "id": "team-deathmatch",
+    "title": "Team Deathmatch",
+    "repo": "webgl-games/arcade-3d",
+    "sha": "43e8381a1de070da14e1f359b8abca1e57ac208d",
+    "entry": "public/team-deathmatch.html",
+    "kind": "arcade",
+    "codeLicense": "MIT",
+    "distribution": "PENDING_ASSET_AND_STORE_REVIEW"
+  },
+  {
+    "id": "battle-royale",
+    "title": "Battle Royale",
+    "repo": "webgl-games/arcade-3d",
+    "sha": "43e8381a1de070da14e1f359b8abca1e57ac208d",
+    "entry": "public/battle-royale.html",
+    "kind": "arcade",
+    "codeLicense": "MIT",
+    "distribution": "PENDING_ASSET_AND_STORE_REVIEW"
+  },
+  {
+    "id": "destruction",
+    "title": "Destruction",
+    "repo": "webgl-games/arcade-3d",
+    "sha": "43e8381a1de070da14e1f359b8abca1e57ac208d",
+    "entry": "public/destruction.html",
+    "kind": "arcade",
+    "codeLicense": "MIT",
+    "distribution": "PENDING_ASSET_AND_STORE_REVIEW"
+  },
+  {
+    "id": "rocket-mission",
+    "title": "Rocket Mission",
+    "repo": "webgl-games/arcade-3d",
+    "sha": "43e8381a1de070da14e1f359b8abca1e57ac208d",
+    "entry": "public/rocket-mission.html",
+    "kind": "arcade",
+    "codeLicense": "MIT",
+    "distribution": "PENDING_ASSET_AND_STORE_REVIEW"
+  },
+  {
+    "id": "flight-sim",
+    "title": "Flight Sim",
+    "repo": "webgl-games/flight-sim",
+    "sha": "c91c957366ca12c7f65a3b21fcd8d014740c9d3d",
+    "entry": null,
+    "kind": "review",
+    "codeLicense": "MIT",
+    "distribution": "PENDING_ASSET_AND_STORE_REVIEW"
+  },
+  {
+    "id": "opencity",
+    "title": "OpenCity",
+    "repo": "webgl-games/opencity",
+    "sha": "ba9514cdd88ecc2d40ecad503a644449fc98e665",
+    "entry": null,
+    "kind": "review",
+    "codeLicense": "MIT",
+    "distribution": "PENDING_ASSET_AND_STORE_REVIEW"
+  },
+  {
+    "id": "duskline",
+    "title": "Duskline",
+    "repo": "Srikarmk/duskline",
+    "sha": "fe5c40045202f0195eb512f2014b341c9868203d",
+    "entry": null,
+    "kind": "review",
+    "codeLicense": "MIT",
+    "distribution": "PENDING_ASSET_AND_STORE_REVIEW"
+  },
+  {
+    "id": "offroad",
+    "title": "RPG Car Game",
+    "repo": "rsamwilson2323-cloud/rpg-car-game",
+    "sha": "c20b70619cdfeae07a120c8eee49a8c0be51e2ff",
+    "entry": null,
+    "kind": "review",
+    "codeLicense": "MIT",
+    "distribution": "PENDING_ASSET_AND_STORE_REVIEW"
+  }
+]

@@ -1,0 +1,32 @@
+name: René Gamer modern 3D offline trials
+on:
+  push:
+    branches: ['research/rene-gamer-3d']
+    paths: ['gamer-modern/**','.github/workflows/modern-3d.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  graphics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        game: [racing,tiny-planet,team-deathmatch,battle-royale,destruction,rocket-mission]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --prefix .modern-deps --ignore-scripts --no-audit playwright@1.58.2 pngjs@7.0.0 esbuild@0.25.0 three@0.185.1 three160@npm:three@0.160.0 crashcat@0.0.3
+      - run: .modern-deps/node_modules/.bin/playwright install chromium
+      - run: node gamer-modern/trial.mjs ${{ matrix.game }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: modern-3d-${{ matrix.game }}
+          path: modern-proofs/

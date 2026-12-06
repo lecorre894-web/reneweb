@@ -1,0 +1,2 @@
+# René Gamer 3D — research only
+Ten pinned modern candidates. Six browser trials, four additional candidates pending. No ROMs, emulator, store publication, advertising or real accounts. Browser trials use local dependencies and block external requests and WebSockets. Original source license retained in reports. Render smoke PASS is not gameplay, audio, asset redistribution, or certification approval. Screenshots are actual 1280x720 captures, not generated marketing visuals. No game is incorporated into the shipping application yet.
