@@ -1,0 +1,24 @@
+services:
+  connect:
+    build: .
+    restart: unless-stopped
+    environment:
+      PUBLIC_ORIGIN: "https://${CONNECT_DOMAIN:?Set CONNECT_DOMAIN}"
+      ICE_SERVERS_JSON: '${ICE_SERVERS_JSON:-[]}'
+    volumes:
+      - groups:/data
+    expose: ["8787"]
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      CONNECT_DOMAIN: "${CONNECT_DOMAIN:?Set CONNECT_DOMAIN}"
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certs:/data
+      - config:/config
+volumes:
+  groups:
+  certs:
+  config:
