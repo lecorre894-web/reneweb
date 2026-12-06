@@ -1,0 +1,68 @@
+name: René Gamer native Windows Neo Geo
+on:
+  push:
+    branches: ['feature/rene-gamer']
+    paths: ['.github/workflows/gamer-neo-windows.yml','gamer/neo-windows.ps1']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  neo-windows:
+    runs-on: windows-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            git autoconf automake make rsync zip pkgconf
+            mingw-w64-ucrt-x86_64-imagemagick
+            mingw-w64-ucrt-x86_64-sox
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-python-pillow
+            mingw-w64-ucrt-x86_64-python-ruamel-yaml
+      - name: Install upstream developer kits in disposable laboratory only
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          # Upstream ngdevkit documents this unsigned repository.
+          # It is scoped to a disposable read-only CI runner, never a production package.
+          printf '\n[ngdevkit]\nSigLevel = Optional TrustAll\nServer = https://dciabrin.net/msys2-ngdevkit/$arch\n' >> /etc/pacman.conf
+          pacman -Sy --noconfirm mingw-w64-ucrt-x86_64-ngdevkit mingw-w64-ucrt-x86_64-ngdevkit-gngeo
+          pacman -Q mingw-w64-ucrt-x86_64-ngdevkit mingw-w64-ucrt-x86_64-ngdevkit-gngeo
+          command -v gngeo
+          gngeo --help | head -40 || true
+      - name: Build original upstream homebrew diagnostic
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          git clone --depth=1 --recursive https://github.com/dciabrin/ngdevkit-examples "$RUNNER_TEMP/rg-neo"
+          cd "$RUNNER_TEMP/rg-neo"
+          git rev-parse HEAD
+          autoreconf -iv
+          ./configure
+          make -j2
+          cd 01-helloworld
+          make -n gngeo
+          printf '%s\n' "$(cygpath -w "$PWD")" > "$GITHUB_WORKSPACE/gamer/neo-dir.txt"
+          printf '%s\n' "$(cygpath -w "$(command -v gngeo)")" > "$GITHUB_WORKSPACE/gamer/neo-exe.txt"
+      - name: Native GUI capture and pixel check
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/rg-neo/01-helloworld"
+          export SDL_AUDIODRIVER=dummy
+          make gngeo > "$RUNNER_TEMP/neo-native.log" 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          powershell.exe -NoProfile -File "$(cygpath -w "$GITHUB_WORKSPACE/gamer/neo-windows.ps1")" -Out "$(cygpath -w "$GITHUB_WORKSPACE/gamer/proofs")"
+          cat "$RUNNER_TEMP/neo-native.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: neo-windows-proof
+          path: gamer/proofs/
+          if-no-files-found: ignore
