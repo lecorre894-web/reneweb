@@ -1,0 +1,36 @@
+{
+  "summary": {
+    "files": 3163,
+    "bytes": 2214747698,
+    "uniqueBlobs": 3108,
+    "metadata": 1658,
+    "approved": 0
+  },
+  "sources": [
+    {
+      "repository": "gbdev/database",
+      "commit": "5a3138f7cb668677411b70e9f6237661bc4c48b9",
+      "inventory": "gbdev__database.json"
+    },
+    {
+      "repository": "gbadev-org/games",
+      "commit": "fa2a53895c130c37d4a49533f8f28b559b0618a8",
+      "inventory": "gbadev-org__games.json"
+    },
+    {
+      "repository": "nesdev-org/homebrew-db",
+      "commit": "7410c2d3e7cebbea4b4c68fd151c76c4aa46791c",
+      "inventory": "nesdev-org__homebrew-db.json"
+    },
+    {
+      "repository": "EmuDeck/emudeck-homebrew",
+      "commit": "8bd20f42760b6c4124e4bb13420641711253b837",
+      "inventory": "EmuDeck__emudeck-homebrew.json"
+    },
+    {
+      "repository": "libretro/libretro-content",
+      "commit": "8bd0ddf57bc487edd3e45ddb53dea849a9e8e4a8",
+      "inventory": "libretro__libretro-content.json"
+    }
+  ]
+}
