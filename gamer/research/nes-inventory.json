@@ -1,0 +1,490 @@
+{
+  "authors": [
+    {
+      "repo": "xram64/falling-nes",
+      "branch": "master"
+    },
+    {
+      "repo": "mike42/8bit-table-tennis",
+      "branch": "main"
+    },
+    {
+      "repo": "rlannon/NES_GalaxyPatrol",
+      "branch": "master"
+    },
+    {
+      "repo": "wendelscardua/stallar",
+      "branch": "main"
+    },
+    {
+      "repo": "wendelscardua/file-fixers",
+      "branch": "main"
+    },
+    {
+      "repo": "PoliPyc/Knight-of-Round-Odyssey",
+      "branch": "master"
+    },
+    {
+      "repo": "Ximer612/Space-Shooter-NES-Homebrew",
+      "branch": "main"
+    },
+    {
+      "repo": "jdonald/nes-hanoi-tower",
+      "branch": "main"
+    },
+    {
+      "repo": "bemxio/epicki-twoj-stary-nes",
+      "branch": "main"
+    },
+    {
+      "repo": "wendelscardua/fire-of-rebellion",
+      "branch": "main"
+    },
+    {
+      "repo": "wendelscardua/sweet-dreams-nonogram",
+      "branch": "main"
+    },
+    {
+      "repo": "whsun1012-sudo/nes-pseudo3d-racer",
+      "branch": "main"
+    },
+    {
+      "repo": "FoamAngel32/Beat-the-Space-Ship",
+      "branch": "main"
+    }
+  ],
+  "archive": {
+    "repository": "RetroBrews/nes-games",
+    "commit": "d20061bf9917e8bb8b947d4dba8c59372f5762a0",
+    "files": [
+      {
+        "path": "31in1realgame-multicart.nes",
+        "gitBlob": "3ca49a8450a4debd9b1721999e79956b4cd957be",
+        "size": 393232
+      },
+      {
+        "path": "3in12ppak.nes",
+        "gitBlob": "1f31057959dd66fce4ee47d36658ff8f163f3a1a",
+        "size": 40976
+      },
+      {
+        "path": "ambushed.nes",
+        "gitBlob": "a66da70d5188d575a10563ac58b0fae0e87fc22f",
+        "size": 16400
+      },
+      {
+        "path": "assimilate.nes",
+        "gitBlob": "1630966c6eaf5d81a45336d15a3efa585494f3cb",
+        "size": 262160
+      },
+      {
+        "path": "babelblox.nes",
+        "gitBlob": "e159a73da151c15b46271affad945d5b533694f5",
+        "size": 524304
+      },
+      {
+        "path": "blackboxchallenge.nes",
+        "gitBlob": "617b8614af79304371568fa6a8207841eb855064",
+        "size": 524304
+      },
+      {
+        "path": "blaster.nes",
+        "gitBlob": "1f5ac5d2d1322fe6e3bb795167e1ffce0e7d168c",
+        "size": 24592
+      },
+      {
+        "path": "bombarray.nes",
+        "gitBlob": "baea3d08a5dbbe26e4cf345400fc2f8f4c5765d8",
+        "size": 16400
+      },
+      {
+        "path": "bootee.nes",
+        "gitBlob": "b4d0bc0b6a41c59c15e3823ae1a4a3cc2fc6e0c8",
+        "size": 40976
+      },
+      {
+        "path": "bronyblaster.nes",
+        "gitBlob": "81ad0ca0f8b31e84c57c94d1407151ac5c4b11c0",
+        "size": 163856
+      },
+      {
+        "path": "cheril-the-goddess.nes",
+        "gitBlob": "25ab9fc4563c9e10da078042870c196fd386d934",
+        "size": 65552
+      },
+      {
+        "path": "cl1k.nes",
+        "gitBlob": "15c9a3509019583b03395a654f452a243afffb53",
+        "size": 16400
+      },
+      {
+        "path": "croom.nes",
+        "gitBlob": "3d8be0ea2c095eeaa87bf11394d4587d45d3acda",
+        "size": 24592
+      },
+      {
+        "path": "dabg.nes",
+        "gitBlob": "f41dccfd20543dbd4455df1d0f640826fb77e44c",
+        "size": 24592
+      },
+      {
+        "path": "debrisdodger.nes",
+        "gitBlob": "cb6d571753d5af2cabb615c1fe37ed0b8300419d",
+        "size": 16400
+      },
+      {
+        "path": "driar.nes",
+        "gitBlob": "a91b78ab5b5b6d643bbd1546da685c824f835ff3",
+        "size": 131088
+      },
+      {
+        "path": "falling.nes",
+        "gitBlob": "3c123cc06abbce17618255f078dbaa7816bc78f4",
+        "size": 40976
+      },
+      {
+        "path": "fff.nes",
+        "gitBlob": "ab8b820c7e634637047cb0c4eadf931e09eca749",
+        "size": 65552
+      },
+      {
+        "path": "filthykitchen.nes",
+        "gitBlob": "0cd550375774736a5dde71b58847a9198acaad15",
+        "size": 65552
+      },
+      {
+        "path": "flappybird.nes",
+        "gitBlob": "d8981a95fabd13ef1ec18768c168a8c5dcfcaa5e",
+        "size": 24592
+      },
+      {
+        "path": "flappyblock.nes",
+        "gitBlob": "a797c77710dbe20b94fadb335eb9955c9600cd71",
+        "size": 16400
+      },
+      {
+        "path": "flappyjack.nes",
+        "gitBlob": "c1331195a90e1e815a6516c98bff3f9ef6e1c730",
+        "size": 40976
+      },
+      {
+        "path": "forpoints.nes",
+        "gitBlob": "af4c28a0fbe29b9968e1b8e376e5cd13707ec1c4",
+        "size": 16400
+      },
+      {
+        "path": "gsm.nes",
+        "gitBlob": "10f6ce4fe0b27a4b69b7353a5d45d21c855e2683",
+        "size": 16400
+      },
+      {
+        "path": "indivisibleonnes.nes",
+        "gitBlob": "56347a2d7db017e2574146ceee10da75c5436268",
+        "size": 262160
+      },
+      {
+        "path": "invaders.nes",
+        "gitBlob": "b8ddeb2df00caa31137ff644afbd838bed2795c8",
+        "size": 32784
+      },
+      {
+        "path": "jetpaco.nes",
+        "gitBlob": "156034b9a2ca0b747297c1c66802b4a557b1b6bd",
+        "size": 40976
+      },
+      {
+        "path": "kyff.nes",
+        "gitBlob": "a11e67ddfac13968c23bd9ad7f3c69b101ca1c35",
+        "size": 40976
+      },
+      {
+        "path": "lala.nes",
+        "gitBlob": "79c11b3a5fb242d1f9f8c0fcab676ae422816125",
+        "size": 81936
+      },
+      {
+        "path": "lightshields.nes",
+        "gitBlob": "ae89424e5831cadc04beb294d4902ec31ac16eaf",
+        "size": 24592
+      },
+      {
+        "path": "lunarlimit.nes",
+        "gitBlob": "29eaa0e94ccf3f504cc077c1822bbc1d8fff1500",
+        "size": 40976
+      },
+      {
+        "path": "madwizard.nes",
+        "gitBlob": "33ec63cbfb0fbb02f7bdde0f4346063a09b4e18c",
+        "size": 40976
+      },
+      {
+        "path": "mashymashy.nes",
+        "gitBlob": "8d9029fade80fb69afd95ba3796741b4cb59357a",
+        "size": 24592
+      },
+      {
+        "path": "megamountain.nes",
+        "gitBlob": "91362cdf665d9ae1d24971acc6cfa50532cdfc19",
+        "size": 40976
+      },
+      {
+        "path": "memory.nes",
+        "gitBlob": "21e6dd43c61e264bcb685b5d43061c87c8856ba2",
+        "size": 16400
+      },
+      {
+        "path": "mguard.nes",
+        "gitBlob": "92aebeb89323eaa9dbb545700816e60c4f4cd959",
+        "size": 16400
+      },
+      {
+        "path": "mguard2.nes",
+        "gitBlob": "cb37b95d9197b9f46eeac5188293654bf3ec00bc",
+        "size": 16400
+      },
+      {
+        "path": "midnightjogger.nes",
+        "gitBlob": "79d57a6091559ef600388c24a1bcfefbe06f24a3",
+        "size": 16400
+      },
+      {
+        "path": "miedow.nes",
+        "gitBlob": "5a6649821e501e8d43ce152239baa3045145ec19",
+        "size": 65552
+      },
+      {
+        "path": "mineshaft.nes",
+        "gitBlob": "45232490fcd07625c2be57980206db68317d36bf",
+        "size": 24592
+      },
+      {
+        "path": "mouser2.nes",
+        "gitBlob": "19f3f77dee2bb4db07b2130c978cb9513e80620a",
+        "size": 24592
+      },
+      {
+        "path": "nesertbus.nes",
+        "gitBlob": "1bd442fba9c75649daded3f57898827cd94937f4",
+        "size": 24592
+      },
+      {
+        "path": "ninjamuncher.nes",
+        "gitBlob": "5ec97f595fef51853fb0d42348a493bb1dbf3ff3",
+        "size": 16400
+      },
+      {
+        "path": "nintencattheparody.nes",
+        "gitBlob": "7c8deb3573474ea607cb3039df9650eb0b70c829",
+        "size": 40976
+      },
+      {
+        "path": "nomolos.nes",
+        "gitBlob": "74438e0273bcba3a7ef532a2f2b23cfda16db4af",
+        "size": 524304
+      },
+      {
+        "path": "nopoints.nes",
+        "gitBlob": "39159326040ccadc835f189eea9a67ab974bb9d9",
+        "size": 16400
+      },
+      {
+        "path": "novathesquirrel.nes",
+        "gitBlob": "d3d919ab6acbc014b587e4b2164023216779fbc2",
+        "size": 262160
+      },
+      {
+        "path": "obstacletrek.nes",
+        "gitBlob": "ae270d1e5236592d5391c81333f6cf1989bbabbc",
+        "size": 16400
+      },
+      {
+        "path": "owlia.nes",
+        "gitBlob": "71a0a5b45ab00229ab79a5884d236f57ce07f5bf",
+        "size": 524304
+      },
+      {
+        "path": "pegs.nes",
+        "gitBlob": "e21a016723458ed963a1fd8fa08663e6cf6fa10b",
+        "size": 40976
+      },
+      {
+        "path": "pong1k.nes",
+        "gitBlob": "54118db081c79f53d9715aaa61d3a728f4bb0cf5",
+        "size": 16400
+      },
+      {
+        "path": "pong1k2p.nes",
+        "gitBlob": "54118db081c79f53d9715aaa61d3a728f4bb0cf5",
+        "size": 16400
+      },
+      {
+        "path": "ralph4.nes",
+        "gitBlob": "b0bdfff03d59f68f35e7e2afad1b83a8abd954a7",
+        "size": 24592
+      },
+      {
+        "path": "rhde.nes",
+        "gitBlob": "67d361395af9ae374fd9cc91a5e3d9f028392b9f",
+        "size": 32784
+      },
+      {
+        "path": "riseofamondus.nes",
+        "gitBlob": "ac67def83a88dd3a0fea06166a6baf46e63741d4",
+        "size": 131088
+      },
+      {
+        "path": "roboninjaclimb.nes",
+        "gitBlob": "c6f8dcc82404bff5848f9168df0862e6da7e5bdf",
+        "size": 49168
+      },
+      {
+        "path": "robotfindskitten.nes",
+        "gitBlob": "6ad0504eb9068cc3c513bb977ec1196edb8540c8",
+        "size": 32784
+      },
+      {
+        "path": "roulette.nes",
+        "gitBlob": "5e860a7c0aa297790a94947046597a76120b2760",
+        "size": 24592
+      },
+      {
+        "path": "rpsls.nes",
+        "gitBlob": "2907f72225d0d83956083ee5f36bc92756a92a11",
+        "size": 40976
+      },
+      {
+        "path": "sgthelmet.nes",
+        "gitBlob": "9fd631f1bfe96380265b5890754ea24793472645",
+        "size": 40976
+      },
+      {
+        "path": "simonesays.nes",
+        "gitBlob": "c43efad7a7ae0d98a530bc60c6ae419f2dc034e2",
+        "size": 16400
+      },
+      {
+        "path": "sir-ababol-remastered.nes",
+        "gitBlob": "f83b9ec9042876bb678e0809f293da9e4eb82015",
+        "size": 40976
+      },
+      {
+        "path": "snailmaze.nes",
+        "gitBlob": "ba751d4f205247f76fc6db2577d1ed8b07f8c1d6",
+        "size": 40976
+      },
+      {
+        "path": "spaceymcracey.nes",
+        "gitBlob": "3ee2f379ea5fb768a444309b63d2ae6c2e5c1f43",
+        "size": 40976
+      },
+      {
+        "path": "starevil.nes",
+        "gitBlob": "1d4242a50fcd67e37a04e28bd8b866cda30bc37e",
+        "size": 40976
+      },
+      {
+        "path": "super-tilt-bro.nes",
+        "gitBlob": "1481eaf117e6bc7f4f3a1587363308ac77ff1fd8",
+        "size": 40976
+      },
+      {
+        "path": "superpakpak.nes",
+        "gitBlob": "8ddc227c02cbacb0e45f27a2ce6b4cd84cfaa029",
+        "size": 65552
+      },
+      {
+        "path": "superuwol.nes",
+        "gitBlob": "eb15cf358d0493deee6fd5c0eed9bc6240112aef",
+        "size": 40976
+      },
+      {
+        "path": "thatswhack.nes",
+        "gitBlob": "418888a7b97af04455e8987a8f9dbe59ace78a56",
+        "size": 16400
+      },
+      {
+        "path": "theinvasion.nes",
+        "gitBlob": "75caa52300e8c11d8b7c1f823e9c76c439b8ff8e",
+        "size": 16400
+      },
+      {
+        "path": "themadwizard.nes",
+        "gitBlob": "6263565e5ba4c7e388f8f40418d78fe2c5de5a2c",
+        "size": 131088
+      },
+      {
+        "path": "theonewiththewalls.nes",
+        "gitBlob": "b1259e29a11d7532b6c4312351f453be89d35333",
+        "size": 16400
+      },
+      {
+        "path": "thewit.nes",
+        "gitBlob": "88ca0764c7def0c7bbcf5af66d931ece222a45db",
+        "size": 40976
+      },
+      {
+        "path": "thwaite.nes",
+        "gitBlob": "c4cbd3f4384311ca94db4422db4c823eb1cb92f3",
+        "size": 24592
+      },
+      {
+        "path": "tictactwop.nes",
+        "gitBlob": "792b334629b042d69a8d5c53bb6f64eed760303b",
+        "size": 16400
+      },
+      {
+        "path": "tictacxo.nes",
+        "gitBlob": "1c86f7785d41f5388caba03303ea88848dac2e5f",
+        "size": 40976
+      },
+      {
+        "path": "tigerjenny.nes",
+        "gitBlob": "296f82f69bae1754af1bbf69768c77994557df7b",
+        "size": 40976
+      },
+      {
+        "path": "twindragons.nes",
+        "gitBlob": "001c28c11c34a644f856a73282d57a62446b684c",
+        "size": 262160
+      },
+      {
+        "path": "vigilanteninja.nes",
+        "gitBlob": "1622eb81ab0399e4c5b1de19b397985c6e60e653",
+        "size": 24592
+      },
+      {
+        "path": "viruscleaner.nes",
+        "gitBlob": "a87247b6cce163b4fbd386d1acbf1b9a6f8a7c89",
+        "size": 40976
+      },
+      {
+        "path": "wo-xiang-niao-niao.nes",
+        "gitBlob": "eb082e5bfd2ae35c23d28d8abbbfa9ea68f7efaf",
+        "size": 40976
+      },
+      {
+        "path": "yun.nes",
+        "gitBlob": "e3c8d17151f539f7b8a67153bee17516cd05abf5",
+        "size": 65552
+      }
+    ],
+    "approved": false
+  },
+  "historical": [
+    {
+      "title": "Lan Master",
+      "author": "Shiru",
+      "year": 2011,
+      "source": "https://shiru.untergrund.net/software.shtml",
+      "evidence": "https://6502.dbhq.uk/journal/2026-10-06-the-nes-homebrew/",
+      "status": "public-domain declaration reported; verify original archive"
+    },
+    {
+      "title": "Chase",
+      "author": "Shiru",
+      "year": 2012,
+      "source": "https://shiru.untergrund.net/software.shtml",
+      "status": "public-domain declaration reported; verify original archive"
+    }
+  ]
+}

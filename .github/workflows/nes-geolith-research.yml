@@ -1,0 +1,55 @@
+name: René Gamer NES bulk and Geolith core validation
+on:
+  push:
+    branches: ['research/rene-gamer-roms']
+    paths: ['gamer/research/nes-*','gamer/research/geolith-*','.github/workflows/nes-geolith-research.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  nes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node gamer/research/nes-bulk.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rene-Gamer-NES-bulk-audit
+          path: nes-research-report/
+          if-no-files-found: error
+  geolith:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch pinned Geolith source
+        run: |
+          git clone --no-checkout https://github.com/libretro/geolith-libretro.git geolith-upstream
+          git -C geolith-upstream checkout --detach b165a0dfbfcb3b048f6da3f61cbeab2cc57f9a43
+          test "$(git -C geolith-upstream rev-parse HEAD)" = b165a0dfbfcb3b048f6da3f61cbeab2cc57f9a43
+      - name: Compile real Linux libretro core and check ABI
+        run: |
+          make -C geolith-upstream/libretro -j2 platform=unix
+          python3 gamer/research/geolith-abi.py "$PWD/geolith-upstream/libretro/geolith_libretro.so"
+          sha256sum geolith-upstream/libretro/geolith_libretro.so
+      - name: Install Windows cross compiler
+        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64
+      - name: Compile Windows x64 DLL
+        run: |
+          make -C geolith-upstream/libretro clean
+          make -C geolith-upstream/libretro -j2 platform=win CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64-mingw32-g++ AR=x86_64-w64-mingw32-ar
+          test -f geolith-upstream/libretro/geolith_libretro.dll
+          file geolith-upstream/libretro/geolith_libretro.dll
+          x86_64-w64-mingw32-objdump -p geolith-upstream/libretro/geolith_libretro.dll | grep retro_get_system_info
+          sha256sum geolith-upstream/libretro/geolith_libretro.dll
