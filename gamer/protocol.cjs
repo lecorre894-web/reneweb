@@ -2,7 +2,7 @@
 'use strict';
 const {app,protocol,session}=require('electron'),fs=require('node:fs/promises'),path=require('node:path');
 const scheme='rg-game',origin=scheme+'://app',partNormal='persist:rene-gamer',partPrivate='rene-gamer-private';
-const publicFiles=new Set(['index.html','play.html','style.css','chip8.js','state.js','pet.js','systems.js','games.js','ui.js','play.js','LICENSE.txt','THIRD_PARTY.md','nes.html','nes-core.js','nes-game.js','nes-ui.js','nes-license.txt','nes-authors.txt']);
+const publicFiles=new Set(['index.html','play.html','style.css','chip8.js','state.js','pet.js','systems.js','games.js','ui.js','play.js','LICENSE.txt','THIRD_PARTY.md','nes.html','nes-core.js','nes-game.js','nes-ui.js','nes-license.txt','nes-authors.txt','nes-homebrew-falling.nes','nes-homebrew-space-shooter.nes','nes-homebrew-licenses.txt']);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.txt':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8','.wasm':'application/wasm','.data':'application/octet-stream','.zip':'application/zip','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.gif':'image/gif','.ico':'image/x-icon','.webp':'image/webp','.mp3':'audio/mpeg','.ogg':'audio/ogg'};
 protocol.registerSchemesAsPrivileged([{scheme,privileges:{standard:true,secure:true,supportFetchAPI:true,stream:true}}]);
 const root=()=>path.join(app.getPath('userData'),'gamer-engines');

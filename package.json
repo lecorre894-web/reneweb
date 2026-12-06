@@ -1,6 +1,6 @@
 {
   "name": "rene-web",
-  "version": "8.8.2",
+  "version": "8.8.3",
   "description": "René Web — navigateur Windows gratuit : Web, TV, radio, YouTube, WordBook, Images, Shopping et René Gamer",
   "main": "main.js",
   "productName": "René Web",
@@ -52,7 +52,9 @@
       "!gamer/neo-*.txt",
       "!.gamer-install/**",
       "!gamer-stdout.txt",
-      "!gamer-stderr.txt"
+      "!gamer-stderr.txt",
+      "!gamer/research/**",
+      "!gamer/prepare-nes-library.cjs"
     ],
     "win": {
       "target": "nsis",
