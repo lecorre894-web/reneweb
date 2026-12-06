@@ -459,3 +459,6 @@ app.whenReady().then(()=>{try{if(!app.isPackaged||global.RW_ZS)return;let U;try{
 
 /* v8.6: OS language and region, no geolocation or network lookup. */
 ipcMain.on('rw-intl-system',(event)=>{let language='',country='';try{language=app.getPreferredSystemLanguages()[0]||app.getLocale()}catch(e){}try{country=app.getLocaleCountryCode()}catch(e){}event.returnValue={language,country}});
+
+/* René Gamer — native optional launcher is restricted to the browser's own toolbar. */
+ipcMain.handle('rw-gamer-neo',async(e)=>{if(!W||e.sender!==W.webContents||global.RW_ZS)return 'Lanceur indisponible en zone sensible';try{return await require('./gamer/neo-launch.cjs').launch(W,{dialog:require('electron').dialog,spawn})}catch(x){return 'GnGeo : '+String(x.message||x)}});
