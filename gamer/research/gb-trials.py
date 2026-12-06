@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as tmp:
         row.update(sha256=expected,headerChecksum=(checksum==b[0x14d]),cgbFlag=hex(b[0x143]),bytes=len(b))
         p=pathlib.Path(tmp)/(str(i)+pathlib.Path(path).suffix);p.write_bytes(b)
         emu=PyBoy(str(p),window='null',sound_emulated=False);emu.set_emulation_speed(0)
-        hashes=set();visible=0;maxcolors=0;frames=0
+        hashes=set();visible=0;maxcolors=0;frames=0;best=None;bestcolors=-1;besttick=None
         for tick in range(1200):
             if tick in (300,600):emu.button('start')
             if tick in (420,720,900):emu.button('a')
@@ -30,6 +30,9 @@ with tempfile.TemporaryDirectory() as tmp:
             if tick%10==0:
                 img=emu.screen.image.convert('RGB');colors=len(img.getcolors(160*144) or [])
                 maxcolors=max(maxcolors,colors);visible+=int(colors>2);hashes.add(hashlib.sha256(img.tobytes()).hexdigest())
+                if tick>=600 and colors>=bestcolors:best=img.copy();bestcolors=colors;besttick=tick
+        if best is not None:
+            png=name.lower().replace(' ','-')+'.png';best.save(out/png);row.update(png=png,captureFrame=besttick+1,captureColors=bestcolors)
         state=io.BytesIO();emu.save_state(state);state.seek(0);emu.load_state(state)
         row.update(frames=frames,visibleSamples=visible,distinctSamples=len(hashes),maxColors=maxcolors,stateRoundtrip=True,status='FRAME_SMOKE_PASS' if visible>2 and len(hashes)>2 else 'FRAME_REVIEW')
     except Exception as e:row.update(status='REVIEW',error=str(e))

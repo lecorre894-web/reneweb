@@ -34,7 +34,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: npm install --prefix .png-test --no-audit --ignore-scripts pngjs@7.0.0
       - run: node gamer/research/galaxy-trials.cjs
+        env:
+          NODE_PATH: ${{ github.workspace }}/.png-test/node_modules
       - uses: actions/upload-artifact@v4
         if: always()
         with:
