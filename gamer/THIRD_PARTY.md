@@ -1,0 +1,34 @@
+# René Gamer — composants facultatifs et licences
+
+René Web Gaming embarque les créations originales CHIP-8, Chasse aux étoiles et René Mini (MIT).
+Il n'embarque **aucun** noyau EmulatorJS, BIOS propriétaire, jeu commercial ou logiciel tiers de jeu.
+Les noyaux sont téléchargés uniquement par le laboratoire ou par l'utilisateur qui lance lui-même l'installateur source. L'application n'effectue aucun téléchargement de noyau.
+
+| Composant | Licence déclarée en amont / réserve | Sources |
+|---|---|---|
+| EmulatorJS | GPL-3.0, obligations de source si redistribution | https://github.com/EmulatorJS/EmulatorJS |
+| FCEUmm | GPL-2.0 | https://github.com/libretro/libretro-fceumm |
+| Gambatte | GPL-2.0 | https://github.com/libretro/gambatte-libretro |
+| Stella 2014 | GPL-2.0 | https://github.com/libretro/stella2014-libretro |
+| PCSX-ReARMed | GPL-2.0, vérifier les notices des composants | https://github.com/libretro/pcsx_rearmed |
+| mGBA | MPL-2.0 | https://github.com/mgba-emu/mgba |
+| Snes9x | restrictions non commerciales | https://github.com/snes9xgit/snes9x |
+| Genesis Plus GX | restrictions non commerciales | https://github.com/ekeeke/Genesis-Plus-GX |
+| FinalBurn Neo | restrictions non commerciales, firmware et sets compatibles requis | https://github.com/finalburnneo/FBNeo |
+| GnGeo / ngdevkit | licences propres aux composants, voir sources | https://github.com/dciabrin/ngdevkit |
+| Exemples Neo Geo | sources libres, vérifier chaque asset | https://github.com/dciabrin/ngdevkit-examples |
+
+Sources complémentaires : https://docs.libretro.com/development/licenses/
+
+Les étiquettes ci-dessus sont un inventaire de premier niveau, pas une autorisation de redistribution.
+L'intégrité npm ne prouve pas à elle seule la conformité de licence ou la sécurité du code. Les paquets de laboratoire n'entrent jamais dans les artefacts EXE/APPX. Les licences et sources correspondantes doivent être auditées avant toute redistribution future.
+
+## Installation locale facultative (utilisateur qui accepte les licences)
+
+1. Dans René Web, Maj+clic sur le bouton René Gamer ouvre le dossier **gamer-engines**.
+2. Obtenir le code source officiel de René Web, ouvrir un terminal dans la racine du dépôt. Node.js 22, npm et tar sont requis.
+3. Lire les licences en amont. Pour une installation personnelle explicite :
+   `node gamer/install-cores.mjs --destination "CHEMIN_COMPLET_DU_DOSSIER_gamer-engines" --accept-licenses`
+4. Dans René Gamer, choisir une console et importer un fichier de jeu que vous êtes autorisé à utiliser. Certains jeux demandent un firmware autorisé. Neo Geo n'est pas encore validé via FinalBurn Neo.
+
+Ne placer dans ce dossier que les moteurs de confiance. Les fichiers restent dans une partition de navigation isolée, sans IPC privilégié et sans accès réseau extérieur. Le Microsoft Store ne distribue pas ces paquets.
