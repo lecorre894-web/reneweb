@@ -1,6 +1,6 @@
 # René Gamer — composants facultatifs et licences
 
-René Web Gaming embarque les créations originales CHIP-8, Chasse aux étoiles et René Mini (MIT).
+René Web Gaming embarque les créations originales CHIP-8, Chasse aux étoiles, Pluie de météores, Attrape-cristaux, Poursuite orbitale et René Mini (MIT).
 Il n'embarque **aucun** noyau EmulatorJS, BIOS propriétaire, jeu commercial ou logiciel tiers de jeu.
 Les noyaux sont téléchargés uniquement par le laboratoire ou par l'utilisateur qui lance lui-même l'installateur source. L'application n'effectue aucun téléchargement de noyau.
 
