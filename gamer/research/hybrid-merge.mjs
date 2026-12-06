@@ -1,0 +1,10 @@
+import fs from 'node:fs/promises';import path from 'node:path';
+const root=path.resolve('hybrid-input'),out=path.resolve('hybrid-merged-report');await fs.mkdir(out,{recursive:true});
+const rmc=JSON.parse(await fs.readFile(path.join(root,'RMC','rmc.json'),'utf8'));
+const records=new Map();const platforms=[];const groups=new Set();let standardRefs=0,standardDownloads=0,standardErrors=0;
+function add(f,mode){if(!/^[a-f0-9]{40}$/.test(f.gitBlob||''))return;let row=records.get(f.gitBlob);if(!row){row={gitBlob:f.gitBlob,rmc:[],standard:[],approved:false};records.set(f.gitBlob,row)}row[mode].push(f)}
+for(const f of rmc.entries)add(f,'rmc');
+for(let i=0;i<6;i++){const dir=path.join(root,'Standard-'+i);const names=await fs.readdir(dir);const group=JSON.parse(await fs.readFile(path.join(dir,'group-'+i+'.json'),'utf8'));groups.add(i);for(const g of group){const j=JSON.parse(await fs.readFile(path.join(dir,g.id+'.json'),'utf8'));platforms.push(j.stats);standardErrors+=j.row.errors.length;for(const f of j.row.files){standardRefs++;if(f.status==='HASH_VERIFIED')standardDownloads++;add({...f,platform:g.id},'standard')}}}
+if(new Set(platforms.map(s=>s.id)).size!==31)throw Error('Incomplete platform coverage');
+const data=[...records.values()];const summary={platforms:platforms.length,groups:groups.size,rmc:rmc.counts,standardReferences:standardRefs,standardDownloads,standardErrors,overlap:data.filter(r=>r.rmc.length&&r.standard.length).length,rmcOnly:data.filter(r=>r.rmc.length&&!r.standard.length).length,standardOnly:data.filter(r=>r.standard.length&&!r.rmc.length).length,uniqueUnion:data.length,approved:0};
+await fs.writeFile(path.join(out,'hybrid-audit.json'),JSON.stringify({summary,platforms,records:data},null,2));await fs.writeFile(path.join(out,'summary.json'),JSON.stringify(summary,null,2));console.log('RG_HYBRID_MERGE '+JSON.stringify(summary));

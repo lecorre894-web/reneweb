@@ -1,0 +1,126 @@
+{
+  "atari2600": [
+    "Atari 2600",
+    "VCS batari Basic"
+  ],
+  "nes": [
+    "NES",
+    "Famicom"
+  ],
+  "gb": [
+    "Game Boy",
+    "Gameboy"
+  ],
+  "neogeo": [
+    "Neo Geo",
+    "NeoGeo"
+  ],
+  "snes": [
+    "SNES",
+    "Super Nintendo"
+  ],
+  "megadrive": [
+    "Mega Drive",
+    "Genesis SGDK"
+  ],
+  "gba": [
+    "GBA",
+    "Game Boy Advance"
+  ],
+  "atari7800": [
+    "Atari 7800",
+    "7800basic"
+  ],
+  "lynx": [
+    "Atari Lynx",
+    "Lynx homebrew"
+  ],
+  "ngp": [
+    "Neo Geo Pocket",
+    "NGPC"
+  ],
+  "arcade": [
+    "arcade homebrew",
+    "arcade game FPGA"
+  ],
+  "c64": [
+    "C64",
+    "Commodore 64"
+  ],
+  "psx": [
+    "PS1",
+    "PSX"
+  ],
+  "amiga": [
+    "Amiga",
+    "Amiga OCS"
+  ],
+  "mastersystem": [
+    "Master System",
+    "Game Gear"
+  ],
+  "dos": [
+    "DOS",
+    "MS-DOS"
+  ],
+  "atari5200": [
+    "Atari 5200",
+    "Atari 8 bit"
+  ],
+  "zxspectrum": [
+    "ZX Spectrum",
+    "ZXSpectrum"
+  ],
+  "cpc": [
+    "Amstrad CPC",
+    "CPC game"
+  ],
+  "atarist": [
+    "Atari ST",
+    "Atari STE"
+  ],
+  "msx": [
+    "MSX",
+    "MSX2"
+  ],
+  "psp": [
+    "PSP",
+    "PlayStation Portable"
+  ],
+  "ps2": [
+    "PS2",
+    "PlayStation 2"
+  ],
+  "ps3": [
+    "PS3",
+    "PlayStation 3"
+  ],
+  "ps4": [
+    "PS4",
+    "PlayStation 4"
+  ],
+  "ps5": [
+    "PS5",
+    "PlayStation 5"
+  ],
+  "vita": [
+    "PS Vita",
+    "PSVita"
+  ],
+  "xbox": [
+    "Xbox homebrew",
+    "NXDK"
+  ],
+  "xbox360": [
+    "Xbox 360",
+    "Xbox360"
+  ],
+  "xboxone": [
+    "Xbox One",
+    "Xbox UWP"
+  ],
+  "xboxseries": [
+    "Xbox Series",
+    "Xbox UWP"
+  ]
+}

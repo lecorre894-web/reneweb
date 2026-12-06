@@ -1,0 +1,54 @@
+name: René Gamer RMC + standard parallel research
+on:
+  push:
+    branches: ['research/rene-gamer-roms']
+    paths: ['gamer/research/hybrid-*','.github/workflows/hybrid-research.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rmc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node gamer/research/hybrid-rmc.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RMC
+          path: hybrid-rmc-report/
+  standard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: [0,1,2,3,4,5]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node gamer/research/hybrid-standard.mjs ${{ matrix.group }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Standard-${{ matrix.group }}
+          path: hybrid-standard-report/
+  merge:
+    needs: [rmc,standard]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: hybrid-input/
+      - run: node gamer/research/hybrid-merge.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rene-Gamer-Hybrid-RMC-Standard
+          path: hybrid-merged-report/
