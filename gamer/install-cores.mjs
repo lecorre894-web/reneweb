@@ -3,7 +3,7 @@ import {mkdir,readFile,writeFile,readdir,cp,stat} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {join,resolve,basename} from 'node:path';
 import {createHash} from 'node:crypto';
-const version='4.2.3',cores=['fceumm','gambatte','stella2014','fbneo','pcsx_rearmed'];
+const version='4.2.3',cores=['fceumm','gambatte','stella2014','fbneo','pcsx_rearmed','snes9x','genesis_plus_gx','mgba'];
 const base=resolve('gamer/vendor'),temp=resolve('.gamer-install');
 await mkdir(temp,{recursive:true});await mkdir(join(base,'data','cores'),{recursive:true});
 async function walk(dir){const out=[];for(const e of await readdir(dir,{withFileTypes:true})){const p=join(dir,e.name);if(e.isDirectory())out.push(...await walk(p));else if(e.isFile())out.push(p)}return out}
