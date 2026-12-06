@@ -6,7 +6,7 @@
 #include <string.h>
 #include <stdarg.h>
 static const char *dir,*mode;static unsigned tick,frames,visible,changes,last_colors,max_colors;static uint64_t previous,hash;static size_t audio_frames;
-static void logger(enum retro_log_level level,const char *fmt,...){if(level<RETRO_LOG_WARN)return;va_list ap;va_start(ap,fmt);vfprintf(stderr,fmt,ap);va_end(ap);}
+static void logger(enum retro_log_level level,const char *fmt,...){if(level<RETRO_LOG_INFO)return;va_list ap;va_start(ap,fmt);vfprintf(stderr,fmt,ap);va_end(ap);}
 static bool env(unsigned cmd,void *data){
  switch(cmd){
  case RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY:case RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY:*(const char**)data=dir;return true;
@@ -28,8 +28,8 @@ static void poll(void){}
 static int16_t input(unsigned p,unsigned d,unsigned idx,unsigned id){(void)idx;if(p||d!=RETRO_DEVICE_JOYPAD)return 0;if(id==RETRO_DEVICE_ID_JOYPAD_SELECT&&tick>=180&&tick<188)return 1;if(id==RETRO_DEVICE_ID_JOYPAD_START&&((tick>=240&&tick<248)||(tick>=360&&tick<368)))return 1;if(id==RETRO_DEVICE_ID_JOYPAD_A&&tick>=400&&tick<560&&tick%20<5)return 1;if(id==RETRO_DEVICE_ID_JOYPAD_RIGHT&&tick>=420&&tick<480)return 1;return 0;}
 int main(int argc,char**argv){if(argc!=4)return 2;dir=argv[1];mode=argv[2];retro_set_environment(env);retro_set_video_refresh(video);retro_set_audio_sample(audio);retro_set_audio_sample_batch(batch);retro_set_input_poll(poll);retro_set_input_state(input);retro_init();struct retro_game_info game={.path=argv[3]};
  if(!retro_load_game(&game)){fprintf(stderr,"LOAD_FAILED\n");return 3;}
- for(tick=0;tick<600;tick++)retro_run();
+ for(tick=0;tick<1200;tick++)retro_run();
  size_t sz=retro_serialize_size();bool state=false;if(sz>0&&sz<64*1024*1024){void*b=malloc(sz);if(b){state=retro_serialize(b,sz)&&retro_unserialize(b,sz);free(b);}}
  printf("RG_NEO_BOOT {\"frames\":%u,\"visible\":%u,\"changes\":%u,\"maxColors\":%u,\"lastColors\":%u,\"audioFrames\":%zu,\"stateRoundtrip\":%s,\"lastFrameHash\":\"%016llx\"}\n",frames,visible,changes,max_colors,last_colors,audio_frames,state?"true":"false",(unsigned long long)hash);
- retro_unload_game();retro_deinit();return frames>=590&&visible>10&&changes>2?0:4;
+ retro_unload_game();retro_deinit();return frames>=1190&&visible>10&&changes>2?0:4;
 }

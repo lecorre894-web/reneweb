@@ -1,0 +1,42 @@
+name: René Gamer GB GBC and Galaxy Patrol trials
+on:
+  push:
+    branches: ['research/rene-gamer-roms']
+    paths: ['gamer/research/gb-trials.py','gamer/research/galaxy-trials.cjs','.github/workflows/gb-galaxy-trials.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pyboy==2.6.0
+      - run: python gamer/research/gb-trials.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: GB-GBC-author-trials
+          path: gb-research-report/
+  galaxy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node gamer/research/galaxy-trials.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Galaxy-Patrol-trials
+          path: galaxy-research-report/
