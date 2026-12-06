@@ -18,3 +18,27 @@ jobs:
         with:
           node-version: 22
       - run: node gamer/test.cjs
+      - run: node gamer/deep-test.cjs
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run branding
+      - name: Real Electron René Gamer audit
+        shell: pwsh
+        run: |
+          $exe = (node -p "require('electron')" | Select-Object -Last 1).Trim()
+          $p = Start-Process -FilePath $exe -WorkingDirectory $PWD.Path -ArgumentList @('gamer/electron-test.cjs','--disable-gpu') -RedirectStandardOutput gamer-stdout.txt -RedirectStandardError gamer-stderr.txt -PassThru
+          if (!$p.WaitForExit(110000)) { Stop-Process -Id $p.Id -Force; throw 'Electron timed out' }
+          $p.Refresh()
+          Get-Content gamer-stdout.txt
+          Get-Content gamer-stderr.txt -Tail 30
+          if ($p.ExitCode -ne 0) { throw "Electron failed: $($p.ExitCode)" }
+          if (!(Select-String -Path gamer-stdout.txt -SimpleMatch 'RW_GAMER_UI')) { throw 'Missing UI validation' }
