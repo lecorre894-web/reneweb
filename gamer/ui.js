@@ -23,12 +23,13 @@ for(const b of document.querySelectorAll('[data-act]'))b.onclick=()=>{pet=RGPet.
 setInterval(petDraw,30000);petDraw();
 for(const k of ['chip','pet','library'])$('#'+k).onclick=()=>{for(const p of ['chip','pet','library'])$('#'+p+'Panel').hidden=k!==p;if(k!=='chip'){running=false;if(cpu)cpu.keys.fill(0)}};
 const validated=new Set(['nes','gb','atari2600','psx','snes','megadrive','gba']);
-async function library(){let cores=[];try{const r=await fetch('vendor/manifest.json');if(r.ok){const m=await r.json();if(m.version==='4.2.3'&&Array.isArray(m.cores))cores=m.cores}}catch{}
+function renderSystems(cores){
 const box=$('#systems');box.replaceChildren();for(const x of RGSystems){
  const card=document.createElement('article'),h=document.createElement('h3'),p=document.createElement('p');h.textContent=x.name+' · '+x.year;
  const ready=validated.has(x.id)&&cores.includes(x.core);
  p.textContent=x.id==='neogeo'?'GnGeo natif expérimental : Ctrl+clic sur René Gamer. FinalBurn Neo non validé.':validated.has(x.id)?(ready?'Noyau facultatif détecté · diagnostic en laboratoire réussi':'Noyau facultatif non installé'):x.native?'Candidat natif non intégré : '+x.native:'Recherche / non pris en charge';
  card.append(h,p);if(ready){const a=document.createElement('a');a.textContent='Importer un jeu autorisé';a.href='play.html?system='+encodeURIComponent(x.id);card.append(a)}box.append(card)
 }}
+renderSystems([]);async function library(){try{const r=await fetch('vendor/manifest.json');if(r.ok){const m=await r.json();if(m.version==='4.2.3'&&Array.isArray(m.cores))renderSystems(m.cores)}}catch{}}
 library();
 const home=$('#homebrew');for(const [title,desc,url] of [['René — Chasse aux étoiles','Jeu original MIT, inclus',''],['René Mini','Animal virtuel original MIT, inclus',''],['ngdevkit-examples','Programmes de démonstration Neo Geo libres; sources et conditions de licence à vérifier','https://github.com/dciabrin/ngdevkit-examples'],['GBA development / libtonc','Exemples et documentation de développement; licences propres à chaque fichier','https://github.com/devkitPro/libtonc']]){const a=document.createElement('article'),h=document.createElement('h3'),p=document.createElement('p');h.textContent=title;p.textContent=desc+(url?' — Sources : '+url:'');a.append(h,p);home.append(a)}
