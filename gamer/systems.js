@@ -19,6 +19,16 @@
 ['zxspectrum','ZX Spectrum','1982',null,'.tap,.tzx'],
 ['cpc','Amstrad CPC','1984',null,'.dsk'],
 ['atarist','Atari ST','1985',null,'.st,.msa'],
-['msx','MSX','1983',null,'.rom,.dsk']
-].map(([id,name,year,core,extensions])=>({id,name,year,core,extensions}));
+['msx','MSX','1983',null,'.rom,.dsk'],
+['psp','PlayStation Portable','2004','ppsspp','.iso,.cso,.pbp'],
+['ps2','PlayStation 2','2000',null,'.iso,.chd'],
+['ps3','PlayStation 3','2006',null,''],
+['ps4','PlayStation 4','2013',null,''],
+['ps5','PlayStation 5','2020',null,''],
+['vita','PlayStation Vita','2011',null,''],
+['xbox','Xbox','2001',null,'.iso'],
+['xbox360','Xbox 360','2005',null,''],
+['xboxone','Xbox One','2013',null,''],
+['xboxseries','Xbox Series X / S','2020',null,'']
+].map(([id,name,year,core,extensions])=>({id,name,year,core,extensions,native:({xbox:'xemu',xbox360:'Xenia',ps2:'PCSX2',ps3:'RPCS3',vita:'Vita3K',ps4:'shadPS4'})[id]||null}));
 if(typeof module==='object'&&module.exports)module.exports=systems;else root.RGSystems=systems})(globalThis);
