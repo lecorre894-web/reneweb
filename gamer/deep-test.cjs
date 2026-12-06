@@ -21,3 +21,10 @@ c=new Chip8(Uint8Array.from([0x12,0x00]));const n=1000000,t=performance.now();fo
 const game=new Chip8(demo);for(let t=0;t<36000;t++){game.key(6,t%120<60);game.key(4,t%120>=60);for(let i=0;i<10;i++)game.step();game.tick()}assert.ok(game.pixels.some(Boolean));cases++;
 let p=pet.fresh(0);for(let h=1;h<=168;h++){p=pet.evolve(p,h*3600000);assert.ok(pet.valid(p));cases++}eq(p.food,0);eq(p.energy,0);p=pet.act(p,'feed',p.at);eq(p.food,20);p=pet.act(p,'rest',p.at);eq(p.energy,25);assert.ok(pet.valid(JSON.parse(JSON.stringify(p))));cases++;
 console.log('RW_GAMER_DEEP '+JSON.stringify({assertions:cases,loopInstructions:n,loopMs:ms,loopInstructionsPerSecond:n*1000/ms,simulatedDemoSeconds:600,demoHash:createHash('sha256').update(game.pixels).digest('hex'),petSimulatedHours:168,scope:'headless JS core, not console compatibility or real-time video benchmark'}));
+
+const state=require('./state.js'),{games}=require('./games.js');const star=new Chip8(games[0].bytes);
+for(let i=0;i<100;i++)star.step();
+assert.ok(star.pixels.some(Boolean));const snap=JSON.parse(JSON.stringify(state.save(star)));const resumed=state.restore(snap,Chip8);assert.deepEqual(state.save(resumed),snap);assert.throws(()=>state.restore({...snap,pc:-1},Chip8));assert.throws(()=>state.restore({...snap,pixels:[2]},Chip8));assert.throws(()=>state.restore({...snap,stack:Array(17).fill(512)},Chip8));
+assert.deepEqual([...state.pad({axes:[.8,-.9],buttons:[]})].sort(),[2,6]);assert.deepEqual([...state.pad({connected:false,axes:[.8,-.9]})],[]);
+for(let frame=0;frame<100;frame++){for(let i=0;i<10;i++)star.step();star.tick()}
+assert.ok(star.pixels.some(Boolean));console.log('RG_STATE_GAME_PASS '+JSON.stringify({saveRoundtrip:true,invalidStatesRejected:3,gamepadMapping:true,starsGame:true}));
