@@ -21,21 +21,27 @@ const server=http.createServer(async(req,res)=>{
 const wss=new WebSocketServer({noServer:true,maxPayload:65536,perMessageDeflate:false});
 server.on('upgrade',(req,socket,head)=>{if(req.url!=='/signal'||req.headers.origin!==origin||wss.clients.size>=200){socket.destroy();return}wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws,req))});
 const send=(ws,obj)=>{if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify(obj))};
+const uid=()=>randomBytes(12).toString('base64url');
+function removeRoom(r,reason='Salon fermé'){rooms.delete(r.id);for(const w of [...r.members.values(),...r.waiting.values()]){send(w,{type:'ended',reason});w.close(1000,'room closed')}}
+function announce(r){for(const [id,w] of r.members)send(w,{type:'roster',peers:[...r.members.keys()].filter(x=>x!==id),limit:r.limit})}
+function admit(r,id){const w=r.waiting.get(id);if(!w||r.members.size>=r.limit)return false;r.waiting.delete(id);clearTimeout(w.joinTimer);r.members.set(id,w);send(w,{type:'admitted',id,limit:r.limit});for(const [other,p] of r.members)if(other!==id){send(p,{type:'peer',id,offer:true});send(w,{type:'peer',id:other,offer:false})}announce(r);return true}
 wss.on('connection',ws=>{
- let room=null,role=null,quota=0,windowStart=Date.now();const idle=setTimeout(()=>{if(!room)ws.close(1008,'join required')},15000);
+ let room=null,id=uid(),quota=0,windowStart=Date.now();const idle=setTimeout(()=>{if(!room)ws.close(1008,'join required')},15000);
  ws.on('error',()=>{});
  ws.on('message',raw=>{try{
   if(Date.now()-windowStart>10000){quota=0;windowStart=Date.now()}if(++quota>200){ws.close(1008,'rate limit');return}
   const msg=JSON.parse(raw.toString());
   if(!room){
-   if(msg.type==='create'&&rooms.size<100){const id=randomBytes(24).toString('base64url');room={id,host:ws,guest:null,expires:Date.now()+ttl};rooms.set(id,room);role='host';send(ws,{type:'created',token:id});clearTimeout(idle)}
-   else if(msg.type==='join'&&typeof msg.token==='string'&&/^[A-Za-z0-9_-]{32}$/.test(msg.token)){const r=rooms.get(msg.token);if(!r||r.expires<Date.now()||r.guest||r.host.readyState!==WebSocket.OPEN){send(ws,{type:'error',message:'Invitation indisponible ou déjà utilisée.'});return}room=r;role='guest';r.guest=ws;clearTimeout(idle);send(ws,{type:'joined'});send(r.host,{type:'peer',role:'host'});send(ws,{type:'peer',role:'guest'})}
+   if(msg.type==='create'&&rooms.size<100){const token=randomBytes(24).toString('base64url');room={id:token,host:id,members:new Map([[id,ws]]),waiting:new Map(),limit:msg.group===true?4:2,expires:Date.now()+ttl};rooms.set(token,room);clearTimeout(idle);send(ws,{type:'created',token,id,limit:room.limit})}
+   else if(msg.type==='join'&&typeof msg.token==='string'&&/^[A-Za-z0-9_-]{32}$/.test(msg.token)){const r=rooms.get(msg.token);if(!r||r.expires<Date.now()||r.members.size+r.waiting.size>=r.limit){send(ws,{type:'error',message:'Invitation indisponible ou salon complet.'});return}room=r;r.waiting.set(id,ws);clearTimeout(idle);ws.joinTimer=setTimeout(()=>{r.waiting.delete(id);send(ws,{type:'ended',reason:'Délai de réponse dépassé'});ws.close(1000,'timeout');send(r.members.get(r.host),{type:'withdraw',id})},120000);send(ws,{type:'waiting',id});send(r.members.get(r.host),{type:'incoming',id})}
    else send(ws,{type:'error',message:'Créer ou rejoindre un salon.'});return
   }
   if(room.expires<Date.now()){ws.close(1008,'expired');return}
-  if(['offer','answer','ice'].includes(msg.type)){const valid=msg.type==='ice'?msg.candidate&&typeof msg.candidate.candidate==='string':msg.description?.type===msg.type&&typeof msg.description.sdp==='string';if(valid)send(role==='host'?room.guest:room.host,msg)}
+  if(!room.members.has(id))return;
+  if((msg.type==='accept'||msg.type==='reject')&&id===room.host&&typeof msg.id==='string'){if(msg.type==='accept'){if(!admit(room,msg.id))send(ws,{type:'withdraw',id:msg.id})}else{const w=room.waiting.get(msg.id);if(w){room.waiting.delete(msg.id);clearTimeout(w.joinTimer);send(w,{type:'ended',reason:'Invitation refusée'});w.close(1000,'declined')}}return}
+  if(['offer','answer','ice'].includes(msg.type)){const valid=msg.type==='ice'?msg.candidate&&typeof msg.candidate.candidate==='string':msg.description?.type===msg.type&&typeof msg.description.sdp==='string';if(valid&&msg.to!==id&&room.members.has(msg.to)){const payload=msg.type==='ice'?{candidate:msg.candidate}:{description:msg.description};send(room.members.get(msg.to),{type:msg.type,from:id,...payload})}}
  }catch{send(ws,{type:'error',message:'Message invalide.'})}});
- ws.on('close',()=>{clearTimeout(idle);if(!room)return;rooms.delete(room.id);const other=role==='host'?room.guest:room.host;send(other,{type:'left'});other?.close(1000,'room closed')});
+ ws.on('close',()=>{clearTimeout(idle);clearTimeout(ws.joinTimer);if(!room||!rooms.has(room.id))return;if(room.waiting.delete(id)){send(room.members.get(room.host),{type:'withdraw',id});return}if(!room.members.delete(id))return;if(id===room.host){removeRoom(room);return}for(const w of room.members.values())send(w,{type:'peer-left',id});announce(room)});
 });
-setInterval(()=>{for(const r of rooms.values())if(r.expires<Date.now()){rooms.delete(r.id);r.host.close(1000,'expired');r.guest?.close(1000,'expired')}},30000).unref();
+setInterval(()=>{for(const r of rooms.values())if(r.expires<Date.now())removeRoom(r,'Invitation expirée')},30000).unref();
 server.listen(port,process.env.HOST||'127.0.0.1',()=>console.log('RENE_CONNECT '+origin));
