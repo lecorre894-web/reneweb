@@ -1,0 +1,24 @@
+name: René Gamer PlayStation and Neo Geo diagnostics
+on:
+  push:
+    branches: ['feature/rene-gamer']
+    paths: ['.github/workflows/gamer-advanced.yml','gamer/advanced-browser-test.mjs','gamer/make-advanced-diagnostics.mjs','gamer/play.js']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  advanced:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node gamer/install-cores.mjs
+      - run: node gamer/make-advanced-diagnostics.mjs
+      - run: npm install --prefix .gamer-install --ignore-scripts --no-audit playwright@1.58.2 pngjs@7.0.0
+      - run: .gamer-install/node_modules/.bin/playwright install chromium
+      - run: node gamer/advanced-browser-test.mjs
