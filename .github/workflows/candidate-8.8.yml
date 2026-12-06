@@ -8,6 +8,7 @@ permissions:
   contents: read
 concurrency:
   group: candidate-8.8
+  # Rebuild after catalogue reload fix and fullscreen verification.
   cancel-in-progress: false
 jobs:
   checks:
