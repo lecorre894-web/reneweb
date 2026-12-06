@@ -15,7 +15,7 @@ public class RGWin {
 '@
 $p=$null
 for($i=0;$i -lt 40;$i++){
-  $p=Get-Process -Name gngeo -ErrorAction SilentlyContinue | Where-Object {$_.MainWindowHandle -ne 0} | Select-Object -First 1
+  $p=Get-Process -Name '*gngeo*' -ErrorAction SilentlyContinue | Where-Object {$_.MainWindowHandle -ne 0} | Select-Object -First 1
   if($p){break}
   Start-Sleep -Seconds 1
 }
