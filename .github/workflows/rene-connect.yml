@@ -22,6 +22,7 @@ jobs:
           node-version: 22
       - run: npm install --ignore-scripts --no-audit
       - run: npm test
+      - run: node --test integration-policy.test.cjs && node --check ../rw-connect.cjs && node --check ../rw-connect-preload.cjs && node --check ../connect-launcher.js
       - run: node --check public/app.js && node --check public/avatar.js
       - run: npm install --no-save --ignore-scripts --no-audit playwright@1.58.2
       - run: npx playwright install chromium

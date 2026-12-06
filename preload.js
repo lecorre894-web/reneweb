@@ -30,3 +30,5 @@ contextBridge.exposeInMainWorld('RW',{cherche:(q,m)=>ipcRenderer.invoke('cherche
 /*v8.4 tor*/contextBridge.exposeInMainWorld('RWTor',{etat:()=>ipcRenderer.invoke('rw-tor-etat'),ouvre:u=>ipcRenderer.invoke('rw-tor-ouvre',u),choisir:()=>ipcRenderer.invoke('rw-tor-choisir')});
 
 /* v8.6 */try{contextBridge.exposeInMainWorld('RWSystemLocale',ipcRenderer.sendSync('rw-intl-system'))}catch(e){}
+
+contextBridge.exposeInMainWorld('RWConnect',{open:()=>ipcRenderer.invoke('rw-connect-launcher')});

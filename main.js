@@ -189,7 +189,7 @@ ipcMain.handle('traduire',async(e,textes)=>{try{if(!jet||Date.now()-jetT>8*60e3)
 const J=(...a)=>{try{fs.appendFileSync(JF(),new Date().toISOString().slice(11,19)+' '+a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ')+'\n')}catch(x){}};J('--- démarrage René Web');
 process.on('uncaughtException',e=>J('ERREUR',String(e&&e.stack||e)));process.on('unhandledRejection',e=>J('PROMESSE',String(e&&e.stack||e)));
 app.on('render-process-gone',(e,wc,d)=>{let u='';try{u=wc.getURL()}catch(x){}J('PAGE PLANTEE',d.reason,d.exitCode,u)});app.on('child-process-gone',(e,d)=>J('PROCESSUS PLANTE',d.type,d.reason,d.exitCode));
-app.on('browser-window-created',(e,w)=>{const id=w.id;J('fenêtre ouverte',id);w.webContents.on('did-navigate',(x,u)=>J('fenêtre',id,'va sur',u.slice(0,160)));w.on('closed',()=>J('fenêtre fermée',id))});
+app.on('browser-window-created',(e,w)=>{const id=w.id;J('fenêtre ouverte',id);w.webContents.on('did-navigate',(x,u)=>J('fenêtre',id,'va sur',u.split('#')[0].slice(0,160)));w.on('closed',()=>J('fenêtre fermée',id))});
 app.on('web-contents-created',(e,wc)=>{if(wc.getType()==='webview')wc.on('did-start-navigation',(d,u2)=>{const u=d&&d.url?d.url:u2;if(/google|yahoo/.test(u||''))J('onglet vers',String(u).slice(0,160))})});
 app.on('window-all-closed',()=>J('toutes les fenêtres fermées -> arrêt'));app.on('before-quit',()=>J('arrêt demandé'))}
 
@@ -457,3 +457,6 @@ app.whenReady().then(()=>{try{if(!app.isPackaged||global.RW_ZS)return;let U;try{
 
 /* v8.6: OS language and region, no geolocation or network lookup. */
 ipcMain.on('rw-intl-system',(event)=>{let language='',country='';try{language=app.getPreferredSystemLanguages()[0]||app.getLocale()}catch(e){}try{country=app.getLocaleCountryCode()}catch(e){}event.returnValue={language,country}});
+
+/* René Connect: isolated native launcher; no remote preload */
+require('./rw-connect.cjs').install({app,BrowserWindow,ipcMain,session});
