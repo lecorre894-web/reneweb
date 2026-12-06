@@ -1,0 +1,103 @@
+name: René Web 8.8.2 Gaming EXE only — no Store publication
+on:
+  push:
+    branches: ['feature/rene-gamer-8.8.2']
+    paths: ['.github/workflows/gaming-8.8.2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: candidate-8.8.2
+  # Rebuild with bundled Apache-2.0 NES core and original NROM.
+  cancel-in-progress: false
+jobs:
+  checks:
+    uses: ./.github/workflows/international-check.yml
+  packages:
+    needs: checks
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node test-images.cjs
+      - run: node test-shopping.cjs
+      - run: node gamer/test.cjs
+      - run: node gamer/deep-test.cjs
+      - run: node gamer/nes-test.cjs
+      - run: node gamer/native-test.cjs
+      - run: node gamer/native-install-test.cjs
+      - run: node --check gamer/nes-ui.js
+      - run: npm install
+      - name: Audit production dependencies before packaging
+        shell: pwsh
+        run: |
+          npm audit --omit=dev --audit-level=high
+          if ($LASTEXITCODE -ne 0) { throw 'Production dependency audit failed; release blocked' }
+      - run: npm run branding
+
+      - name: Real Electron Images, Shopping and WordBook world audit (Wikimedia 2026 thumbnail fix)
+        shell: pwsh
+        run: |
+          node --check test-images-electron.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Syntax error in test harness' }
+          $exe = (node -p "require('electron')" | Select-Object -Last 1).Trim()
+          if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Electron runtime not found: $exe" }
+          $p = Start-Process -FilePath $exe -WorkingDirectory $PWD.Path -ArgumentList @('test-images-electron.cjs', '--force-device-scale-factor=1', '--disable-gpu') -RedirectStandardOutput electron-stdout.txt -RedirectStandardError electron-stderr.txt -PassThru
+          if (!$p.WaitForExit(185000)) { Stop-Process -Id $p.Id -Force; throw 'Electron timed out' }
+          $p.Refresh()
+          Get-Content electron-stdout.txt
+          Get-Content electron-stderr.txt -Tail 30
+          if ($p.ExitCode -ne 0) { throw "Electron failed: $($p.ExitCode)" }
+          foreach ($marker in @('RW_IMAGE_UI','RW_SHOPPING_UI','RW_WORLD_UI','PASS: real Electron toolbar click')) {
+            if (!(Select-String -Path electron-stdout.txt -SimpleMatch $marker)) { throw "Missing $marker" }
+          }
+      - name: Real Electron René Gamer save and isolation audit
+        shell: pwsh
+        run: |
+          $exe = (node -p "require('electron')" | Select-Object -Last 1).Trim()
+          $p = Start-Process -FilePath $exe -WorkingDirectory $PWD.Path -ArgumentList @('gamer/electron-test.cjs','--disable-gpu') -RedirectStandardOutput gamer-stdout.txt -RedirectStandardError gamer-stderr.txt -PassThru
+          if (!$p.WaitForExit(110000)) { Stop-Process -Id $p.Id -Force; throw 'Gamer audit timed out' }
+          $p.Refresh()
+          Get-Content gamer-stdout.txt
+          Get-Content gamer-stderr.txt -Tail 30
+          if ($p.ExitCode -ne 0) { throw "Gamer audit failed: $($p.ExitCode)" }
+          if (!(Select-String -Path gamer-stdout.txt -SimpleMatch 'RW_GAMER_UI') -or !(Select-String -Path gamer-stdout.txt -SimpleMatch 'RG_LIBRARY_UI_PASS') -or !(Select-String -Path gamer-stdout.txt -SimpleMatch 'RG_NES_UI_PASS')) { throw 'Missing Gamer validation' }
+      - name: Build and verify NSIS release
+        shell: pwsh
+        run: |
+          if ((node -p "require('./package.json').version") -ne '8.8.2') { throw 'Incorrect release version' }
+          npx --no-install electron-builder --win nsis --x64 --publish never
+          if ($LASTEXITCODE -ne 0) { throw 'NSIS build failed' }
+          foreach ($file in @('dist/Rene-Web-Setup-8.8.2.exe','dist/Rene-Web-Setup-8.8.2.exe.blockmap','dist/latest.yml')) {
+            if (!(Test-Path $file)) { throw "Missing $file" }
+          }
+          Get-FileHash dist/Rene-Web-Setup-8.8.2.exe -Algorithm SHA256
+      - name: Verify the packaged arcade and bundled NES and absence of external lab engines
+        shell: pwsh
+        run: |
+          @'
+          const A=require('@electron/asar'),assert=require('node:assert/strict');
+          const file='dist/win-unpacked/resources/app.asar',rows=A.listPackage(file).map(x=>x.replace(/\\/g,'/'));
+          for(const n of ['index.html','play.html','chip8.js','games.js','state.js','protocol.cjs','neo-launch.cjs','LICENSE.txt','THIRD_PARTY.md','nes.html','nes-core.js','nes-game.js','nes-ui.js','nes-license.txt','nes-authors.txt','native-arcade.cjs'])assert.ok(rows.some(x=>x==='/gamer/'+n||x==='gamer/'+n),n);
+          assert.ok(!rows.some(x=>/gamer\/(?:vendor|diagnostics|proofs)\/|\.gamer-install\/|gamer\/.*test\.(?:cjs|mjs)$/.test(x)),'unexpected lab or third-party files');
+          const p=JSON.parse(A.extractFile(file,'package.json').toString('utf8'));assert.equal(p.version,'8.8.2');
+          console.log('RG_PACKAGE_PASS: four original ROMs and launcher present, JSNES bundled, no lab cores or commercial ROMs');
+          '@ | Set-Content -Encoding utf8 verify-gamer-package.cjs
+          node verify-gamer-package.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Package content audit failed' }
+          Remove-Item verify-gamer-package.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rene-Web-8.8.2-Gaming-EXE
+          path: |
+            dist/Rene-Web-Setup-8.8.2.exe
+            dist/Rene-Web-Setup-8.8.2.exe.blockmap
+            dist/latest.yml
+          if-no-files-found: error

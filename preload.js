@@ -32,4 +32,4 @@ contextBridge.exposeInMainWorld('RW',{cherche:(q,m)=>ipcRenderer.invoke('cherche
 /* v8.6 */try{contextBridge.exposeInMainWorld('RWSystemLocale',ipcRenderer.sendSync('rw-intl-system'))}catch(e){}
 
 /* René Gamer: only the browser toolbar receives this bridge. */
-contextBridge.exposeInMainWorld('RWG',{folder:()=>ipcRenderer.invoke('rw-gamer-folder'),neo:()=>ipcRenderer.invoke('rw-gamer-neo'),sensitive:!!ipcRenderer.sendSync('rw-zs-sync')});
+contextBridge.exposeInMainWorld('RWG',{folder:()=>ipcRenderer.invoke('rw-gamer-folder'),neo:()=>ipcRenderer.invoke('rw-gamer-neo'),native:()=>ipcRenderer.invoke('rw-gamer-native'),sensitive:!!ipcRenderer.sendSync('rw-zs-sync')});

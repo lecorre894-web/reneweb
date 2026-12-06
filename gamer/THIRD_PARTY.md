@@ -35,3 +35,6 @@ Ne placer dans ce dossier que les moteurs de confiance. Les fichiers restent dan
 
 ## NES intégré
 JSNES 1.2.1, Ben Firshman et contributeurs, Apache-2.0. Sources originales des modules incorporées sans modification dans `nes-core.js`, sous un adaptateur local CommonJS. Licence et auteurs : `nes-license.txt`, `nes-authors.txt`. https://github.com/bfirsh/jsnes/tree/v1.2.1. Le jeu Interception 8 bits est original MIT, sans ROM commerciale ni BIOS. Le moteur ne télécharge rien.
+
+## Édition Gaming GitHub 8.8.2 — moteurs natifs
+Cette édition ne doit pas être soumise au Microsoft Store (règle 10.13.10). Le bouton Consoles Windows installe ares v148 depuis la release officielle après consentement, avec contrôle de taille et SHA-256. Le ZIP n'est pas redistribué dans le package René Web. Les moteurs PCSX2, RPCS3, PPSSPP, Vita3K, xemu, Xenia et shadPS4 restent installés séparément et sont ouverts dans leur propre fenêtre. Aucune ROM commerciale ni BIOS ajouté par René Web. L'intégration native ne prouve pas la compatibilité des jeux individuels. Sources : https://github.com/ares-emulator/ares/releases/tag/v148 et https://learn.microsoft.com/en-us/windows/apps/publish/store-policies.

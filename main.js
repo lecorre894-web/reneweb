@@ -462,3 +462,7 @@ ipcMain.on('rw-intl-system',(event)=>{let language='',country='';try{language=ap
 
 /* René Gamer — native optional launcher is restricted to the browser's own toolbar. */
 ipcMain.handle('rw-gamer-neo',async(e)=>{if(!W||e.sender!==W.webContents||global.RW_ZS)return 'Lanceur indisponible en zone sensible';try{return await require('./gamer/neo-launch.cjs').launch(W,{dialog:require('electron').dialog,spawn})}catch(x){return 'GnGeo : '+String(x.message||x)}});
+
+/* Native consoles: trusted main frame only; never exposed to game webviews. */
+let rwNativeBusy=false;
+ipcMain.handle('rw-gamer-native',async(e)=>{if(!W||e.sender!==W.webContents||e.senderFrame!==W.webContents.mainFrame||global.RW_ZS||rwNativeBusy)return 'Lanceur indisponible';rwNativeBusy=true;try{return await require('./gamer/native-arcade.cjs').launch(W,{dialog:require('electron').dialog,spawn,shell:require('electron').shell,root:path.join(app.getPath('userData'),'native-gamer')})}catch(x){return 'René Gamer : '+String(x.message||x)}finally{rwNativeBusy=false}});
