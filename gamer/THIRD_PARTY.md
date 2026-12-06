@@ -38,3 +38,6 @@ JSNES 1.2.1, Ben Firshman et contributeurs, Apache-2.0. Sources originales des m
 
 ## Édition Gaming GitHub 8.8.2 — moteurs natifs
 Cette édition ne doit pas être soumise au Microsoft Store (règle 10.13.10). Le bouton Consoles Windows installe ares v148 depuis la release officielle après consentement, avec contrôle de taille et SHA-256. Le ZIP n'est pas redistribué dans le package René Web. Les moteurs PCSX2, RPCS3, PPSSPP, Vita3K, xemu, Xenia et shadPS4 restent installés séparément et sont ouverts dans leur propre fenêtre. Aucune ROM commerciale ni BIOS ajouté par René Web. L'intégration native ne prouve pas la compatibilité des jeux individuels. Sources : https://github.com/ares-emulator/ares/releases/tag/v148 et https://learn.microsoft.com/en-us/windows/apps/publish/store-policies.
+
+## Bibliothèque Mega Drive
+Six ROM de Luis Montes, licence MIT, distribution officielle build-27 : https://github.com/monteslu/retro-homebrew-games/releases/tag/build-27. Licence incluse et copiée avec les jeux. Les ROM sont téléchargées à la demande ; aucune ROM commerciale n'est fournie. Le fichier rom-library.json fixe les URL, tailles et SHA-256. Tests d'exécution individuelle encore requis.

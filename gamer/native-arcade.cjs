@@ -2,6 +2,7 @@
 'use strict';
 const fs=require('node:fs/promises'),path=require('node:path'),crypto=require('node:crypto'),{execFile}=require('node:child_process'),{promisify}=require('node:util');
 const exec=promisify(execFile);
+const library=require('./rom-library.cjs');
 const RELEASE=Object.freeze({version:'v148',url:'https://github.com/ares-emulator/ares/releases/download/v148/ares-windows-x64.zip',size:64799819,sha256:'fa97958e1d359e3fe254353f87b6508f2762a959d7eb264c69965ad002037298'});
 const ENGINES=Object.freeze([
  {name:'ares — consoles rétro',exe:/^ares\.exe$/i,source:'https://github.com/ares-emulator/ares/releases/tag/v148'},
@@ -35,8 +36,23 @@ async function choose(win,dialog,title,extensions){const r=await dialog.showOpen
 async function start(exe,argv,spawn){const child=spawn(exe,argv,{cwd:path.dirname(exe),shell:false,detached:true,stdio:'ignore',windowsHide:false});await new Promise((ok,fail)=>{child.once('spawn',ok);child.once('error',fail)});child.unref()}
 async function launch(win,{dialog,spawn,shell,root}){
  if(process.platform!=='win32')return 'Ce lanceur est prévu pour Windows.';
- const q=await dialog.showMessageBox(win,{title:'René Gamer — moteurs Windows',type:'info',message:'Choisir un moteur',detail:'Les jeux et BIOS doivent être autorisés. Les moteurs externes s’exécutent dans leur propre fenêtre, avec leurs réglages et sauvegardes. Aucun lancement en zone sensible.',buttons:['Annuler',...ENGINES.map(x=>x.name)],defaultId:0,cancelId:0,noLink:true});
- if(!q.response)return '';const engine=ENGINES[q.response-1];if(!engine)return 'Moteur inconnu';
+ const q=await dialog.showMessageBox(win,{title:'René Gamer — moteurs Windows',type:'info',message:'Choisir un moteur',detail:'Les jeux et BIOS doivent être autorisés. Les moteurs externes s’exécutent dans leur propre fenêtre, avec leurs réglages et sauvegardes. Aucun lancement en zone sensible.',buttons:['Annuler',...ENGINES.map(x=>x.name),'Bibliothèque de jeux libres'],defaultId:0,cancelId:0,noLink:true});
+ if(!q.response)return '';
+ if(q.response===ENGINES.length+1){
+  const selection=await dialog.showMessageBox(win,{type:'info',title:'René Gamer — jeux libres',message:'Mega Drive / Genesis : choisir un jeu',detail:'Six créations MIT de Luis Montes. Téléchargement officiel vérifié par SHA-256, puis exécution locale dans ares. Aucun jeu commercial.',buttons:['Annuler',...library.catalog.map(g=>g.title),'Télécharger les six jeux','Ouvrir les sources officielles'],defaultId:0,cancelId:0,noLink:true});
+  if(!selection.response)return '';
+  if(selection.response===library.catalog.length+2){await shell.openExternal('https://github.com/monteslu/retro-homebrew-games/releases/tag/build-27');return ''}
+  const all=selection.response===library.catalog.length+1,selected=all?library.catalog:[library.catalog[selection.response-1]];
+  if(!selected[0])return 'Sélection invalide';
+  const confirm=await dialog.showMessageBox(win,{type:'question',title:'Installation des jeux libres',message:all?'Télécharger les six ROM (786 432 octets) ?':'Télécharger '+selected[0].title+' (128 Kio) ?',detail:'Licence MIT ; source officielle et contrôle SHA-256. Les fichiers restent disponibles localement.',buttons:['Annuler','Télécharger'],defaultId:0,cancelId:0});
+  if(confirm.response!==1)return '';
+  const games=[];for(const g of selected)games.push(await library.installGame(root,g.file));
+  if(all){await shell.openPath(path.dirname(games[0]));return ''}
+  let exe=null;try{exe=await findExe(path.join(root,'ares-'+RELEASE.version))}catch(e){if(e.code!=='ENOENT')throw e}
+  if(!exe){const d=await dialog.showMessageBox(win,{type:'question',title:'ares v148',message:'Installer le moteur officiel ares pour jouer ?',detail:'Téléchargement de 64,8 Mo avec SHA-256 vérifié. Le binaire upstream peut être non signé.',buttons:['Annuler','Installer et jouer'],defaultId:0,cancelId:0});if(d.response!==1)return '';exe=await installAres(root)}
+  await start(exe,['--system','Mega Drive',...aresArgs(games[0])],spawn);return '';
+ }
+ const engine=ENGINES[q.response-1];if(!engine)return 'Moteur inconnu';
  let exe=null;
  if(q.response===1){
   const target=path.join(root,'ares-'+RELEASE.version);try{exe=await findExe(target)}catch(e){if(e.code!=='ENOENT')throw e}

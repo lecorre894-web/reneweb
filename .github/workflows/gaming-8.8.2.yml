@@ -8,7 +8,7 @@ permissions:
   contents: read
 concurrency:
   group: candidate-8.8.2
-  # Rebuild with bundled Apache-2.0 NES core and original NROM.
+  # Rebuild with official homebrew ROM library.
   cancel-in-progress: false
 jobs:
   checks:
@@ -32,6 +32,7 @@ jobs:
       - run: node gamer/deep-test.cjs
       - run: node gamer/nes-test.cjs
       - run: node gamer/native-test.cjs
+      - run: node gamer/rom-library-test.cjs
       - run: node gamer/native-install-test.cjs
       - run: node --check gamer/nes-ui.js
       - run: npm install
@@ -85,7 +86,7 @@ jobs:
           @'
           const A=require('@electron/asar'),assert=require('node:assert/strict');
           const file='dist/win-unpacked/resources/app.asar',rows=A.listPackage(file).map(x=>x.replace(/\\/g,'/'));
-          for(const n of ['index.html','play.html','chip8.js','games.js','state.js','protocol.cjs','neo-launch.cjs','LICENSE.txt','THIRD_PARTY.md','nes.html','nes-core.js','nes-game.js','nes-ui.js','nes-license.txt','nes-authors.txt','native-arcade.cjs'])assert.ok(rows.some(x=>x==='/gamer/'+n||x==='gamer/'+n),n);
+          for(const n of ['index.html','play.html','chip8.js','games.js','state.js','protocol.cjs','neo-launch.cjs','LICENSE.txt','THIRD_PARTY.md','nes.html','nes-core.js','nes-game.js','nes-ui.js','nes-license.txt','nes-authors.txt','native-arcade.cjs','rom-library.cjs','rom-library.json','rom-library-license.txt'])assert.ok(rows.some(x=>x==='/gamer/'+n||x==='gamer/'+n),n);
           assert.ok(!rows.some(x=>/gamer\/(?:vendor|diagnostics|proofs)\/|\.gamer-install\/|gamer\/.*test\.(?:cjs|mjs)$/.test(x)),'unexpected lab or third-party files');
           const p=JSON.parse(A.extractFile(file,'package.json').toString('utf8'));assert.equal(p.version,'8.8.2');
           console.log('RG_PACKAGE_PASS: four original ROMs and launcher present, JSNES bundled, no lab cores or commercial ROMs');
