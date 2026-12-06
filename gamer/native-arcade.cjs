@@ -27,7 +27,8 @@ async function installAres(root){
   const bytes=[];let total=0;for await(const chunk of response.body){total+=chunk.byteLength;if(total>RELEASE.size)throw Error('Archive plus grande que prévu');bytes.push(Buffer.from(chunk))}
   const zip=Buffer.concat(bytes);if(total!==RELEASE.size||crypto.createHash('sha256').update(zip).digest('hex')!==RELEASE.sha256)throw Error('Intégrité SHA-256 incorrecte');
   const archive=path.join(stage,'ares.zip'),dest=path.join(stage,'files');await fs.writeFile(archive,zip);await fs.mkdir(dest);
-  await exec('powershell.exe',['-NoProfile','-NonInteractive','-Command','Expand-Archive -LiteralPath $env:RG_ZIP -DestinationPath $env:RG_DIR -ErrorAction Stop'],{env:{...process.env,RG_ZIP:archive,RG_DIR:dest},windowsHide:true,timeout:180000});
+  const tar=path.join(process.env.SystemRoot||'C:\\Windows','System32','tar.exe');
+  await exec(tar,['-xf',archive,'-C',dest],{windowsHide:true,timeout:180000});
   const exe=await findExe(dest);if(!exe)throw Error('ares.exe absent de l’archive vérifiée');
   await fs.rename(dest,target);return path.join(target,path.relative(dest,exe));
  }finally{await fs.rm(stage,{recursive:true,force:true})}
