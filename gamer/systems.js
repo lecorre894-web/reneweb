@@ -11,7 +11,7 @@
 ['ngp','Neo Geo Pocket / Color','1998','mednafen_ngp','.ngp,.ngc'],
 ['arcade','Arcade','1980+','fbneo','.zip'],
 ['c64','Commodore 64','1982','vice_x64sc','.d64,.t64,.prg'],
-['psx','PlayStation','1994','pcsx_rearmed','.chd,.pbp,.bin'],
+['psx','PlayStation','1994','pcsx_rearmed','.chd,.pbp,.bin,.exe,.cue,.iso'],
 ['amiga','Amiga','1985','puae','.adf,.hdf'],
 ['mastersystem','Master System / Game Gear','1985','genesis_plus_gx','.sms,.gg'],
 ['dos','PC DOS','1981+','dosbox_pure','.zip'],
