@@ -34,8 +34,8 @@ jobs:
           printf '\n[ngdevkit]\nSigLevel = Optional TrustAll\nServer = https://dciabrin.net/msys2-ngdevkit/$arch\n' >> /etc/pacman.conf
           pacman -Sy --noconfirm mingw-w64-ucrt-x86_64-ngdevkit mingw-w64-ucrt-x86_64-ngdevkit-gngeo
           pacman -Q mingw-w64-ucrt-x86_64-ngdevkit mingw-w64-ucrt-x86_64-ngdevkit-gngeo
-          command -v gngeo
-          gngeo --help | head -40 || true
+          command -v ngdevkit-gngeo
+          ngdevkit-gngeo --help | head -40 || true
       - name: Build original upstream homebrew diagnostic
         shell: msys2 {0}
         run: |
@@ -49,7 +49,7 @@ jobs:
           cd 01-helloworld
           make -n gngeo
           printf '%s\n' "$(cygpath -w "$PWD")" > "$GITHUB_WORKSPACE/gamer/neo-dir.txt"
-          printf '%s\n' "$(cygpath -w "$(command -v gngeo)")" > "$GITHUB_WORKSPACE/gamer/neo-exe.txt"
+          printf '%s\n' "$(cygpath -w "$(command -v ngdevkit-gngeo)")" > "$GITHUB_WORKSPACE/gamer/neo-exe.txt"
       - name: Native GUI capture and pixel check
         shell: msys2 {0}
         run: |
