@@ -1,0 +1,27 @@
+name: René Gamer Neo Geo open hardware proof
+on:
+  push:
+    branches: ['feature/rene-gamer']
+    paths: ['.github/workflows/gamer-neo-open.yml','gamer/neo-open-proof.sh']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  neo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo add-apt-repository -y ppa:dciabrin/ngdevkit
+          sudo apt-get update
+          sudo apt-get install -y ngdevkit ngdevkit-gngeo pkg-config autoconf automake rsync zip imagemagick sox libsox-fmt-mp3 xvfb xdotool
+      - run: bash gamer/neo-open-proof.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: neo-open-graphics
+          path: gamer/proofs/
+          if-no-files-found: ignore
