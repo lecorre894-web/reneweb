@@ -1,0 +1,83 @@
+name: René Gamer full platform and playable ROM audit
+on:
+  push:
+    branches: ['research/rene-gamer-roms']
+    paths: ['gamer/research/full-audit.mjs','gamer/research/prepare-md-trial.cjs','gamer/md-author-windows-test.cjs','.github/workflows/full-gamer-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  platform-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node gamer/research/full-audit.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: platform-evidence-31
+          path: full-audit-report/
+  windows-diagnostics:
+    uses: ./.github/workflows/gamer-windows-cores.yml
+  original-and-library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node gamer/test.cjs
+      - run: node gamer/deep-test.cjs
+      - run: node gamer/nes-test.cjs
+      - run: node gamer/prepare-nes-library.cjs
+      - run: node gamer/rom-library-test.cjs
+      - run: node gamer/native-test.cjs
+  megadrive-author-rom:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        rom: [battle-4tris.bin, breakout.bin, pong.bin, snake.bin, space-shooter.bin, tank-battle.bin]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run branding
+      - run: node gamer/install-cores.mjs
+      - run: node gamer/research/prepare-md-trial.cjs ${{ matrix.rom }}
+      - name: Real Electron author ROM test
+        shell: pwsh
+        run: |
+          $exe = (node -p "require('electron')" | Select-Object -Last 1).Trim()
+          $p = Start-Process -FilePath $exe -WorkingDirectory $PWD.Path -ArgumentList @('gamer/md-author-windows-test.cjs','${{ matrix.rom }}','--disable-gpu') -RedirectStandardOutput gamer-stdout.txt -RedirectStandardError gamer-stderr.txt -PassThru
+          if (!$p.WaitForExit(90000)) { Stop-Process -Id $p.Id -Force; throw 'Electron timed out' }
+          $p.Refresh()
+          Get-Content gamer-stdout.txt
+          Get-Content gamer-stderr.txt -Tail 40
+          if ($p.ExitCode -ne 0) { throw "Electron failed: $($p.ExitCode)" }
+          if (!(Select-String -Path gamer-stdout.txt -SimpleMatch 'RG_MD_GAME')) { throw 'Missing actual game evidence' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-game-${{ matrix.rom }}
+          path: |
+            gamer/proofs/
+            gamer-stdout.txt
+            gamer-stderr.txt

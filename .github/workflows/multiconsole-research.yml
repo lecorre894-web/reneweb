@@ -2,7 +2,7 @@ name: René Gamer all 31 systems bulk research
 on:
   push:
     branches: ['research/rene-gamer-roms']
-    paths: ['gamer/research/multiconsole*','.github/workflows/multiconsole-research.yml']
+    paths: ['gamer/research/full-audit.mjs','gamer/research/multiconsole*','.github/workflows/multiconsole-research.yml']
   workflow_dispatch:
 permissions:
   contents: read

@@ -2,7 +2,7 @@ name: René Gamer GB GBC and Galaxy Patrol trials
 on:
   push:
     branches: ['research/rene-gamer-roms']
-    paths: ['gamer/research/gb-trials.py','gamer/research/galaxy-trials.cjs','.github/workflows/gb-galaxy-trials.yml']
+    paths: ['gamer/research/full-audit.mjs','gamer/research/gb-trials.py','gamer/research/galaxy-trials.cjs','.github/workflows/gb-galaxy-trials.yml']
   workflow_dispatch:
 permissions:
   contents: read
