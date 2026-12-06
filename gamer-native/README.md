@@ -1,0 +1,2 @@
+# René jeux natifs — prototype Store
+Four newly implemented original games, direct Canvas/JavaScript logic, no ROM, BIOS, emulator, external download or console branding. This is a separate prototype, not yet linked into the Store application. Keyboard, touch and standard browser gamepad inputs; local save. Audio and manual accessibility checks pending. The existing emulator edition is not eligible for this candidate without written policy clarification. See Microsoft Store policy 7.20 sections 10.1, 10.2, 10.13.10, 11.2, 11.11. No Store submission or certification implied.
