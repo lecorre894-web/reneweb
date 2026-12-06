@@ -1,7 +1,7 @@
 {
   "name": "rene-web",
-  "version": "8.7.0",
-  "description": "René Web — navigateur Windows gratuit : Web, TV, radio, YouTube, WordBook, Images et Shopping",
+  "version": "8.8.0",
+  "description": "René Web — navigateur Windows gratuit : Web, TV, radio, YouTube, WordBook, Images, Shopping et René Gamer",
   "main": "main.js",
   "productName": "René Web",
   "license": "MIT",
@@ -39,7 +39,20 @@
       "!test-images*.cjs",
       "!test-shopping.cjs",
       "!dist-store/**",
-      "!cloud/**"
+      "!cloud/**",
+      "!gamer/vendor/**",
+      "!gamer/diagnostics/**",
+      "!gamer/proofs/**",
+      "!gamer/*test*.cjs",
+      "!gamer/*test*.mjs",
+      "!gamer/make-*.mjs",
+      "!gamer/install-cores.mjs",
+      "!gamer/neo-*.sh",
+      "!gamer/neo-*.ps1",
+      "!gamer/neo-*.txt",
+      "!.gamer-install/**",
+      "!gamer-stdout.txt",
+      "!gamer-stderr.txt"
     ],
     "win": {
       "target": "nsis",
