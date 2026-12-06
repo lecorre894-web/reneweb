@@ -1,5 +1,5 @@
 'use strict';
-const $=id=>document.getElementById(id),rooms=new Map(),valid=/^[A-Za-z0-9_-]{32}$/,inviteToken=location.hash.slice(1);
+const $=id=>document.getElementById(id),rooms=new Map(),valid=/^[A-Za-z0-9_-]{32}$/;let inviteToken=location.hash.slice(1);
 let active=null,serial=0,configPromise,voice=false,speechGeneration=0,queue=[],speaking=false,mediaBusy=false;
 
 let allMode=false,allTrack=null,allEpoch=0,allPending=false,allTargets=[];
@@ -76,6 +76,7 @@ $('group-delete').onclick=()=>{const s=current();if(s?.permanent&&s.ownerKey&&co
 
 const remoteTemplate=$('remote-tile').cloneNode(true),localTile=$('local-tile');
 if(valid.test(inviteToken))$('join').classList.remove('hidden');
+addEventListener('hashchange',()=>{inviteToken=location.hash.slice(1);$('join').classList.toggle('hidden',!valid.test(inviteToken));render()});
 function status(text,connected=false){$('status').textContent=text;$('dot').classList.toggle('connected',connected)}
 const current=()=>rooms.get(active);
 const openPeers=s=>[...s.peers.values()].filter(p=>p.dc?.readyState==='open');
