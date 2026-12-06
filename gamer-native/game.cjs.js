@@ -1,3 +1,4 @@
+(function(){
 'use strict';
 const modes=['stars','meteor','catch','pursuit'];
 const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
@@ -9,3 +10,5 @@ if(s.mode==='pursuit'){s.tx=clamp(s.tx+(s.step%40<20?1:-1),8,312);s.ty=clamp(s.t
 else{s.ty+=2+Math.min(4,Math.floor(s.score/5));if(Math.abs(s.x-s.tx)<13&&Math.abs(s.y-s.ty)<12){if(s.mode==='meteor')s.over=true;else{s.score++;spawn(s)}}else if(s.ty>250){if(s.mode==='catch')s.over=true;else{if(s.mode==='meteor')s.score++;spawn(s)}}}return s}
 function restore(raw){const s=JSON.parse(raw);if(!s||!modes.includes(s.mode)||typeof s.over!=='boolean'||!['seed','x','y','tx','ty','score','step'].every(k=>Number.isSafeInteger(s[k]))||s.seed<0||s.seed>4294967295||s.score<0||s.step<0||s.x<8||s.x>312||s.y<8||s.y>232||s.tx<8||s.tx>312||s.ty<8||s.ty>256)throw Error('invalid state');return s}
 const api={modes,init,tick,restore};if(typeof module!=='undefined')module.exports=api;else globalThis.ReneNative=api;
+
+})();
