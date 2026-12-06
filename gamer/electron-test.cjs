@@ -8,6 +8,8 @@ await until(()=>p("!!window.RGChip8&&document.querySelectorAll('#systems article
 await p("document.querySelector('#demo').click()");await until(()=>p("cpu&&cpu.pixels.some(Boolean)"));let x=await p("cpu.v[0]");await p("window.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}))");await sleep(400);await p("window.dispatchEvent(new KeyboardEvent('keyup',{key:'ArrowRight'}))");assert.notEqual(await p("cpu.v[0]"),x);
 assert.ok(await p("Array.from(ctx.getImageData(0,0,64,32).data).some((v,i)=>i%4===0&&v===155)"));
 await p("document.querySelector('#pause').click()");const pc=await p("cpu.pc");await sleep(300);assert.equal(await p("cpu.pc"),pc);
+await g.executeJavaScript("document.querySelector('#full').click()",true);
+await until(()=>p("!!document.fullscreenElement"));await g.executeJavaScript("document.exitFullscreen()",true);await until(()=>p("!document.fullscreenElement"));
 await p("document.querySelector('#save').click()");const saved=await p("JSON.parse(localStorage.getItem('rg-chip8-save-v1'))");
 assert.equal(saved.pc,pc);g.reload();await until(()=>p("!!window.RGState&&!!window.RGGames"));
 await p("document.querySelector('#restore').click();running=false");assert.equal(await p("cpu.pc"),saved.pc);assert.equal(await p("cpu.v[0]"),saved.v[0]);
@@ -19,4 +21,4 @@ assert.equal(await p("fetch('rg-game://app/gamer/protocol.cjs').then(r=>r.status
 await p("document.querySelector('#pet').click()");await p("document.querySelector('[data-act=feed]').click()");const before=await p("JSON.parse(localStorage.getItem('rg-pet-v1'))");assert.ok(before.food>95);g.reload();await until(()=>p("!!window.RGPet&&document.querySelectorAll('#stats meter').length===4"));assert.equal(await p("JSON.parse(localStorage.getItem('rg-pet-v1')).born"),before.born);
 await p("document.querySelector('#library').click()");assert.equal(await p("document.querySelectorAll('#systems article').length"),31);assert.ok(await p("document.querySelector('#systems').textContent.includes('Xbox Series')"));
 const count=await run("document.querySelectorAll('#vues > *').length");await run("document.querySelector('#bGamer').click()");assert.equal(await run("document.querySelectorAll('#vues > *').length"),count);
-console.log('RW_GAMER_UI '+JSON.stringify({platforms:31,canvasRendered:true,keyboardMovesSprite:true,pauseWorks:true,petReloadPersistence:true,reusesTab:true,noNodeBridge:true,saveReload:true,simulatedGamepad:true,originalStarsGame:true,externalNetworkDenied:true}));clearTimeout(watchdog);app.exit(0)})().catch(e=>{console.error(e);clearTimeout(watchdog);app.exit(1)});
+console.log('RW_GAMER_UI '+JSON.stringify({platforms:31,canvasRendered:true,keyboardMovesSprite:true,pauseWorks:true,petReloadPersistence:true,reusesTab:true,noNodeBridge:true,saveReload:true,simulatedGamepad:true,originalStarsGame:true,externalNetworkDenied:true,fullscreen:true}));clearTimeout(watchdog);app.exit(0)})().catch(e=>{console.error(e);clearTimeout(watchdog);app.exit(1)});
