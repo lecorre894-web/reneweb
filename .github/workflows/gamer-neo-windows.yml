@@ -56,8 +56,13 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/rg-neo/01-helloworld"
           export SDL_AUDIODRIVER=dummy
-          make gngeo > "$RUNNER_TEMP/neo-native.log" 2>&1 &
-          trap 'kill $! 2>/dev/null || true' EXIT
+          # Match the software-blitter options used by the optional browser launcher.
+          export SDL_VIDEODRIVER=windows
+          ngdevkit-gngeo -b soft --scale 3 --system home -i build/rom -d build/rom/gngeo_data.zip 01_helloworld > "$RUNNER_TEMP/neo-native.log" 2>&1 &
+          pid=$!
+          trap 'cat "$RUNNER_TEMP/neo-native.log" || true; kill "$pid" 2>/dev/null || true' EXIT
+          sleep 2
+          if ! kill -0 "$pid" 2>/dev/null; then cat "$RUNNER_TEMP/neo-native.log"; exit 1; fi
           powershell.exe -NoProfile -File "$(cygpath -w "$GITHUB_WORKSPACE/gamer/neo-windows.ps1")" -Out "$(cygpath -w "$GITHUB_WORKSPACE/gamer/proofs")"
           cat "$RUNNER_TEMP/neo-native.log"
       - uses: actions/upload-artifact@v4
