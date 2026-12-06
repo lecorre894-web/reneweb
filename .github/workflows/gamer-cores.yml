@@ -1,0 +1,24 @@
+name: René Gamer upstream core installation and ROM tests
+on:
+  push:
+    branches: ['feature/rene-gamer']
+    paths: ['.github/workflows/gamer-cores.yml','gamer/install-cores.mjs','gamer/make-diagnostics.mjs','gamer/core-browser-test.mjs','gamer/play.js']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node gamer/install-cores.mjs
+      - run: node gamer/make-diagnostics.mjs
+      - run: npm install --prefix .gamer-install --ignore-scripts --no-audit playwright@1.58.2 pngjs@7.0.0
+      - run: .gamer-install/node_modules/.bin/playwright install chromium
+      - run: node gamer/core-browser-test.mjs
