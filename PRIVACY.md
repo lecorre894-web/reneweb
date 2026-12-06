@@ -28,3 +28,7 @@ René Web se désinstalle depuis Paramètres Windows → Applications.
 
 ---
 *English summary: René Web collects no personal data and has no telemetry. It automatically contacts GitHub (update checks), iptv-org, radio-browser.info and flagcdn.com (public channel, radio and flag lists). All of this can be turned off with the "Zone sensible" mode.*
+
+
+## René Connect (candidate 8.9.0)
+Connect est facultatif. Le lanceur conserve localement les adresses des serveurs de confiance et interroge leur disponibilité sur demande ou à l'ouverture d'un salon. Le serveur choisi reçoit l'adresse IP et les messages de signalisation nécessaires à WebRTC. Texte, audio, vidéo et documents sont transmis aux participants par WebRTC (éventuellement via un relais si configuré). Le serveur conserve le nom des groupes permanents et les empreintes des secrets; le navigateur conserve les liens et clés organisateur localement. Les invitations sont privées; ne les communiquez qu'aux personnes souhaitées. Le microphone, la caméra et le partage d'écran requièrent une action explicite. La vocalisation utilise une voix locale si disponible. Les messages en attente sont volatils. Les invitations par e-mail sont préparées localement; l'envoi est effectué par l'utilisateur dans sa messagerie. Aucun serveur public n'est inclus dans cette version candidate. Les politiques de l'hébergeur choisi s'appliquent également.

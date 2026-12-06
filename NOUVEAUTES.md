@@ -1,3 +1,11 @@
+## René Web 8.9.0 — candidate Connect
+- Connect intégré au navigateur : appels privés, conférences et télétravail (4 participants par salon), avatars et mode discret.
+- Invitations par e-mail avec lien Microsoft Store et lien de groupe; groupes privés permanents avec organisateur présent.
+- Registre de dix serveurs gratuits confirmés manuellement, vérification de disponibilité et choix du serveur des nouveaux salons.
+- Aucun serveur public préconfiguré ni déployé. Le logiciel nécessite une instance HTTPS de confiance pour fonctionner à distance. Pas de basculement des groupes existants.
+- Base publique 8.7.0; modules Gaming expérimentaux 8.8.x non intégrés à cette candidate. Les branches Gaming sont conservées.
+- Paquets de test EXE et APPX, pas de publication automatique. Identité Store inchangée.
+
 ## René Web 8.7.0 — candidat
 - Onglet Images : galerie, recherche par mots-clés dans l’index WordBook (355 références) et Wikimedia Commons.
 - Onglet Shopping : recherche vers boutiques et comparateurs dans dix marchés, sans affiliation ajoutée.

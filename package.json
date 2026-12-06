@@ -1,7 +1,7 @@
 {
   "name": "rene-web",
-  "version": "8.7.0",
-  "description": "René Web — navigateur Windows gratuit : Web, TV, radio, YouTube, WordBook, Images et Shopping",
+  "version": "8.9.0",
+  "description": "René Web — navigateur Windows gratuit avec Connect, Web, TV, radio, WordBook, Images et Shopping",
   "main": "main.js",
   "productName": "René Web",
   "license": "MIT",
@@ -39,7 +39,9 @@
       "!test-images*.cjs",
       "!test-shopping.cjs",
       "!dist-store/**",
-      "!cloud/**"
+      "!cloud/**",
+      "!connect/**",
+      "!**/configure-store.cjs"
     ],
     "win": {
       "target": "nsis",
