@@ -1,0 +1,342 @@
+[
+  {
+    "id": "atari2600",
+    "name": "Atari 2600",
+    "year": "1977",
+    "search": "Atari 2600",
+    "extensions": [
+      "a26"
+    ],
+    "engineRepo": "libretro/stella2014-libretro"
+  },
+  {
+    "id": "nes",
+    "name": "NES / Famicom",
+    "year": "1983",
+    "search": "NES Famicom",
+    "extensions": [
+      "nes"
+    ],
+    "engineRepo": "libretro/libretro-fceumm"
+  },
+  {
+    "id": "gb",
+    "name": "Game Boy / Color",
+    "year": "1989",
+    "search": "Game Boy",
+    "extensions": [
+      "gb",
+      "gbc"
+    ],
+    "engineRepo": "libretro/gambatte-libretro"
+  },
+  {
+    "id": "neogeo",
+    "name": "Neo Geo AES / MVS",
+    "year": "1990",
+    "search": "Neo Geo",
+    "extensions": [
+      "neo"
+    ],
+    "engineRepo": "libretro/geolith-libretro"
+  },
+  {
+    "id": "snes",
+    "name": "Super Nintendo",
+    "year": "1990",
+    "search": "SNES",
+    "extensions": [
+      "sfc",
+      "smc"
+    ],
+    "engineRepo": "libretro/snes9x"
+  },
+  {
+    "id": "megadrive",
+    "name": "Mega Drive / Genesis",
+    "year": "1988",
+    "search": "Sega Genesis",
+    "extensions": [
+      "md",
+      "gen"
+    ],
+    "engineRepo": "libretro/Genesis-Plus-GX"
+  },
+  {
+    "id": "gba",
+    "name": "Game Boy Advance",
+    "year": "2001",
+    "search": "Game Boy Advance",
+    "extensions": [
+      "gba"
+    ],
+    "engineRepo": "mgba-emu/mgba"
+  },
+  {
+    "id": "atari7800",
+    "name": "Atari 7800",
+    "year": "1986",
+    "search": "Atari 7800",
+    "extensions": [
+      "a78"
+    ],
+    "engineRepo": "libretro/prosystem-libretro"
+  },
+  {
+    "id": "lynx",
+    "name": "Atari Lynx",
+    "year": "1989",
+    "search": "Atari Lynx",
+    "extensions": [
+      "lnx"
+    ],
+    "engineRepo": "libretro/libretro-handy"
+  },
+  {
+    "id": "ngp",
+    "name": "Neo Geo Pocket / Color",
+    "year": "1998",
+    "search": "Neo Geo Pocket",
+    "extensions": [
+      "ngp",
+      "ngc"
+    ],
+    "engineRepo": "libretro/beetle-ngp-libretro"
+  },
+  {
+    "id": "arcade",
+    "name": "Arcade",
+    "year": "1980+",
+    "search": "arcade homebrew",
+    "extensions": [
+      "zip"
+    ],
+    "engineRepo": "finalburnneo/FBNeo"
+  },
+  {
+    "id": "c64",
+    "name": "Commodore 64",
+    "year": "1982",
+    "search": "Commodore 64",
+    "extensions": [
+      "prg",
+      "d64",
+      "t64"
+    ],
+    "engineRepo": "libretro/vice-libretro"
+  },
+  {
+    "id": "psx",
+    "name": "PlayStation",
+    "year": "1994",
+    "search": "PS1 PlayStation",
+    "extensions": [
+      "exe",
+      "ps-exe",
+      "cue",
+      "chd",
+      "iso"
+    ],
+    "engineRepo": "libretro/pcsx_rearmed"
+  },
+  {
+    "id": "amiga",
+    "name": "Amiga",
+    "year": "1985",
+    "search": "Amiga",
+    "extensions": [
+      "adf",
+      "hdf"
+    ],
+    "engineRepo": "libretro/libretro-uae"
+  },
+  {
+    "id": "mastersystem",
+    "name": "Master System / Game Gear",
+    "year": "1985",
+    "search": "Sega Master System Game Gear",
+    "extensions": [
+      "sms",
+      "gg"
+    ],
+    "engineRepo": "libretro/Genesis-Plus-GX"
+  },
+  {
+    "id": "dos",
+    "name": "PC DOS",
+    "year": "1981+",
+    "search": "DOS game",
+    "extensions": [
+      "zip"
+    ],
+    "engineRepo": "libretro/dosbox-pure"
+  },
+  {
+    "id": "atari5200",
+    "name": "Atari 5200",
+    "year": "1982",
+    "search": "Atari 5200",
+    "extensions": [
+      "a52"
+    ],
+    "engineRepo": "libretro/a5200"
+  },
+  {
+    "id": "zxspectrum",
+    "name": "ZX Spectrum",
+    "year": "1982",
+    "search": "ZX Spectrum",
+    "extensions": [
+      "tap",
+      "tzx"
+    ],
+    "engineRepo": "libretro/fuse-libretro"
+  },
+  {
+    "id": "cpc",
+    "name": "Amstrad CPC",
+    "year": "1984",
+    "search": "Amstrad CPC",
+    "extensions": [
+      "dsk"
+    ],
+    "engineRepo": "libretro/libretro-cap32"
+  },
+  {
+    "id": "atarist",
+    "name": "Atari ST",
+    "year": "1985",
+    "search": "Atari ST",
+    "extensions": [
+      "st",
+      "msa"
+    ],
+    "engineRepo": "libretro/hatari"
+  },
+  {
+    "id": "msx",
+    "name": "MSX",
+    "year": "1983",
+    "search": "MSX",
+    "extensions": [
+      "rom",
+      "dsk"
+    ],
+    "engineRepo": "libretro/blueMSX-libretro"
+  },
+  {
+    "id": "psp",
+    "name": "PlayStation Portable",
+    "year": "2004",
+    "search": "PSP",
+    "extensions": [
+      "pbp",
+      "iso",
+      "cso"
+    ],
+    "engineRepo": "hrydgard/ppsspp"
+  },
+  {
+    "id": "ps2",
+    "name": "PlayStation 2",
+    "year": "2000",
+    "search": "PS2",
+    "extensions": [
+      "elf",
+      "iso",
+      "chd"
+    ],
+    "engineRepo": "PCSX2/pcsx2"
+  },
+  {
+    "id": "ps3",
+    "name": "PlayStation 3",
+    "year": "2006",
+    "search": "PS3",
+    "extensions": [
+      "elf",
+      "self",
+      "pkg"
+    ],
+    "engineRepo": "RPCS3/rpcs3"
+  },
+  {
+    "id": "ps4",
+    "name": "PlayStation 4",
+    "year": "2013",
+    "search": "PS4",
+    "extensions": [
+      "elf",
+      "self",
+      "pkg"
+    ],
+    "engineRepo": "shadps4-emu/shadPS4"
+  },
+  {
+    "id": "ps5",
+    "name": "PlayStation 5",
+    "year": "2020",
+    "search": "PS5",
+    "extensions": [
+      "elf",
+      "self",
+      "pkg"
+    ],
+    "engineRepo": null
+  },
+  {
+    "id": "vita",
+    "name": "PlayStation Vita",
+    "year": "2011",
+    "search": "PS Vita",
+    "extensions": [
+      "vpk",
+      "elf"
+    ],
+    "engineRepo": "Vita3K/Vita3K"
+  },
+  {
+    "id": "xbox",
+    "name": "Xbox",
+    "year": "2001",
+    "search": "original Xbox",
+    "extensions": [
+      "xbe",
+      "iso"
+    ],
+    "engineRepo": "xemu-project/xemu"
+  },
+  {
+    "id": "xbox360",
+    "name": "Xbox 360",
+    "year": "2005",
+    "search": "Xbox 360",
+    "extensions": [
+      "xex",
+      "iso"
+    ],
+    "engineRepo": "xenia-project/xenia"
+  },
+  {
+    "id": "xboxone",
+    "name": "Xbox One",
+    "year": "2013",
+    "search": "Xbox One",
+    "extensions": [
+      "appx",
+      "msix"
+    ],
+    "engineRepo": null
+  },
+  {
+    "id": "xboxseries",
+    "name": "Xbox Series X / S",
+    "year": "2020",
+    "search": "Xbox Series",
+    "extensions": [
+      "appx",
+      "msix"
+    ],
+    "engineRepo": null
+  }
+]

@@ -44,7 +44,7 @@ jobs:
           python3 gamer/research/geolith-abi.py "$PWD/geolith-upstream/libretro/geolith_libretro.so"
           sha256sum geolith-upstream/libretro/geolith_libretro.so
       - name: Install Windows cross compiler
-        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64
+        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 libz-mingw-w64-dev
       - name: Compile Windows x64 DLL
         run: |
           make -C geolith-upstream/libretro clean

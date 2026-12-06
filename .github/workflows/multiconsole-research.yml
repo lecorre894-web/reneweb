@@ -1,0 +1,33 @@
+name: René Gamer all 31 systems bulk research
+on:
+  push:
+    branches: ['research/rene-gamer-roms']
+    paths: ['gamer/research/multiconsole*','.github/workflows/multiconsole-research.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: [0,1,2,3,4,5]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node gamer/research/multiconsole.mjs ${{ matrix.group }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Rene-Gamer-multiconsole-group-${{ matrix.group }}
+          path: multi-research-report/
+          if-no-files-found: error
