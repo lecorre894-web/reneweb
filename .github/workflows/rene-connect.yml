@@ -2,7 +2,7 @@ name: René Connect Aura design and communication
 on:
   push:
     branches: ['feature/rene-connect']
-    paths: ['connect/**','.github/workflows/rene-connect.yml']
+    paths: ['connect/**','rw-connect*.cjs','connect-launcher.*','.github/workflows/rene-connect.yml']
   workflow_dispatch:
 permissions:
   contents: read

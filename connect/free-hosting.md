@@ -29,3 +29,6 @@ Ne pas activer les groupes permanents en production sur un disque éphémère. L
 
 ## Validation avant diffusion
 GET /health, connexion WSS, deux réseaux externes, création/réouverture après redémarrage, invitation par e-mail, test Windows, contrôle du tableau des quotas. Aucun déploiement public effectué.
+
+## Registre natif multiserveur
+Le lanceur Connect accepte jusqu'à dix origines HTTPS administrées et explicitement confirmées gratuites. Vérification /health sans redirection ; choix du premier serveur disponible pour les nouveaux salons. Les liens privés ne sont jamais reroutés et restent associés à leur origine. La déclaration de gratuité est une confirmation humaine, pas un contrôle de facture. Les anciennes configurations mono-serveur doivent être ressaisies afin de confirmer la gratuité. Aucune adresse publique n'est préremplie.
