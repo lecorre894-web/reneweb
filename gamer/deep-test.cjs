@@ -28,3 +28,5 @@ assert.ok(star.pixels.some(Boolean));const snap=JSON.parse(JSON.stringify(state.
 assert.deepEqual([...state.pad({axes:[.8,-.9],buttons:[]})].sort(),[2,6]);assert.deepEqual([...state.pad({connected:false,axes:[.8,-.9]})],[]);
 for(let frame=0;frame<100;frame++){for(let i=0;i<10;i++)star.step();star.tick()}
 assert.ok(star.pixels.some(Boolean));console.log('RG_STATE_GAME_PASS '+JSON.stringify({saveRoundtrip:true,invalidStatesRejected:3,gamepadMapping:true,starsGame:true}));
+
+const neo=require('./neo-launch.cjs');assert.deepEqual(neo.args('/tmp/game.zip','/tmp/gngeo_data.zip').slice(-2),['/tmp/gngeo_data.zip','game']);assert.throws(()=>neo.args('/tmp/-bad.zip','/tmp/gngeo_data.zip'));assert.throws(()=>neo.args('/tmp/game.zip','/tmp/other.zip'));console.log('RG_NEO_ARGS_PASS');
