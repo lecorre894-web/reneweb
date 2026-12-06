@@ -20,5 +20,5 @@ for(const [name,color] of [['green',0x0200ff00],['magenta',0x02ff00ff]]){
 // Deliberately incomplete, synthetic archive: never masquerade as an actual cartridge.
 // A valid Neo Geo BIOS and exact ROM set are absent; test failure reporting only.
 await writeFile(dir+'/rg-invalid-neo.txt','René Gamer negative test: no BIOS, no commercial ROM, not a game.\n');
-execFileSync('zip',['-j',dir+'/rg-invalid-neo.zip',dir+'/rg-invalid-neo.txt']);
+if(process.platform!=='win32')execFileSync('zip',['-j',dir+'/rg-invalid-neo.zip',dir+'/rg-invalid-neo.txt']);
 console.log('RG_ADVANCED_FIXTURES '+JSON.stringify({psx:2,bytesPerExe:4096,neo:'synthetic invalid archive, no game or BIOS'}));
