@@ -31,7 +31,7 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run branding
       - run: node --test test-progress.cjs
-      - name: Real Windows catalogue and download UI gate
+      - name: Real Windows catalogue and download UI gate (normal and reduced motion)
         run: npx electron test-progress-electron.cjs
       - uses: actions/upload-artifact@v4
         if: always()
