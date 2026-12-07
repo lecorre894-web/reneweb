@@ -128,8 +128,8 @@ function cheminLibre(nom){const dir=app.getPath('downloads'),ext=path.extname(no
 const nouveau=(url,nom)=>{const d={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),url,nom:nomPropre(nom),chemin:'',moteur:'idm',total:0,recu:0,v:0,eta:0,etat:'attente',reprise:false,segs:null,ncx:0,err:'',t0:Date.now()};DL.unshift(d);return d};
 const recuDe=d=>d.segs?d.segs.reduce((a,s)=>a+Math.max(0,Math.min(s.p,s.e<0?s.p:s.e+1)-s.s),0):d.recu;
 setInterval(()=>{let act=false;for(const d of DL){if(d.etat!=='encours')continue;act=true;const r=d.moteur==='natif'?d.recu:recuDe(d);const now=Date.now(),dt=(now-(d._t||now))/1000;
- if(dt>0){const inst=(r-(d._r||0))/dt;d.v=d.v?d.v*.7+inst*.3:inst}d._t=now;d._r=r;d.recu=r;d.eta=d.total&&d.v>1?Math.round((d.total-r)/d.v):0;d.ncx=d.moteur==='natif'?1:(RUN.get(d.id)?.ctl.size||0)}if(act)pousse(true)},700);
-async function lance(d,ses){ses=ses||SESS.get(d.id)||session.defaultSession;SESS.set(d.id,ses);const r={ctl:new Set(),stop:false};RUN.set(d.id,r);d.etat='encours';d.err='';d._t=0;d._r=recuDe(d);pousse(1);
+ if(dt>0){const delta=Math.max(0,r-(d._r||0));if(delta>0)d._lastBytes=now;const inst=delta/dt;d.v=d.v?d.v*.7+inst*.3:inst;if(now-(d._lastBytes||d.t0||now)>4000)d.v=0}d._t=now;d._r=r;d.recu=r;d.eta=d.total&&d.v>1?Math.round((d.total-r)/d.v):0;d.ncx=d.moteur==='natif'?1:(RUN.get(d.id)?.ctl.size||0)}if(act)pousse(true)},700);
+async function lance(d,ses){ses=ses||SESS.get(d.id)||session.defaultSession;SESS.set(d.id,ses);const r={ctl:new Set(),stop:false};RUN.set(d.id,r);d.etat='encours';d.err='';d._t=0;d._lastBytes=Date.now();d.v=0;d.eta=0;d._r=recuDe(d);pousse(1);
  const H=()=>({'Accept-Encoding':'identity'});let fh=null;
  try{if(!d.segs){const c=new AbortController();r.ctl.add(c);const rep=await ses.fetch(d.url,{headers:{...H(),Range:'bytes=0-0'},credentials:'include',signal:c.signal});
    if(!rep.ok)throw new Error('HTTP '+rep.status);const cr=rep.headers.get('content-range');d.reprise=rep.status===206&&/\/\d+/.test(cr||'');d.total=d.reprise?+cr.split('/')[1]:+(rep.headers.get('content-length')||0);

@@ -1,0 +1,19 @@
+name: René Web compact progress
+on:
+  push:
+    branches: ['feature/rene-connect']
+    paths: ['rw-progress.*','test-progress.cjs','webtv.html','index.html','main.js','.github/workflows/progress.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check main.js && node --test test-progress.cjs
