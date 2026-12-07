@@ -1,3 +1,7 @@
+## Extension télécommande — non publiée
+- Deux boutons ajoutés sans refonte : RENÉ WEB ON/OFF (veille/rouverture de la fenêtre, processus maintenu) et MÉDIAS EN COURS (miniature de la vidéo visible). OFF suspend les lecteurs des onglets non privés; il ne ferme pas Windows ni le processus et ne coupe pas les téléchargements. ON restaure la fenêtre, sans reprise automatique.
+- Autres vidéos HTML5 : lecture du titre et état de l'élément vidéo visible; aperçu JPEG depuis les pixels vidéo uniquement si le navigateur l'autorise. Pas de contournement DRM ni de capture d'autres sites privés. Une miniature du lecteur actif à la fois. Validation spécifique en cours.
+
 ## René Web 8.9.2 — candidate télécommande mini-écran à la demande
 - Design d'origine conservé : mêmes commandes, molette, thèmes et disposition. Seul un bouton « EN COURS » est ajouté en bas. Le panneau est replié par défaut; sa fermeture arrête l'aperçu.
 - Média visible sur le PC affiché indépendamment du choix en attente sur la télécommande. Titre, état de lecture, temps du clip YouTube si connu; radio en mode audio.
