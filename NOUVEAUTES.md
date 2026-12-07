@@ -1,4 +1,5 @@
-## Prochain candidat — télécommande mini-écran
+## Prochain candidat — télécommande mini-écran à la demande
+- Design d'origine conservé : mêmes commandes, molette, thèmes et disposition. Seul un bouton « EN COURS » est ajouté en bas. Le panneau est replié par défaut; sa fermeture arrête l'aperçu.
 - Média visible sur le PC affiché indépendamment du choix en attente sur la télécommande. Titre, état de lecture, temps du clip YouTube si connu; radio en mode audio.
 - Aperçu vidéo facultatif, sans son, limité au rectangle du lecteur sur l'onglet actif non privé, réseau local et code d'appairage existants. Une image JPEG environ par seconde, maximum 480 px de large; pas de capture de bureau ni de redistribution de flux. Pas d'aperçu si le lecteur est indisponible ou protégé. Wi-Fi de confiance uniquement (HTTP local existant).
 - Non publié; validation Windows requise.

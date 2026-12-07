@@ -80,9 +80,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .glass.b,.glass#bMute{border:1px solid rgba(255,255,255,.18)}
 
 /* Mini-écran synchronisé avec le PC, sans masquer les commandes. */
-#app{padding-bottom:max(18px,env(safe-area-inset-bottom))}
-#app>*{flex-shrink:0}
-#nowPanel{padding:12px;display:grid;gap:8px;min-width:0}
+#nowPanel{padding:12px;display:grid;gap:8px;min-width:0;flex-shrink:0}
+#nowPanel[hidden]{display:none!important}
+#bNow{flex-shrink:0;height:40px;flex-direction:row;gap:8px}
+#bNow i{font-size:16px}
 #nowPanel .nh{display:flex;align-items:center;justify-content:space-between;font-size:10px;letter-spacing:1.6px;color:#c5cbe0;gap:8px}
 #nowStatus{color:var(--a);letter-spacing:0;font-size:11px;text-align:right}
 #nowScreen{aspect-ratio:16/9;position:relative;background:radial-gradient(ellipse at center,#1a2340,#05060c);border-radius:13px;overflow:hidden;display:flex;justify-content:center;align-items:center}
@@ -112,7 +113,8 @@ button{font:inherit;color:inherit;cursor:pointer}
  <button id="bFs">⛶ PLEIN ÉCRAN</button>
  <div id="pl"><div class="h"><span>▶ PLAYLIST · GLISSE ⟷</span><span id="pln">0 TITRE</span></div><div id="strip"></div></div>
  <div class="theme" id="theme">THÈME</div>
- <section class="glass" id="nowPanel" aria-label="Média en cours sur le PC">
+ <button class="glass b" id="bNow" aria-controls="nowPanel" aria-expanded="false"><i>▣</i>EN COURS</button>
+ <section class="glass" id="nowPanel" aria-label="Média en cours sur le PC" hidden>
   <div class="nh"><span>EN COURS SUR LE PC</span><span id="nowStatus" role="status">En attente</span></div>
   <div id="nowScreen"><img id="nowFrame" alt="Aperçu du lecteur sur le PC"><div id="nowPlaceholder"><span id="nowIcon" aria-hidden="true">▣</span><span id="nowHint">Aucun média en cours</span></div></div>
   <div id="nowTitle">René Web</div><div id="nowDetail">Télévision · Radio · YouTube</div>
@@ -173,7 +175,8 @@ function renderNow(m,connected=true){if(nowMedia?.id!==m?.id||!m?.preview||!conn
  $('#nowStatus').textContent=connected?(s[m?.status]||'En attente'):'Déconnecté';$('#nowTitle').textContent=m?.title||'René Web';$('#nowDetail').textContent=m?.detail||'Télévision · Radio · YouTube';$('#nowIcon').textContent=m?.kind==='radio'?'♫':m?.kind==='yt'?'▶':'▣';
  $('#nowHint').textContent=!connected?'PC injoignable':!m?'Aucun média visible sur le PC':m.kind==='radio'?'Radio · écoute sur le PC':m.status==='ad'?'Aperçu suspendu pendant la publicité':!m.preview?'Image indisponible':previewOn?'Aperçu du lecteur…':'Activer l’aperçu pour afficher l’image';
  $('#nowToggle').disabled=!m?.preview;$('#nowToggle').hidden=m?.kind==='radio';$('#nowToggle').textContent=previewOn?'■ Désactiver l’aperçu vidéo':'▶ Activer l’aperçu vidéo';$('#nowToggle').setAttribute('aria-pressed',String(previewOn));const time=m?.kind==='yt'&&Number.isFinite(m.duration)&&m.duration>0&&Number.isFinite(m.time);$('#nowTime').hidden=!time;$('#nowElapsed').textContent=time?mmss(m.time):'';$('#nowDuration').textContent=time?mmss(m.duration):'';}
-async function frameTick(){if(!previewOn||!nowMedia?.preview||previewPending||document.hidden)return;const id=nowMedia.id,seq=previewSeq;previewPending=true;const c=new AbortController();previewAbort=c;const timer=setTimeout(()=>c.abort(),3500);try{const r=await fetch('/apercu?k='+encodeURIComponent(K)+'&id='+encodeURIComponent(id),{cache:'no-store',signal:c.signal});if(seq!==previewSeq||!previewOn||nowMedia?.id!==id)return;if(r.status===429)return;if(!r.ok||r.status===204||!r.headers.get('Content-Type')?.startsWith('image/jpeg')){clearFrame();return}const blob=await r.blob();if(seq!==previewSeq||!previewOn||nowMedia?.id!==id)return;const u=URL.createObjectURL(blob);if(previewURL)URL.revokeObjectURL(previewURL);previewURL=u;$('#nowFrame').src=u;$('#nowScreen').classList.add('show')}catch{if(seq===previewSeq)clearFrame()}finally{clearTimeout(timer);previewPending=false;previewAbort=null}}
+async function frameTick(){if($('#nowPanel').hidden||!previewOn||!nowMedia?.preview||previewPending||document.hidden)return;const id=nowMedia.id,seq=previewSeq;previewPending=true;const c=new AbortController();previewAbort=c;const timer=setTimeout(()=>c.abort(),3500);try{const r=await fetch('/apercu?k='+encodeURIComponent(K)+'&id='+encodeURIComponent(id),{cache:'no-store',signal:c.signal});if(seq!==previewSeq||!previewOn||nowMedia?.id!==id)return;if(r.status===429)return;if(!r.ok||r.status===204||!r.headers.get('Content-Type')?.startsWith('image/jpeg')){clearFrame();return}const blob=await r.blob();if(seq!==previewSeq||!previewOn||nowMedia?.id!==id)return;const u=URL.createObjectURL(blob);if(previewURL)URL.revokeObjectURL(previewURL);previewURL=u;$('#nowFrame').src=u;$('#nowScreen').classList.add('show')}catch{if(seq===previewSeq)clearFrame()}finally{clearTimeout(timer);previewPending=false;previewAbort=null}}
+$('#bNow').onclick=()=>{const panel=$('#nowPanel'),open=panel.hidden;panel.hidden=!open;$('#bNow').setAttribute('aria-expanded',String(open));$('#bNow').classList.toggle('act',open);if(!open){previewOn=false;clearFrame()}renderNow(nowMedia,!!E&&!$('#top').classList.contains('off'));if(open)panel.scrollIntoView({block:'end'})};
 $('#nowToggle').onclick=()=>{previewOn=!previewOn;if(!previewOn)clearFrame();renderNow(nowMedia,!!E);if(previewOn)frameTick()};
 setInterval(frameTick,1300);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearFrame()});
 async function poll(){if(pollBusy)return;pollBusy=true;try{E=await api('/etat');$('#top').classList.remove('off');$('#cnx').textContent=rwTr('CONNECTÉ')+' · '+(E.pc||'PC');if(E.yt&&E.yt.L){YT=E.yt.L;YI=E.yt.i}if(E.mode&&!pend&&!modeForce)mode=E.mode;rend();rendStrip();renderNow(E.now||null);frameTick()}catch(e){renderNow(null,false);$('#top').classList.add('off');$('#cnx').textContent=e.message==='code'?rwTr("CODE PÉRIMÉ · RESCANNE"):rwTr("PC INJOIGNABLE")}finally{pollBusy=false}}
