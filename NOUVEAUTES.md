@@ -1,3 +1,7 @@
+## Extension recherche télécommande — non publiée
+- TV, RADIO et YOUTUBE sélectionnent désormais la catégorie de recherche sans modifier la lecture active. La catégorie reste mémorisée; les interrogations périodiques ne la réinitialisent plus. Bouton OK, recherche au clavier, résultats YouTube avec titre, chaîne, durée et miniature, validation manuelle conservée.
+- Les résultats YouTube restent séparés de la playlist active jusqu'au choix confirmé. Le serveur associe le choix à un identifiant vidéo et à un jeton de recherche borné; les réponses périmées sont ignorées. Radio et TV filtrées avant classement.
+
 ## Extension télécommande — non publiée
 - Deux boutons ajoutés sans refonte : RENÉ WEB ON/OFF (veille/rouverture de la fenêtre, processus maintenu) et MÉDIAS EN COURS (miniature de la vidéo visible). OFF suspend les lecteurs des onglets non privés; il ne ferme pas Windows ni le processus et ne coupe pas les téléchargements. ON restaure la fenêtre, sans reprise automatique.
 - Autres vidéos HTML5 : lecture du titre et état de l'élément vidéo visible; aperçu JPEG depuis les pixels vidéo uniquement si le navigateur l'autorise. Pas de contournement DRM ni de capture d'autres sites privés. Une miniature du lecteur actif à la fois. Validation spécifique en cours.
