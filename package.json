@@ -45,7 +45,8 @@
       "!test-progress*.cjs",
       "!progress-proofs/**",
       "!test-remote-preview*.cjs",
-      "!remote-preview-proofs/**"
+      "!remote-preview-proofs/**",
+      "!test-discography*.cjs"
     ],
     "win": {
       "target": "nsis",

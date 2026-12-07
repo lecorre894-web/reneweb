@@ -39,8 +39,8 @@ jobs:
           name: Rene-Web-8.9.2-progress-proof
           path: progress-proofs/
           if-no-files-found: warn
-      - run: node --test test-remote-preview.cjs
-      - name: Real Windows remote preview and original-layout button gate
+      - run: node --test test-remote-preview.cjs test-discography.cjs
+      - name: Real Windows original remote, power, media, independent search and album UI gate
         run: npx electron test-remote-preview-electron.cjs
       - uses: actions/upload-artifact@v4
         if: always()

@@ -1,3 +1,9 @@
+## René Web 8.9.2 — candidate complète du 7 décembre 2026
+- Télécommande originale conservée, boutons ON/OFF (veille et réouverture), MÉDIAS EN COURS et ARTISTES & ALBUMS. Recherche TV, radio et YouTube indépendante de la lecture, sélection stable, miniatures et navigation discographique.
+- Audit Windows réussi au commit b8bdb26 : veille, appairage, aperçu TV, recherche par catégorie et parcours artiste/album/piste sur données contrôlées. Audit MusicBrainz réel réussi : 24 références Rockin’ Squat, 18 pistes du volume 2 des Confessions, dont Illuminazi 666.
+- Recherche YouTube réelle réussie, mais lecture effective du clip non confirmée (délai dépassé lors de l'essai réel). Autres vidéos HTML5 et téléphone physique non validés spécifiquement. Catalogue et disponibilité des médias dépendent des services tiers. Aucun serveur public Connect inclus.
+- Compilation des packages EXE et APPX après réexécution des audits Windows. Pas de publication automatique.
+
 ## Discographie musicale — non publiée
 - Bouton ARTISTES & ALBUMS dans le style original. Recherche MusicBrainz, sélection de l'artiste, albums/EP/singles paginés (50 par page), pochettes Cover Art Archive si disponibles, titres des pistes de l'édition choisie et recherche YouTube de l'album ou du morceau. Catalogue dépendant des données publiques, pas de garantie d'exhaustivité ni de lecture.
 
