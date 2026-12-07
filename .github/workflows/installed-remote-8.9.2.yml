@@ -1,0 +1,91 @@
+name: René Web 8.9.2 installed binaries public media gate
+on:
+  push:
+    branches: ['feature/rene-connect']
+    paths: ['.github/workflows/installed-remote-8.9.2.yml', 'test-installed-remote.cjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  installed:
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: [EXE, Microsoft-Store]
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: Rene-Web-8.9.2-${{ matrix.edition }}
+          run-id: 47832336399
+          github-token: ${{ github.token }}
+          path: candidate
+      - run: npm install --no-save --ignore-scripts --no-audit playwright
+      - run: npx playwright install chromium
+      - name: Install original NSIS artifact
+        if: matrix.edition == 'EXE'
+        shell: pwsh
+        run: |
+          $exe=Get-ChildItem candidate -Recurse -Filter Rene-Web-Setup-8.9.2.exe | Select-Object -First 1
+          if (!$exe) { throw 'Missing original EXE' }
+          Get-FileHash $exe.FullName -Algorithm SHA256
+          $p=Start-Process -FilePath $exe.FullName -ArgumentList '/S','/D=C:\rw892' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Installer exit $($p.ExitCode)" }
+          $app=Get-ChildItem C:\rw892 -Filter *.exe | Where-Object { $_.Name -notmatch 'uninstall' } | Select-Object -First 1
+          if (!$app -or !(Test-Path C:\rw892\resources\app.asar)) { throw 'Installed app not found' }
+          "RW_INSTALLED_EXE=$($app.FullName)" >> $env:GITHUB_ENV
+      - name: Install APPX test copy with temporary runner certificate
+        if: matrix.edition == 'Microsoft-Store'
+        shell: pwsh
+        run: |
+          $file=Get-ChildItem candidate -Recurse -Filter *.appx | Select-Object -First 1
+          if (!$file) { throw 'Missing APPX' }
+          Get-FileHash $file.FullName -Algorithm SHA256
+          Copy-Item $file.FullName C:\rw892-test.appx
+          $cert=New-SelfSignedCertificate -Type Custom -Subject 'CN=35405835-B143-478A-976E-570D9CAA4945' -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3','2.5.29.19={text}')
+          Export-Certificate -Cert $cert -FilePath C:\rw892-test.cer | Out-Null
+          Import-Certificate -FilePath C:\rw892-test.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          $sign=Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Filter signtool.exe -Recurse | Where-Object { $_.Directory.Name -eq 'x64' } | Sort-Object FullName -Descending | Select-Object -First 1
+          if (!$sign) { throw 'SignTool missing' }
+          & $sign.FullName sign /fd SHA256 /sha1 $cert.Thumbprint C:\rw892-test.appx
+          if ($LASTEXITCODE -ne 0) { throw 'Test signing failed' }
+          Add-AppxPackage -Path C:\rw892-test.appx -ErrorAction Stop
+          $pkg=Get-AppxPackage -Name ReneLeCorre.RenWeb | Where-Object { $_.Version.ToString() -eq '8.9.2.0' } | Select-Object -First 1
+          if (!$pkg) { throw 'APPX install not verified' }
+          $manifest=Get-AppxPackageManifest $pkg
+          $app=$manifest.Package.Applications.Application | Select-Object -First 1
+          "RW_INSTALLED_EXE=$(Join-Path $pkg.InstallLocation $app.Executable)" >> $env:GITHUB_ENV
+          "RW_APPX_FAMILY=$($pkg.PackageFamilyName)" >> $env:GITHUB_ENV
+          "RW_APPX_ID=$($app.Id)" >> $env:GITHUB_ENV
+      - name: Start installed application and pair separate remote browser
+        shell: pwsh
+        run: |
+          Get-Process | Where-Object { $_.ProcessName -like 'Ren* Web' } | Stop-Process -Force -ErrorAction SilentlyContinue
+          $key='0123456789abcdef01234567'
+          $profile='C:\rw892-profile'
+          $dirs=@($profile,(Join-Path $env:APPDATA 'rene-web'),(Join-Path $env:APPDATA 'René Web'))
+          if ($env:RW_APPX_FAMILY) { $dirs+=@((Join-Path $env:LOCALAPPDATA "Packages\$env:RW_APPX_FAMILY\LocalCache\Roaming\rene-web"),(Join-Path $env:LOCALAPPDATA "Packages\$env:RW_APPX_FAMILY\LocalCache\Roaming\René Web")) }
+          foreach ($dir in $dirs) { New-Item -ItemType Directory -Force $dir | Out-Null; Set-Content -Encoding ascii (Join-Path $dir 'telecommande.json') ('{"k":"'+$key+'"}') }
+          $arg='--remote-debugging-port=9222 --user-data-dir=C:\rw892-profile --disable-gpu'
+          if ($env:RW_APPX_FAMILY) {
+            Invoke-CommandInDesktopPackage -PackageFamilyName $env:RW_APPX_FAMILY -AppId $env:RW_APPX_ID -Command $env:RW_INSTALLED_EXE -Args $arg
+          } else {
+            Start-Process -FilePath $env:RW_INSTALLED_EXE -ArgumentList $arg
+          }
+          "RW_PAIR_KEY=$key" >> $env:GITHUB_ENV
+      - name: Installed media playback, real search, pointer validation, pause and resume
+        run: node test-installed-remote.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: installed-remote-${{ matrix.edition }}-proof
+          path: installed-remote-proofs/
+          if-no-files-found: warn
