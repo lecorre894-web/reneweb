@@ -1,0 +1,55 @@
+name: Restore original René Web 8.9.1 EXE release
+on:
+  push:
+    branches: ['feature/rene-connect']
+    paths: ['.github/workflows/restore-original-8.9.1.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: restore-original-8.9.1
+  cancel-in-progress: false
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Rene-Web-8.9.1-EXE
+          run-id: 47787684343
+          github-token: ${{ github.token }}
+          path: original
+      - name: Verify the original installer and update metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd original
+          echo '4807af51e8e0fbd35d4f36a6ed9c628529c2d5403d26771cd4e5c822bec1a086  Rene-Web-Setup-8.9.1.exe' | sha256sum -c -
+          test -s Rene-Web-Setup-8.9.1.exe.blockmap
+          test -s latest.yml
+          python3 - <<'PY'
+          import hashlib,base64,re
+          from pathlib import Path
+          m=Path('latest.yml').read_text()
+          exe=Path('Rene-Web-Setup-8.9.1.exe')
+          assert re.search(r'^version:\s*8\.9\.1\s*$',m,re.M), 'Incorrect update version'
+          assert exe.name in m, 'Wrong update filename'
+          digest=base64.b64encode(hashlib.sha512(exe.read_bytes()).digest()).decode()
+          hashes=re.findall(r'^\s*sha512:\s*(\S+)\s*$',m,re.M)
+          assert hashes and all(h==digest for h in hashes), 'Incorrect update SHA512'
+          print('ORIGINAL_EXE_AND_UPDATE_METADATA_PASS')
+          PY
+      - name: Publish original artifacts without rebuilding or modifying main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v8.9.1 >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to overwrite.'
+            exit 1
+          fi
+          gh release create v8.9.1 original/Rene-Web-Setup-8.9.1.exe original/Rene-Web-Setup-8.9.1.exe.blockmap original/latest.yml --target 01dc9a1e56e81cb93b472838d7980682a7677935 --title 'René Web 8.9.1 — restauration de la version originale' --notes 'Installateur EXE original du build Windows 47787684343, restauré à la demande du propriétaire sans recompilation. SHA-256 vérifié. La validation multimédia complète sur toutes les sources Internet reste distincte.' --latest
+          gh release view v8.9.1 --json tagName,url,assets,isDraft,isPrerelease
