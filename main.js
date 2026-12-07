@@ -368,7 +368,7 @@ app.whenReady().then(()=>{try{if(!app.isPackaged||global.RW_ZS)return;let U;try{
  const wcDe=rx=>webContents.getAllWebContents().find(w=>{try{return !w.isDestroyed()&&rx.test(w.getURL())}catch(e){return false}});
  const tvWc=()=>wcDe(/webtv\.html/),ytWc=()=>wcDe(/^https:\/\/(www|m)\.youtube\.com\//);
  const JSTV=`window.rwTele=async(a,x)=>{try{const v=document.getElementById('lecteur'),A=window.__a,rad=!!(cur&&cur.t==='radio');const mini=c=>c&&({k:c.t+c.no,n:c.n,no:c.no,t:c.t,cc:c.cc||'',logo:c.logo||'',g:c.g||''});
-  if(a==='pret')return TV.length>0;
+  if(a==='pret')return TV.length>0||RADIO.length>0;
   if(a==='etat'){const L=cur&&cur.__L&&cur.__L.length?cur.__L:TV;const i=cur?L.indexOf(cur):-1;const V=[];if(i>=0)for(let d=-12;d<=12;d++)V.push(mini(L[((i+d)%L.length+L.length)%L.length]));const m=rad?A:v;let vo=1;try{vo=parseFloat(localStorage.getItem('rwVol')??'1')}catch(e){}if(rad&&A)vo=A.volume;return {c:mini(cur),p:m?m.paused:true,mu:!!(m&&m.muted),vo:Math.round((isNaN(vo)?1:vo)*100),e:(document.getElementById('etat')||{}).textContent||'',V}}
   if(a==='aller'){const c=trouve(x);if(c)regarde(c);return !!c}
   if(a==='pp'){const m=rad?A:v;if(!m)return;if(m.paused)m.play().catch(()=>{});else m.pause();return}
