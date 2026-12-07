@@ -1,3 +1,7 @@
+## Correctif ergonomique télécommande — non publié
+- Les résultats ne flottent plus au-dessus des commandes : panneau dans le flux sous les commandes originales, bouton de fermeture et accès rapide. Recherche en haut intacte, commandes toujours accessibles par défilement. Sélection explicite conservée jusqu'à validation ou annulation; PLAY/PAUSE peut également valider par appui 1 seconde si la validation est activée. Sans sélection, PLAY/PAUSE contrôle le lecteur actuel.
+- Ajout de tests de clics réels et de hit-testing, y compris lecture/pause avec résultats ouverts. Pas de publication automatique.
+
 ## René Web 8.9.2 — candidate complète du 7 décembre 2026
 - Télécommande originale conservée, boutons ON/OFF (veille et réouverture), MÉDIAS EN COURS et ARTISTES & ALBUMS. Recherche TV, radio et YouTube indépendante de la lecture, sélection stable, miniatures et navigation discographique.
 - Audit Windows réussi au commit b8bdb26 : veille, appairage, aperçu TV, recherche par catégorie et parcours artiste/album/piste sur données contrôlées. Audit MusicBrainz réel réussi : 24 références Rockin’ Squat, 18 pistes du volume 2 des Confessions, dont Illuminazi 666.
