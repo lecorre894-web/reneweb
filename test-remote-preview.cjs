@@ -4,3 +4,5 @@ test('bounded player rectangle only',()=>{assert.deepEqual(p.rect({x:-10,y:15,w:
 test('remote markup and scripts parse; preview opt-in',()=>{new vm.Script(p.readMedia);const h=fs.readFileSync('telecommande.html','utf8');for(const m of h.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))new vm.Script(m[1]);assert.ok(h.includes('previewOn=false'));assert.ok(h.includes('document.hidden'));assert.ok(h.includes('id="nowPanel"'));console.log('RW_REMOTE_PREVIEW_UNIT_PASS')});
 
 test('original layout extension is closed by default and capture stops on close',()=>{const h=fs.readFileSync('telecommande.html','utf8');assert.ok(h.includes('aria-expanded="false"'));assert.ok(h.includes('aria-label="Média en cours sur le PC" hidden'));assert.ok(h.includes("if($('#nowPanel').hidden||!previewOn"));assert.ok(h.includes('if(!open){previewOn=false;clearFrame()}'));console.log('RW_REMOTE_BUTTON_UNIT_PASS')});
+
+test('localized player URL is recognized',()=>{assert.equal(p.kind('file:///D:/app/webtv.html?rwlang=en&rwcountry=US'),'tv');assert.equal(p.kind('file:///D:/app/webtv.html?rwlang=fr&rwcountry=FR'),'tv')});
