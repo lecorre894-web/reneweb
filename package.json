@@ -1,6 +1,6 @@
 {
   "name": "rene-web",
-  "version": "8.9.1",
+  "version": "8.9.2",
   "description": "René Web — navigateur Windows gratuit avec Connect, Web, TV, radio, WordBook, Images et Shopping",
   "main": "main.js",
   "productName": "René Web",
@@ -43,7 +43,9 @@
       "!connect/**",
       "!**/configure-store.cjs",
       "!test-progress*.cjs",
-      "!progress-proofs/**"
+      "!progress-proofs/**",
+      "!test-remote-preview*.cjs",
+      "!remote-preview-proofs/**"
     ],
     "win": {
       "target": "nsis",
