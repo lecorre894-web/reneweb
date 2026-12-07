@@ -2,7 +2,7 @@ name: René Web remote mini screen
 on:
   push:
     branches: ['feature/rene-connect']
-    paths: ['telecommande.html','rw-remote-preview.cjs','test-remote-preview*.cjs','.github/workflows/remote-preview.yml']
+    paths: ['telecommande.html','rw-remote-preview.cjs','rw-discography.cjs','test-discography.cjs','test-remote-preview*.cjs','.github/workflows/remote-preview.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check main.js && node --test test-remote-preview.cjs
+      - run: node --check main.js && node --test test-remote-preview.cjs test-discography.cjs
       - run: npm install --no-audit
       - run: npm run branding
       - run: npx electron test-remote-preview-electron.cjs

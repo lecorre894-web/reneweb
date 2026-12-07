@@ -425,6 +425,7 @@ app.whenReady().then(()=>{try{if(!app.isPackaged||global.RW_ZS)return;let U;try{
   if(a==='fs'){const w=await tv(true);await pause(300);return pleinEcran(w,'#bPlein',false)}
   if(['pp','mute','vol','fav'].includes(a)){const w=await tv(false);return tvJs(w,a,b.x)}return null}
  const fondBing=()=>{try{const d=path.join(app.getPath('userData'),'fonds');const L=fs.readdirSync(d).filter(n=>/^bing_.*\.jpe?g$/i.test(n)).sort().reverse();return L.length?path.join(d,L[0]):null}catch(e){return null}};
+ const discography=require('./rw-discography.cjs').create();
  const srv=http.createServer(async(req,res)=>{try{const U=new URL(req.url,'http://x');const p=U.pathname;
   if(p==='/qr'||p==='/qr/neuf'){if(!local(req))return envoie(res,403,'text/plain','interdit');if(p==='/qr/neuf'){if(req.method!=='POST')return envoie(res,405,'text/plain','');cle(true);return json(res,1)}return envoie(res,200,'text/html; charset=utf-8',pageQR())}
   if(!K||U.searchParams.get('k')!==K)return envoie(res,403,'application/json','{"err":"code"}');
@@ -432,6 +433,7 @@ app.whenReady().then(()=>{try{if(!app.isPackaged||global.RW_ZS)return;let U;try{
   if(p==='/etat')return json(res,await etat());
   if(p==='/apercu'&&req.method==='GET')return frame(req,res,U);
   if(p==='/cherche'){const category=['tv','radio'].includes(U.searchParams.get('category'))?U.searchParams.get('category'):'all';const q=String(U.searchParams.get('q')||'').trim().slice(0,200);if(!q||remoteStandby)return json(res,[]);let w=tvWc();if(!w){try{await W.webContents.executeJavaScript('window.rwTVSearch&&rwTVSearch();0')}catch{}for(let i=0;i<60&&!(w=tvWc());i++)await pause(250)}if(!w)return json(res,[]);const ready=await tv(false);const L=await tvJs(ready,'cherche',{q,category});return json(res,Array.isArray(L)?L.filter(c=>category==='all'||c.t===category):[])}
+  if(['/music/artists','/music/albums','/music/tracks'].includes(p)&&req.method==='GET'){if(remoteStandby)return json(res,{error:'René Web en veille'});try{const id=U.searchParams.get('id');const data=p.endsWith('/artists')?await discography.artists(U.searchParams.get('q')):p.endsWith('/albums')?await discography.albums(id,U.searchParams.get('offset')):await discography.tracks(id);return json(res,{data})}catch(e){return json(res,{error:'Catalogue musical indisponible — réessaie'})}}
   if(p==='/yt'){let L=[];const q=String(U.searchParams.get('q')||'').trim().slice(0,200);if(!q||remoteStandby)return json(res,{L});try{L=await ytCherche(q)}catch(e){}if(!L.length)L=await ytCache(q);const search=crypto.randomBytes(12).toString('hex');ytSearches.set(search,L);while(ytSearches.size>32)ytSearches.delete(ytSearches.keys().next().value);return json(res,{L,search})}
   if(p==='/fond'){const f=fondBing();if(!f)return envoie(res,404,'text/plain','');return envoie(res,200,'image/jpeg',fs.readFileSync(f))}
   if(p==='/power'&&req.method==='POST'){if(!preview.lan(req.socket.remoteAddress))return envoie(res,403,'text/plain','réseau privé requis');const b=await corps(req);return json(res,await remotePower(b.value))}

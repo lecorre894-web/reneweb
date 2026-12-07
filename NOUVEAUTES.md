@@ -1,3 +1,6 @@
+## Discographie musicale — non publiée
+- Bouton ARTISTES & ALBUMS dans le style original. Recherche MusicBrainz, sélection de l'artiste, albums/EP/singles paginés (50 par page), pochettes Cover Art Archive si disponibles, titres des pistes de l'édition choisie et recherche YouTube de l'album ou du morceau. Catalogue dépendant des données publiques, pas de garantie d'exhaustivité ni de lecture.
+
 ## Extension recherche télécommande — non publiée
 - TV, RADIO et YOUTUBE sélectionnent désormais la catégorie de recherche sans modifier la lecture active. La catégorie reste mémorisée; les interrogations périodiques ne la réinitialisent plus. Bouton OK, recherche au clavier, résultats YouTube avec titre, chaîne, durée et miniature, validation manuelle conservée.
 - Les résultats YouTube restent séparés de la playlist active jusqu'au choix confirmé. Le serveur associe le choix à un identifiant vidéo et à un jeton de recherche borné; les réponses périmées sont ignorées. Radio et TV filtrées avant classement.
