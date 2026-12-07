@@ -17,3 +17,12 @@ jobs:
         with:
           node-version: 22
       - run: node --check main.js && node --test test-remote-preview.cjs
+      - run: npm install --no-audit
+      - run: npm run branding
+      - run: npx electron test-remote-preview-electron.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: remote-preview-windows-proof
+          path: remote-preview-proofs/
+          if-no-files-found: warn
