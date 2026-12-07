@@ -2,7 +2,7 @@ name: René Web live discography
 on:
   push:
     branches: ['feature/rene-connect']
-    paths: ['.github/workflows/discography-live.yml']
+    paths: ['.github/workflows/discography-live.yml','rw-discography.cjs','test-discography-live.cjs']
   workflow_dispatch:
 permissions:
   contents: read
