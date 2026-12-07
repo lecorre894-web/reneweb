@@ -1,3 +1,8 @@
+## Prochain candidat — télécommande mini-écran
+- Média visible sur le PC affiché indépendamment du choix en attente sur la télécommande. Titre, état de lecture, temps du clip YouTube si connu; radio en mode audio.
+- Aperçu vidéo facultatif, sans son, limité au rectangle du lecteur sur l'onglet actif non privé, réseau local et code d'appairage existants. Une image JPEG environ par seconde, maximum 480 px de large; pas de capture de bureau ni de redistribution de flux. Pas d'aperçu si le lecteur est indisponible ou protégé. Wi-Fi de confiance uniquement (HTTP local existant).
+- Non publié; validation Windows requise.
+
 ## René Web 8.9.1 — candidate progression compacte
 - Trois points animés, pourcentage des étapes du catalogue WebTV et estimation du temps restant après deux mesures.
 - Téléchargements : remplacement de la barre par les points, le pourcentage réel des octets reçus et le délai estimé; délai indéterminé si taille ou débit inconnu.
