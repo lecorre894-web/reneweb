@@ -145,7 +145,7 @@ let VALID=LS('valid',true),autoT=null;
 const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n||12)}catch(e){}};
 const toast=(t,ms)=>{const d=$('#toast');d.textContent=t;d.classList.add('on');clearTimeout(d._t);d._t=setTimeout(()=>d.classList.remove('on'),ms||2200)};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const api=(p,b)=>fetch(p+(p.includes('?')?'&':'?')+'k='+encodeURIComponent(K),b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),signal:AbortSignal.timeout(10000)}:{cache:'no-store',signal:AbortSignal.timeout(5000)}).then(r=>{if(r.status===403)throw new Error('code');return r.json()});
+const api=(p,b)=>fetch(p+(p.includes('?')?'&':'?')+'k='+encodeURIComponent(K),b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),signal:AbortSignal.timeout(10000)}:{cache:'no-store',signal:AbortSignal.timeout(p.startsWith('/yt')||p.startsWith('/cherche')?35000:5000)}).then(r=>{if(r.status===403)throw new Error('code');return r.json()});
 const cmd=b=>api('/cmd',b).catch(e=>toast(e.message==='code'?rwTr("Code périmé : rescanne le QR code"):rwTr("PC injoignable")));
 /* thèmes */
 const TH={cosmos:{a:'#33e1ff',b:'#6a7bff',bg:'radial-gradient(ellipse at 70% 20%,#1b3a7a 0,#070b1f 55%,#02030a 100%)'},neon:{a:'#ff3df2',b:'#7b3dff',bg:'linear-gradient(180deg,#14002b 0,#2a0045 45%,#ff2e88 80%,#ffb03a 100%)'},or:{a:'#f2c14e',b:'#ff8a3d',bg:'linear-gradient(180deg,#3a1d0e 0,#a0522d 35%,#e08a4a 55%,#3b2a24 75%,#120c0a 100%)'},rouge:{a:'#ff4b5c',b:'#ff9a3d',bg:'radial-gradient(ellipse at 30% 10%,#5a0d1a 0,#1a0509 60%,#070102 100%)'},vert:{a:'#3cf08a',b:'#1fc7d4',bg:'radial-gradient(ellipse at 60% 15%,#0d4a33 0,#04170f 60%,#010604 100%)'}};
