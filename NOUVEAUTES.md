@@ -1,7 +1,7 @@
-## Prochaine mise à jour — progression compacte (non publiée)
+## René Web 8.9.1 — candidate progression compacte
 - Trois points animés, pourcentage des étapes du catalogue WebTV et estimation du temps restant après deux mesures.
 - Téléchargements : remplacement de la barre par les points, le pourcentage réel des octets reçus et le délai estimé; délai indéterminé si taille ou débit inconnu.
-- Respect du mouvement réduit, sources indisponibles signalées, animation arrêtée après traitement. Aucun changement de version ni publication automatique.
+- Respect du mouvement réduit, sources indisponibles signalées, animation arrêtée après traitement. Compilation conditionnée par un test Electron Windows; aucune publication automatique.
 
 ## René Web 8.9.0 — candidate Connect
 - Connect intégré au navigateur : appels privés, conférences et télétravail (4 participants par salon), avatars et mode discret.
