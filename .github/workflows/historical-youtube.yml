@@ -1,0 +1,56 @@
+name: René Web historical YouTube comparison
+on:
+  push:
+    branches: ['feature/rene-connect']
+    paths: ['.github/workflows/historical-youtube.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: '8.7.0'
+            ref: main
+          - version: '8.8.3'
+            ref: feature/rene-gamer-8.8.3
+          - version: '8.9.2'
+            ref: 5a2d00a19d8c8d421ee4e4e6b8d1cc204917f44a
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit
+      - run: npm run branding
+      - name: Same real search and playback test on unmodified historical application
+        shell: pwsh
+        run: |
+          @'
+          const {app,BrowserWindow,webContents}=require('electron'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict');
+          const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rw-historical-'));app.setPath('userData',dir);
+          const k='0123456789abcdef01234567';fs.writeFileSync(path.join(dir,'telecommande.json'),JSON.stringify({k}));
+          const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+          async function until(fn,ms=30000){const t=Date.now();while(Date.now()-t<ms){try{const x=await fn();if(x)return x}catch{}await sleep(250)}throw Error('Timeout')}
+          app.disableHardwareAcceleration();
+          app.on('web-contents-created',(_,w)=>{w.on('did-fail-load',(_,code,desc,url,main)=>{if(main)console.log('NAV_FAIL',code,desc,url)});w.on('did-navigate',(_,url)=>console.log('NAV',url));});
+          require('./main.js');
+          const base='http://127.0.0.1:8740',api=(p,b)=>fetch(base+p+(p.includes('?')?'&':'?')+'k='+k,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{}).then(r=>r.json());
+          const timer=setTimeout(()=>app.exit(1),165000);
+          (async()=>{await app.whenReady();await until(async()=>!!(await api('/etat')).pc);const main=await until(()=>BrowserWindow.getAllWindows().find(w=>/\/index\.html$/.test(w.webContents.getURL())));
+          console.log('BASELINE_VERSION',require('./package.json').version);
+          const r=await api('/yt?q='+encodeURIComponent("Rockin' Squat Illuminazi 666"));
+          const i=r.L.findIndex(x=>/rockin.*squat.*illuminazi.*666/i.test(x.t)&&!/live|last version|non.officiel/i.test(x.t));assert.ok(i>=0,'Exact clip absent');const v=r.L[i];console.log('BASELINE_SEARCH',JSON.stringify(v));
+          const ack=await api('/cmd',r.search?{a:'ytjoue',search:r.search,id:v.id}:{a:'ytjoue',i});assert.equal(ack,true);console.log('BASELINE_ACK',ack);
+          const sample=async()=>{const all=webContents.getAllWebContents().map(w=>({id:w.id,url:w.getURL(),type:w.getType()}));const w=webContents.getAllWebContents().find(w=>{try{return new URL(w.getURL()).searchParams.get('v')===v.id&&/youtube\.com/.test(w.getURL())}catch{return false}});let m=null;if(w)m=await w.executeJavaScript("(()=>{const v=document.querySelector('video.html5-main-video')||document.querySelector('video');return {t:v?.currentTime,p:v?.paused,r:v?.readyState,width:v?.videoWidth,ad:!!document.querySelector('.ad-showing'),error:document.querySelector('.yt-playability-error-supported-renderers')?.innerText||null}})()").catch(()=>null);return {all,m}};
+          try{const a=await until(async()=>{const s=await sample();console.log('BASELINE_SAMPLE',JSON.stringify(s));return s.m&&!s.m.p&&s.m.r>=2&&s.m.width>0&&!s.m.ad?s.m:null},45000);await sleep(2500);const b=(await sample()).m;assert.ok(b&&!b.p&&!b.ad&&b.t-a.t>=1);console.log('BASELINE_PLAYBACK_PASS',JSON.stringify({a,b}));}catch(e){console.log('BASELINE_FINAL',JSON.stringify(await sample()),JSON.stringify(await api('/etat')));throw e}
+          clearTimeout(timer);app.exit(0)})().catch(e=>{console.error(e);clearTimeout(timer);app.exit(1)});
+          '@ | Set-Content -Encoding utf8 historical-youtube.cjs
+          npx electron historical-youtube.cjs
