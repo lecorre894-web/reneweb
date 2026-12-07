@@ -1,3 +1,4 @@
+# Rebuild candidate after validated original VALIDER gauge and exclusive PLAY/PAUSE fix (bb10f258).
 name: René Web 8.9.2 candidate EXE and APPX
 on:
   push:
