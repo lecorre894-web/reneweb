@@ -1,0 +1,30 @@
+name: René Web 8.9.2 remote public TV and radio
+on:
+  push:
+    branches: ['feature/rene-connect']
+    paths: ['.github/workflows/remote-public-8.9.2.yml', 'test-remote-public-electron.cjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-media:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check test-remote-public-electron.cjs
+      - run: npm install --no-audit
+      - run: npm run branding
+      - name: Real public TV and radio through remote, playback clocks and pause resume
+        run: npx electron test-remote-public-electron.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: remote-public-windows-proof
+          path: remote-public-proofs/
+          if-no-files-found: warn
