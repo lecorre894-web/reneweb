@@ -1,5 +1,5 @@
 ## Correctif ergonomique télécommande — non publié
-- Les résultats ne flottent plus au-dessus des commandes : panneau dans le flux sous les commandes originales, bouton de fermeture et accès rapide. Recherche en haut intacte, commandes toujours accessibles par défilement. Sélection explicite conservée jusqu'à validation ou annulation; PLAY/PAUSE peut également valider par appui 1 seconde si la validation est activée. Sans sélection, PLAY/PAUSE contrôle le lecteur actuel.
+- Les résultats ne flottent plus au-dessus des commandes : panneau dans le flux sous les commandes originales, bouton de fermeture et accès rapide. Recherche en haut intacte, commandes toujours accessibles par défilement. Sélection explicite conservée jusqu'à validation ou annulation. Bouton VALIDER et jauge originale à cinq segments conservés, appui d'une seconde; relâchement anticipé annule l'appui. PLAY/PAUSE reste exclusivement une commande du lecteur actuel.
 - Ajout de tests de clics réels et de hit-testing, y compris lecture/pause avec résultats ouverts. Pas de publication automatique.
 
 ## René Web 8.9.2 — candidate complète du 7 décembre 2026
