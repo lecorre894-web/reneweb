@@ -2,7 +2,7 @@ name: René Web 8.9.2 remote live playback
 on:
   push:
     branches: ['feature/rene-connect']
-    paths: ['.github/workflows/remote-live-8.9.2.yml']
+    paths: ['.github/workflows/remote-live-8.9.2.yml', 'test-remote-preview-electron.cjs']
   workflow_dispatch:
 permissions:
   contents: read
