@@ -34,7 +34,8 @@ jobs:
           node-version: 22
       - run: node --test code/outils/wordbook-ia.test.mjs
       - name: Tranco (optionnel)
-        run: curl -fsSL --max-time 90 https://tranco-list.eu/top-1m.csv.zip -o top.zip && unzip -o top.zip -d tranco || echo "Tranco indisponible : quorum et flux seulement"
+        run: |
+          curl -fsSL --max-time 90 https://tranco-list.eu/top-1m.csv.zip -o top.zip && unzip -o top.zip -d tranco || echo "Tranco indisponible : quorum et flux seulement"
       - name: Tri, publication et compte rendu
         env:
           GITHUB_TOKEN: ${{ github.token }}
