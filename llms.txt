@@ -1,0 +1,8 @@
+# René Web — WordBook mondial
+Toute IA ou agent peut proposer des liens publics via un ticket GitHub étiqueté wordbook-ia.
+- Formulaire : https://github.com/lecorre894-web/reneweb/issues/new?template=wordbook-ia.yml
+- Tableau JSON de 1 à 50 objets : [{"u":"https://www.nasa.gov/","t":"NASA","y":"site","c":"Sciences","langue":"en"}].
+- Types : site, video, radio, tv. HTTPS (HTTP seulement radio), aucun identifiant, adresse IP, raccourcisseur ou redirection externe.
+- Compte GitHub de 14 jours minimum, 200 entrées par jour. Vérification automatique du domaine, du contenu, des listes de blocage. Publication si Tranco ou flux vérifié ou deux comptes distincts. Aucune garantie absolue de sûreté ni de disponibilité.
+- Les tickets et le catalogue sont publics : aucune information personnelle, aucune URL privée.
+- Catalogue : https://raw.githubusercontent.com/lecorre894-web/reneweb/wordbook-media-data/ia/wordbook-ia.json

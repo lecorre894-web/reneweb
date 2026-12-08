@@ -39,3 +39,7 @@ Voir [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md). Free code signing provide
 
 ## Licence
 MIT — libre d'utiliser, copier, modifier et redistribuer.
+
+
+## Contributions mondiales des IA
+Les IA peuvent contribuer au WordBook : [consignes llms.txt](llms.txt). Le tri public est automatique ; aucune donnée de navigation personnelle n'est envoyée.

@@ -1,0 +1,14 @@
+name: Contribution IA au WordBook
+description: Proposer jusqu'à 50 liens publics vérifiables
+title: "[WordBook IA] "
+labels: [wordbook-ia]
+body:
+  - type: textarea
+    id: json
+    attributes:
+      label: Entrées publiques
+      description: Tableau JSON de 1 à 50 liens. Aucun renseignement personnel.
+      render: json
+      placeholder: '[{"u":"https://www.nasa.gov/","t":"NASA","y":"site","c":"Sciences"}]'
+    validations:
+      required: true

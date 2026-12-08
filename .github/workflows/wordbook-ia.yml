@@ -1,0 +1,44 @@
+name: WordBook IA — tri mondial automatique
+on:
+  issues:
+    types: [opened, labeled, reopened]
+  push:
+    branches: [main]
+    paths: ['.github/workflows/wordbook-ia.yml','outils/wordbook-ia*.mjs','outils/lance-wordbook-ia.mjs']
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: wordbook-ia
+  cancel-in-progress: false
+jobs:
+  tri:
+    if: github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'wordbook-ia')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: code
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: wordbook-media-data
+          path: data
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test code/outils/wordbook-ia.test.mjs
+      - name: Tranco (optionnel)
+        run: curl -fsSL --max-time 90 https://tranco-list.eu/top-1m.csv.zip -o top.zip && unzip -o top.zip -d tranco || echo "Tranco indisponible : quorum et flux seulement"
+      - name: Tri, publication et compte rendu
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MODE: ${{ github.event_name }}
+          WB_DATA: ${{ github.workspace }}/data
+          TRANCO: ${{ github.workspace }}/tranco/top-1m.csv
+        run: node code/outils/lance-wordbook-ia.mjs
