@@ -468,7 +468,7 @@ app.whenReady().then(()=>{try{if(!app.isPackaged||global.RW_ZS)return;let U;try{
 ipcMain.on('rw-intl-system',(event)=>{let language='',country='';try{language=app.getPreferredSystemLanguages()[0]||app.getLocale()}catch(e){}try{country=app.getLocaleCountryCode()}catch(e){}event.returnValue={language,country}});
 
 /* René Connect: isolated native launcher; no remote preload */
-require('./rw-connect.cjs').install({app,BrowserWindow,ipcMain,session});
+const rwContactBridge=require('./rw-connect.cjs').install({app,BrowserWindow,ipcMain,session});
 
 /* v9.0.2 WordBook central, hors moteur télécommande. */
 {const WBH=require('./rw-wordbook-hub.cjs'),dir=()=>app.getPath('userData');
@@ -482,4 +482,4 @@ require('./rw-connect.cjs').install({app,BrowserWindow,ipcMain,session});
  app.whenReady().then(()=>{if(global.RW_ZS)return;setTimeout(go,60000);setInterval(go,600000);try{WBH.dossier(dir())}catch{}const mailbox=()=>WBH.boite(dir()).catch(()=>{}),world=()=>WBH.actualiseMonde(dir()).catch(()=>{});setTimeout(mailbox,90000);setInterval(mailbox,600000);setTimeout(world,30000);setInterval(world,3600000)})}
 
 /* René Biper : module séparé */
-require('./rw-biper.cjs').install({BrowserWindow,ipcMain,session,getMain:()=>W});
+require('./rw-biper.cjs').install({BrowserWindow,ipcMain,session,getMain:()=>W,contact:rwContactBridge});

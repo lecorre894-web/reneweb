@@ -75,7 +75,7 @@ main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg)}
 </style></head><body>
 <div id="app">
 <aside id="side">
- <div class="top"><h1>Discussions</h1><button class="ico" id="bTheme" title="Thème clair / sombre">🌓</button><button class="ico" id="bJoin" title="Rejoindre avec un code">⤵️</button><button class="ico" id="bNew" title="Nouveau salon">✏️</button></div>
+ <div class="top"><h1>Discussions</h1><button class="ico" id="bBiper" aria-label="Ouvrir René Biper" title="Ouvrir René Biper">📟</button><button class="ico" id="bTheme" title="Thème clair / sombre">🌓</button><button class="ico" id="bJoin" title="Rejoindre avec un code">⤵️</button><button class="ico" id="bNew" title="Nouveau salon">✏️</button></div>
  <div class="me"><div class="av" id="meAv" title="Changer d'avatar" style="cursor:pointer"></div><div style="flex:1;min-width:0;display:flex;flex-direction:column"><input id="meName" maxlength="32" title="Votre nom"><select id="meStatus"><option value="on">🟢 Disponible</option><option value="away">🌙 Absent</option><option value="dnd">⛔ Ne pas déranger</option></select></div></div>
  <input id="filter" placeholder="🔎 Rechercher dans René Contact">
  <div id="rooms"></div>
@@ -338,6 +338,7 @@ function hang(){if(!call.on)return;stopShare();const L=live[call.code];for(const
  for(const t of document.querySelectorAll('.tile'))t._stop?.();$('#grid').replaceChildren();$('#stage').hidden=true;$('#stage').classList.remove('big');Object.assign(call,{on:false,code:null,cam:null,peers:new Set()});broadcastHello();paint()}
 $('#cEnd').onclick=hang;$('#bAudio').onclick=()=>startCall('audio');$('#bVideo').onclick=()=>startCall('video');
 $('#bInvite').onclick=invite;$('#bMem').onclick=()=>{$('#members').hidden=!$('#members').hidden;drawMembers()};
+$('#bBiper').onclick=async()=>{try{if(!await window.RWContactBridge?.biper())toast('René Biper indisponible.')}catch{toast('René Biper indisponible.')}};
 $('#bNew').onclick=newRoom;$('#bJoin').onclick=()=>joinRoomUI();$('#filter').oninput=paint;
 $('#bTheme').onclick=()=>{st.theme=st.theme==='light'?'dark':'light';document.body.classList.toggle('light',st.theme==='light');save()};
 /* ---- profil ---- */

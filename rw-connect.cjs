@@ -11,9 +11,10 @@ exports.install=({app,BrowserWindow,ipcMain,session})=>{
   ses.setPermissionCheckHandler((wc,p,origin)=>ok.has(p)&&!!wc&&fromPage(wc.getURL()));
   ses.setDisplayMediaRequestHandler((req,cb)=>{const allowed=()=>{try{const f=req.frame;return !!f&&f===f.top&&fromPage(f.url)&&req.userGesture===true&&req.videoRequested===true&&!req.audioRequested}catch{return false}};if(!allowed())return cb(null);
    desktopCapturer.getSources({types:['screen']}).then(s=>cb(allowed()&&s[0]?{video:s[0]}:null),()=>cb(null))});
-  win=new BrowserWindow({width:1280,height:820,minWidth:380,minHeight:520,title:'René Contact',autoHideMenuBar:true,backgroundColor:'#070b1a',webPreferences:{session:ses,contextIsolation:true,nodeIntegration:false,sandbox:true,webviewTag:false,backgroundThrottling:false}});
+  win=new BrowserWindow({width:1280,height:820,minWidth:380,minHeight:520,title:'René Contact',autoHideMenuBar:true,backgroundColor:'#070b1a',webPreferences:{session:ses,preload:path.join(__dirname,'rw-contact-bridge-preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,webviewTag:false,backgroundThrottling:false}});
   win.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\//i.test(url))shell.openExternal(url).catch(()=>{});return{action:'deny'}});
   win.webContents.on('will-navigate',(e,url)=>{if(!fromPage(url))e.preventDefault()});
   win.loadFile(page);win.on('closed',()=>{win=null})}
  ipcMain.handle('rw-connect-launcher',e=>{if(e.senderFrame?.url!==mainURL||e.senderFrame!==e.sender.mainFrame)return false;launch();return true});
+ return {open:()=>{launch();return true},owns:e=>!!win&&!win.isDestroyed()&&e.sender===win.webContents&&e.senderFrame===e.sender.mainFrame&&fromPage(e.senderFrame?.url)};
 };

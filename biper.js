@@ -35,4 +35,5 @@ $('internet').onclick=()=>{$('netMode').hidden=false;$('dialMode').hidden=true;$
 for(const k of ['1','2','3','4','5','6','7','8','9','+','0','#']){const b=document.createElement('button');b.textContent=k;b.onclick=()=>{$('number').value=($('number').value+k).slice(0,30)};$('keys').append(b)}
 $('del').onclick=()=>$('number').value=$('number').value.slice(0,-1);
 $('dial').onclick=async()=>{const n=$('number').value.trim().replace(/[\s().-]/g,'').replace(/^00/,'+');if(!/^\+[1-9]\d{6,14}$/.test(n)){status('Numéro international invalide');return}if(!confirm('Transmettre '+n+' à votre application téléphonique ? Des frais peuvent s’appliquer.'))return;try{const r=await RWBiper.dial(n);status(r.ok?'Numéro transmis':'Appel non lancé',r.ok?'L’application externe doit établir l’appel':r.error||'Service indisponible');log(r.ok?'Remis à l’application téléphonique, appel non confirmé':'Échec du transfert')}catch{status('Application téléphonique indisponible')}};
+$('contact').onclick=async()=>{try{if(!await window.RWBiper?.contact())log('René Contact indisponible')}catch{log('René Contact indisponible')}};
 window.addEventListener('beforeunload',leave);controls()})();

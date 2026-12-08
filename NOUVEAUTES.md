@@ -1,3 +1,7 @@
+## René Web 9.1.1 — liaison Messenger ↔ Biper
+- Bouton Biper dans René Contact, retour Messenger dans Biper ; fenêtres existantes conservées, aucune donnée ou code d’invitation transmis automatiquement.
+- Télécommande originale protégée ; appels Internet et numérotation internationale 9.1.0 conservés.
+
 ## René Web 9.1.0 — René Biper (candidate)
 - Téléphone rétro indépendant, invitation privée P2P, appel audio, raccrochage, micro et BIP texte entre correspondants connectés.
 - Numérotation internationale et délégation à un logiciel téléphonique externe, aucun opérateur PSTN inclus.
