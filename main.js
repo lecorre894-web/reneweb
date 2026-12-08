@@ -75,7 +75,7 @@ const MOTEURS={
  'Yahoo':async q=>{const h=await net('https://fr.search.yahoo.com/search?p='+encodeURIComponent(q));const o=[];
   for(const m of h.matchAll(/<h3[^>]*>[\s\S]*?<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)){let u=ent(m[1]);const g=u.match(/\/RU=([^/]+)\//);if(g)u=decodeURIComponent(g[1]);if(!/^https?:/.test(u)||/yahoo\./.test(hote(u)))continue;o.push({u,t:net0(m[2]),s:''})}
   return o.length?o.slice(0,12):externes(h,/yahoo|yimg|bing/)},
- 'Mon index':async q=>{const r=await robotCherche(q);if(!Array.isArray(r))throw Object.assign(new Error(r),{name:r});return r},
+ 'Mon index':async q=>{if(global.RW_ZS)return [];const r=await robotCherche(q);let w=[];try{w=require('./rw-wordbook-hub.cjs').cherche(app.getPath('userData'),q,12)}catch{}const a=Array.isArray(r)?r:[];if(!a.length&&!w.length&&!Array.isArray(r))throw Object.assign(new Error(r),{name:r});const vu=new Set(w.map(x=>x.u));return w.concat(a.filter(x=>!vu.has(x.u))).slice(0,24)},
  'Wikipédia':async q=>{const j=JSON.parse(await net('https://fr.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=5&srsearch='+encodeURIComponent(q)));
   return j.query.search.map(r=>({u:'https://fr.wikipedia.org/wiki/'+encodeURIComponent(r.title.replace(/ /g,'_')),t:r.title,s:net0(r.snippet)}))}};
 const POIDS={'Mon index':30,'Brave':12,'Yahoo':10,'DuckDuckGo':12,'Bing':12,'Mojeek':9,'Wikipédia':4};
@@ -447,7 +447,7 @@ app.whenReady().then(()=>{try{if(!app.isPackaged||global.RW_ZS)return;let U;try{
  ipcMain.on('rw-zs-sync',e=>{e.returnValue=!!global.RW_ZS});
  ipcMain.handle('rw-zs-lit',()=>({on:!!global.RW_ZS,bd:!!global.RW_BD}));
  ipcMain.handle('rw-zs-met',(e,o)=>{const c=lit();if(o&&'bd' in o){c.bd=!!o.bd;global.RW_BD=c.bd}if(o&&'on' in o)c.on=!!o.on;try{fs.writeFileSync(F(),JSON.stringify(c))}catch(x){return false}if(o&&'on' in o&&c.on!==!!global.RW_ZS)setTimeout(()=>{app.relaunch();app.quit()},500);return true});
- const vide=async()=>{const U=app.getPath('userData');try{const R=path.join(U,'reserve');for(const f of fs.readdirSync(R))try{fs.unlinkSync(path.join(R,f))}catch(x){}}catch(x){}try{fs.writeFileSync(path.join(U,'visites.txt'),'')}catch(x){}
+ const vide=async()=>{const U=app.getPath('userData');for(const f of ['wordbook-apports.json','wordbook-apports.json.tmp'])try{require('fs').unlinkSync(path.join(U,f))}catch{}try{const R=path.join(U,'reserve');for(const f of fs.readdirSync(R))try{fs.unlinkSync(path.join(R,f))}catch(x){}}catch(x){}try{fs.writeFileSync(path.join(U,'visites.txt'),'')}catch(x){}
   try{await W.webContents.executeJavaScript("localStorage.removeItem('histo');0")}catch(x){}
   for(const w of webContents.getAllWebContents()){try{if(/webtv\.html/.test(w.getURL()))await w.executeJavaScript("localStorage.removeItem('wtvHisto');histo=[];0")}catch(x){}}
   for(const s of [session.defaultSession,session.fromPartition('prive')]){try{await s.clearStorageData({storages:['cookies','indexdb','serviceworkers','cachestorage','websql','filesystem','shadercache']});await s.clearCache();await s.clearHostResolverCache()}catch(x){}}return true};
@@ -469,3 +469,12 @@ ipcMain.on('rw-intl-system',(event)=>{let language='',country='';try{language=ap
 
 /* René Connect: isolated native launcher; no remote preload */
 require('./rw-connect.cjs').install({app,BrowserWindow,ipcMain,session});
+
+/* v9.0.2 WordBook central, hors moteur télécommande. */
+{const WBH=require('./rw-wordbook-hub.cjs'),dir=()=>app.getPath('userData');
+ const moi=e=>!global.RW_ZS&&!!W&&!W.isDestroyed()&&e.sender===W.webContents&&e.senderFrame===e.sender.mainFrame&&e.senderFrame?.url===require('node:url').pathToFileURL(path.join(__dirname,'index.html')).href;
+ const go=async()=>{if(global.RW_ZS||!W||W.isDestroyed())return;try{const j=await W.webContents.executeJavaScript("JSON.stringify({histo:JSON.parse(localStorage.histo||'[]'),favs:JSON.parse(localStorage.favs||'[]')})");WBH.collecte(dir(),JSON.parse(j))}catch{}};
+ ipcMain.handle('wb-ia-consigne',e=>moi(e)?WBH.CONSIGNE:'');
+ ipcMain.handle('wb-ia',async(e,t)=>moi(e)?WBH.importeIA(dir(),String(t||'').slice(0,500000)):{erreur:'Refusé'});
+ ipcMain.handle('wb-ia-local',async(e,q)=>{if(!moi(e))return [];await go();return WBH.cherche(dir(),String(q||'').slice(0,200),30)});
+ app.whenReady().then(()=>{if(global.RW_ZS)return;setTimeout(go,60000);setInterval(go,600000)})}

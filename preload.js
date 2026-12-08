@@ -32,3 +32,5 @@ contextBridge.exposeInMainWorld('RW',{cherche:(q,m)=>ipcRenderer.invoke('cherche
 /* v8.6 */try{contextBridge.exposeInMainWorld('RWSystemLocale',ipcRenderer.sendSync('rw-intl-system'))}catch(e){}
 
 contextBridge.exposeInMainWorld('RWConnect',{open:()=>ipcRenderer.invoke('rw-connect-launcher')});
+
+/*v9.0.2*/contextBridge.exposeInMainWorld('RWIA',{consigne:()=>ipcRenderer.invoke('wb-ia-consigne'),importe:t=>ipcRenderer.invoke('wb-ia',t),local:q=>ipcRenderer.invoke('wb-ia-local',q)});

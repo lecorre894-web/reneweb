@@ -40,3 +40,7 @@ Le téléphone appairé reçoit les informations du lecteur visible sur le PC. S
 La télécommande appairée peut également mettre la fenêtre principale en veille ou la rouvrir sur le réseau local; elle ne peut pas arrêter ni démarrer Windows. Les autres pages HTTP(S) non privées peuvent exposer le titre du média HTML5 actif et, sur demande, les pixels de la vidéo si le navigateur l'autorise. Aucun contournement des protections n'est effectué. Les onglets privés ne sont pas inclus.
 
 La recherche ARTISTES & ALBUMS envoie les noms d'artistes à MusicBrainz et charge les pochettes de Cover Art Archive si disponibles. Le PC conserve un cache temporaire en mémoire. La lecture reste effectuée par YouTube selon ses propres conditions et disponibilités.
+
+
+## WordBook local 9.0.2
+Historique, favoris, téléchargements terminés et liens IA importés volontairement sont indexés localement. Les apports privés ne sont jamais fusionnés dans le fichier public revérifié par les robots ni dans la page WordBook chargeant des scripts tiers. La vue IA → WordBook et Mon index les consultent localement. Vérifier des liens IA contacte leurs hôtes publics sans cookies, sans suivre les redirections. Zone sensible : collecte désactivée et index privé effacé. Contribution mondiale et boîte aux lettres automatique non activées.

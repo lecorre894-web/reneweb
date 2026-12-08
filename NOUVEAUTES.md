@@ -1,3 +1,7 @@
+## René Web 9.0.2 — candidate WordBook et continuité multimédia
+- Télécommande 9.0.1 et Contact conservés. Lecteur YouTube : tentative de conservation du plein écran par réutilisation du lecteur, avec repli sur la navigation normale. TV/radio : cadre plein écran commun.
+- WordBook local, historique/favoris/téléchargements et import volontaire IA, sans mélange des données privées dans le catalogue robot. Contribution mondiale et boîte automatique différées.
+
 ## René Web 9.0.1 — restauration de la télécommande complète
 - Restauration exacte du code de la télécommande et de ses modules depuis 7e38fa7f2e3c4d9c78d22a9f53234f1e4d3b6507. René Contact conservé. Tests Windows avant compilation, sans publication automatique.
 
