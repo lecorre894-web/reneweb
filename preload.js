@@ -34,3 +34,5 @@ contextBridge.exposeInMainWorld('RW',{cherche:(q,m)=>ipcRenderer.invoke('cherche
 contextBridge.exposeInMainWorld('RWConnect',{open:()=>ipcRenderer.invoke('rw-connect-launcher')});
 
 /*v9.0.2*/contextBridge.exposeInMainWorld('RWIA',{consigne:()=>ipcRenderer.invoke('wb-ia-consigne'),importe:t=>ipcRenderer.invoke('wb-ia',t),local:q=>ipcRenderer.invoke('wb-ia-local',q),dossier:()=>ipcRenderer.invoke('wb-ia-dossier'),monde:()=>ipcRenderer.invoke('wb-ia-monde')});
+
+contextBridge.exposeInMainWorld('RWBiperLauncher',{open:()=>ipcRenderer.invoke('rw-biper-open')});

@@ -48,3 +48,7 @@ Historique, favoris, téléchargements terminés et liens IA importés volontair
 
 ## WordBook mondial et boîte aux lettres 9.0.3
 Le catalogue public est téléchargé depuis GitHub une fois par jour environ et consulté localement. Les liens proposés dans les fichiers .json, .txt et .md déposés volontairement dans userData/wordbook-ia sont traités automatiquement toutes les dix minutes, par contrôle réseau sans cookies et sans redirection ; ils sont archivés dans importes ou refuses. Ces fichiers et l'historique ne sont jamais envoyés au catalogue mondial. Les contributions publiques sont déposées volontairement sur GitHub (tickets publics). Zone sensible : collecte, boîte aux lettres, téléchargement et recherche mondiale désactivés.
+
+
+## René Biper
+Appels vocaux et messages courts entre correspondants connectés par invitation privée via WebRTC et relais Nostr publics. Les relais et les correspondants peuvent connaître des métadonnées réseau et adresses IP. Microphone uniquement après action explicite. Les numéros internationaux sont transmis à l’application téléphonique externe après confirmation, sans preuve de connexion ni garantie de gratuité. Aucun service d'urgence ou numéro PSTN attribué. Zone sensible : Biper désactivé.

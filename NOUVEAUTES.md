@@ -1,3 +1,8 @@
+## René Web 9.1.0 — René Biper (candidate)
+- Téléphone rétro indépendant, invitation privée P2P, appel audio, raccrochage, micro et BIP texte entre correspondants connectés.
+- Numérotation internationale et délégation à un logiciel téléphonique externe, aucun opérateur PSTN inclus.
+- Audits audio local et essai public de relais séparés. Télécommande et Contact inchangés.
+
 ## René Web 9.0.3 — WordBook mondial des IA
 - Catalogue mondial téléchargé automatiquement, recherche Mon index et vue WordBook.
 - Boîte aux lettres automatique : fichiers JSON/TXT/MD, import toutes les dix minutes, archives et refus. Bouton de contribution publique.

@@ -1,0 +1,1 @@
+const {contextBridge,ipcRenderer}=require('electron');contextBridge.exposeInMainWorld('RWBiper',{dial:n=>ipcRenderer.invoke('rw-biper-dial',n)});
