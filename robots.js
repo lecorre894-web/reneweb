@@ -38,6 +38,8 @@ async function wordbook(dir,appDir,nv=300,log=()=>{}){
  const L=Object.keys(W).filter(u=>W[u].y!=='tv').sort((a,b)=>W[a].v-W[b].v).slice(0,nv);const E=await pool(L,16,teste);L.forEach((u,i)=>{W[u].e=E[i]||'mort';W[u].v=Date.now()});
  log(`vérification : ${L.length} entrées, ${E.filter(e=>e==='vivant').length} vivantes`);
  fs.writeFileSync(F,JSON.stringify(W));
+ /* v9.0.3 : uniquement les apports mondiaux publics dans la vue. */
+ if(!global.RW_ZS)try{require('./rw-wordbook-hub.cjs').fusionMonde(dir,W)}catch{}
  const A=Object.entries(W).map(([u,x])=>({u,t:x.t,y:x.y,c:x.c,l:x.l,e:x.e,p:x.p})).sort((a,b)=>(a.y+'|'+a.c+'|'+a.t).localeCompare(b.y+'|'+b.c+'|'+b.t));
  const page=fs.readFileSync(path.join(appDir,'wordbook-page.html'),'utf8').replace('/*__RW_INTL_INLINE__*/',()=>fs.readFileSync(path.join(appDir,'rw-international.js'),'utf8').replace(/<\/script/gi,'<\\/script')).replace('__DONNEES__',()=>JSON.stringify(A).replace(/<\//g,'<\\/')).replace('__DATE__',()=>new Date().toLocaleString('fr-FR')).replace('__TV__',()=>pathToFileURL(path.join(appDir,'webtv.html')).href);
  fs.writeFileSync(path.join(dir,'wordbook.html'),page);log(`WordBook : ${A.length} entrées`)}

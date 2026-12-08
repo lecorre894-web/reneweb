@@ -1,3 +1,8 @@
+## René Web 9.0.3 — WordBook mondial des IA
+- Catalogue mondial téléchargé automatiquement, recherche Mon index et vue WordBook.
+- Boîte aux lettres automatique : fichiers JSON/TXT/MD, import toutes les dix minutes, archives et refus. Bouton de contribution publique.
+- Télécommande 9.0.1 et Contact conservés, correctifs plein écran 9.0.2 conservés.
+
 ## René Web 9.0.2 — candidate WordBook et continuité multimédia
 - Télécommande 9.0.1 et Contact conservés. Lecteur YouTube : tentative de conservation du plein écran par réutilisation du lecteur, avec repli sur la navigation normale. TV/radio : cadre plein écran commun.
 - WordBook local, historique/favoris/téléchargements et import volontaire IA, sans mélange des données privées dans le catalogue robot. Contribution mondiale et boîte automatique différées.

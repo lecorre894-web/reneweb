@@ -477,4 +477,6 @@ require('./rw-connect.cjs').install({app,BrowserWindow,ipcMain,session});
  ipcMain.handle('wb-ia-consigne',e=>moi(e)?WBH.CONSIGNE:'');
  ipcMain.handle('wb-ia',async(e,t)=>moi(e)?WBH.importeIA(dir(),String(t||'').slice(0,500000)):{erreur:'Refusé'});
  ipcMain.handle('wb-ia-local',async(e,q)=>{if(!moi(e))return [];await go();return WBH.cherche(dir(),String(q||'').slice(0,200),30)});
- app.whenReady().then(()=>{if(global.RW_ZS)return;setTimeout(go,60000);setInterval(go,600000)})}
+ ipcMain.handle('wb-ia-dossier',async e=>{if(!moi(e))return false;try{const b=WBH.dossier(dir());return b&&await require('electron').shell.openPath(b)===''?b:false}catch{return false}});
+ ipcMain.handle('wb-ia-monde',async e=>{if(!moi(e))return false;try{return await WBH.actualiseMonde(dir(),global.fetch,true)}catch{return false}});
+ app.whenReady().then(()=>{if(global.RW_ZS)return;setTimeout(go,60000);setInterval(go,600000);try{WBH.dossier(dir())}catch{}const mailbox=()=>WBH.boite(dir()).catch(()=>{}),world=()=>WBH.actualiseMonde(dir()).catch(()=>{});setTimeout(mailbox,90000);setInterval(mailbox,600000);setTimeout(world,30000);setInterval(world,3600000)})}

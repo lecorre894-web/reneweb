@@ -44,3 +44,7 @@ La recherche ARTISTES & ALBUMS envoie les noms d'artistes à MusicBrainz et char
 
 ## WordBook local 9.0.2
 Historique, favoris, téléchargements terminés et liens IA importés volontairement sont indexés localement. Les apports privés ne sont jamais fusionnés dans le fichier public revérifié par les robots ni dans la page WordBook chargeant des scripts tiers. La vue IA → WordBook et Mon index les consultent localement. Vérifier des liens IA contacte leurs hôtes publics sans cookies, sans suivre les redirections. Zone sensible : collecte désactivée et index privé effacé. Contribution mondiale et boîte aux lettres automatique non activées.
+
+
+## WordBook mondial et boîte aux lettres 9.0.3
+Le catalogue public est téléchargé depuis GitHub une fois par jour environ et consulté localement. Les liens proposés dans les fichiers .json, .txt et .md déposés volontairement dans userData/wordbook-ia sont traités automatiquement toutes les dix minutes, par contrôle réseau sans cookies et sans redirection ; ils sont archivés dans importes ou refuses. Ces fichiers et l'historique ne sont jamais envoyés au catalogue mondial. Les contributions publiques sont déposées volontairement sur GitHub (tickets publics). Zone sensible : collecte, boîte aux lettres, téléchargement et recherche mondiale désactivés.
