@@ -1,3 +1,6 @@
+## René Web 9.0.1 — restauration de la télécommande complète
+- Restauration exacte du code de la télécommande et de ses modules depuis 7e38fa7f2e3c4d9c78d22a9f53234f1e4d3b6507. René Contact conservé. Tests Windows avant compilation, sans publication automatique.
+
 ## René Web 9.0.0 — candidate René Contact
 - Messagerie pair-à-pair, appels audio/vidéo et partage d’écran, sans compte ni serveur René Web.
 - Synchronisation de l’historique et réactions corrigées ; autorisations médias vérifiées en simulation.
