@@ -97,7 +97,7 @@ app.on('web-contents-created',(e,wc)=>{wc.setWindowOpenHandler(({url,features})=
  if(AUTH.test(h)||/popup|width=/.test(features||''))return {action:'allow',overrideBrowserWindowOptions:{width:560,height:760,autoHideMenuBar:true,backgroundColor:'#ffffff',title:'Connexion'}};
  W?.webContents.send('ouvre',url);return {action:'deny'}})});
 app.whenReady().then(()=>{arme(session.defaultSession);arme(session.fromPartition('prive'));/*v4.0 webtv*/{const tv=session.fromPartition('persist:webtv');tv.setUserAgent(tv.getUserAgent().replace(/ (rene-web|Rene-Web-2|Electron)\/\S+/gi,''));tv.webRequest.onHeadersReceived((d,cb)=>{const H=d.responseHeaders||{};for(const k of Object.keys(H))if(/^access-control-allow-(origin|headers)$/i.test(k))delete H[k];H['Access-Control-Allow-Origin']=['*'];H['Access-Control-Allow-Headers']=['*'];cb({responseHeaders:H})})}
- W=new BrowserWindow({width:1500,height:950,backgroundColor:'#0b0f14',title:'René Web',icon:path.join(__dirname,'reneweb-icon.png'),autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.js'),webviewTag:true,spellcheck:false}});/*v4.8 dessus*/{const haut=v=>{try{W.setAlwaysOnTop(v,'screen-saver');if(v)W.focus()}catch(x){}};W.on('enter-html-full-screen',()=>haut(true));W.on('leave-html-full-screen',()=>haut(false));W.on('enter-full-screen',()=>haut(true));W.on('leave-full-screen',()=>haut(false))}
+ W=new BrowserWindow({width:1500,height:950,backgroundColor:'#0b0f14',title:'René Web',icon:path.join(__dirname,'reneweb-icon.png'),autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.js'),webviewTag:true,spellcheck:false,disableHtmlFullscreenWindowResize:true}});W.__rwManagedFullscreen=true;require('./rw-media-fullscreen.cjs').attach(W,{ipcMain});
  W.loadFile(path.join(__dirname,'index.html'))});
 /*v3.9 copilote local*/
 ipcMain.handle('ia',async(e,messages,modele)=>{try{const r=await fetch('http://127.0.0.1:11434/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:modele||'qwen2.5:3b',stream:false,options:{num_predict:450},messages:[{role:'system',content:"Tu es le Copilote de René Web. Tu réponds toujours en français, clairement et brièvement, en t'appuyant uniquement sur les résultats fournis, et tu cites les numéros de sources entre crochets."},...messages]})});
@@ -305,9 +305,9 @@ ipcMain.handle('rw-banc-vide',async()=>{for(const n of ['banc-normal','banc-rene
 /*v6.23 plein ecran tenace : la video reste au-dessus de la barre des taches meme quand une autre appli prend la main*/
 app.on('browser-window-created',(e,w)=>{let t=null,nous=false;
  const garde=()=>{try{w.setAlwaysOnTop(true,'screen-saver');w.moveTop()}catch(x){}};
- w.on('enter-html-full-screen',()=>{try{if(!w.isFullScreen()){w.setFullScreen(true);nous=true}}catch(x){}garde();clearInterval(t);t=setInterval(garde,1500)});
+ w.on('enter-html-full-screen',()=>{if(w.__rwManagedFullscreen)return;try{if(!w.isFullScreen()){w.setFullScreen(true);nous=true}}catch(x){}garde();clearInterval(t);t=setInterval(garde,1500)});
  w.on('blur',()=>{if(t)setTimeout(garde,300)});
- w.on('leave-html-full-screen',()=>{clearInterval(t);t=null;try{w.setAlwaysOnTop(false);if(nous&&w.isFullScreen())w.setFullScreen(false)}catch(x){}nous=false})});
+ w.on('leave-html-full-screen',()=>{if(w.__rwManagedFullscreen)return;clearInterval(t);t=null;try{w.setAlwaysOnTop(false);if(nous&&w.isFullScreen())w.setFullScreen(false)}catch(x){}nous=false})});
 
 /*v6.25 tuiles René : fils de dessin et carte graphique, choisis au démarrage*/
 {const fs=require('fs');let F='';let T={fils:0,gpu:false};try{F=path.join(app.getPath('userData'),'tuiles.json');T=Object.assign(T,JSON.parse(fs.readFileSync(F,'utf8')))}catch(e){}

@@ -1,3 +1,7 @@
+## René Web 9.1.3 — continuité plein écran
+- Le plein écran natif Windows est maintenu pendant les changements YouTube, avec rétablissement du plein écran HTML après navigation normale. Plus de dépendance à loadVideoById ou modification artificielle de l’URL. Cadre commun TV/radio, sortie explicite toujours possible. Test Electron sur sources locales contrôlées.
+- Télécommande et protocole HTTP inchangés. Les coupures réseau ou les temps de chargement des médias ne sont pas supprimés par ce correctif.
+
 ## René Web 9.1.2 — Electron stable automatique
 - Résolution du tag npm electron/latest à chaque compilation candidate, exclusion des préversions et des rétrogradations, version exacte partagée par tous les jobs. Blocage des installateurs si un test échoue, y compris Biper Internet. Rapport de version dans le ZIP EXE.
 - Mise à jour locale de développement via npm run electron:latest ; pas de remplacement autonome du binaire installé. EXE et Store continuent leurs mécanismes de distribution habituels.
