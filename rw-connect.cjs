@@ -1,22 +1,19 @@
 'use strict';
-const path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('node:url'),{shell}=require('electron'),policy=require('./rw-connect-policy.cjs');
+/* René Contact 9.0 — messagerie et appels pair-à-pair (Trystero/Nostr), sans serveur ni compte */
+const path=require('node:path'),{pathToFileURL}=require('node:url'),{shell,desktopCapturer}=require('electron');
 exports.install=({app,BrowserWindow,ipcMain,session})=>{
- const launcher=path.join(__dirname,'connect-launcher.html'),launcherURL=pathToFileURL(launcher).href,mainURL=pathToFileURL(path.join(__dirname,'index.html')).href;let win,remote;const local=!app.isPackaged&&process.env.RW_CONNECT_DEV==='1';
- const cfg=()=>path.join(app.getPath('userData'),'connect-endpoint.json');const read=()=>{try{const data=JSON.parse(fs.readFileSync(cfg(),'utf8'));return policy.registry(data.servers,{local})}catch{return []}};const write=servers=>fs.writeFileSync(cfg(),JSON.stringify({servers}),{mode:0o600});
- function trusted(e,url){return e.senderFrame?.url===url&&e.senderFrame===e.sender.mainFrame}
- function launch(){if(win&&!win.isDestroyed()){win.focus();return}win=new BrowserWindow({width:830,height:680,minWidth:390,minHeight:500,title:'René Connect — Groupes',backgroundColor:'#101526',autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'rw-connect-preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}});win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());win.loadFile(launcher);win.on('closed',()=>{win=null})}
- ipcMain.handle('rw-connect-launcher',e=>{if(!trusted(e,mainURL))return false;launch();return true});
- ipcMain.handle('rc-config',e=>trusted(e,launcherURL)?read():[]);
- ipcMain.handle('rc-save',(e,value)=>{if(!trusted(e,launcherURL))return {ok:false};try{const item=typeof value==='string'&&local?{provider:'Autre',origin:value,freeConfirmed:true}:value;const entry=policy.registry([item],{local})[0];if(!entry)throw Error('Adresse HTTPS et forfait gratuit confirmé requis');const list=read();if(list.length>=10&&!list.some(x=>x.origin===entry.origin))throw Error('Dix serveurs maximum');write([...list.filter(x=>x.origin!==entry.origin),entry]);return {ok:true,origin:entry.origin}}catch(err){return {ok:false,error:String(err.message)}}});
- ipcMain.handle('rc-remove',(e,value)=>{if(!trusted(e,launcherURL))return {ok:false};try{write(read().filter(x=>x.origin!==value));return {ok:true}}catch{return {ok:false}}});
- ipcMain.handle('rc-health',async e=>trusted(e,launcherURL)?Promise.all(read().map(x=>policy.probe(x))):[]);
- ipcMain.handle('rc-store',e=>{if(trusted(e,launcherURL))return shell.openExternal(policy.STORE)});
- ipcMain.handle('rc-open',async(e,value)=>{if(!trusted(e,launcherURL))return {ok:false};try{const entries=read();if(!entries.length)throw Error('Aucun serveur gratuit de confiance configuré.');let o,url;if(value){const route=policy.route(value,entries,{local});o=route.entry.origin;url=route.url;const p=await policy.probe(route.entry);if(p.state==='indisponible'||p.state==='incompatible')throw Error('Serveur du groupe indisponible. Le lien reste associé à son serveur.')}else{const entry=await policy.choose(entries);if(!entry)throw Error('Aucun serveur gratuit disponible : création suspendue.');o=entry.origin;url=o+'/'}if(remote&&!remote.isDestroyed()){if(remote.webContents.getURL()===url){remote.focus();return {ok:true}}throw Error('Fermez la fenêtre Connect actuelle avant de rejoindre un autre lien.')}
- const ses=session.fromPartition('persist:rene-connect-isolated');const allow=(wc,p,details)=>{try{return ['media','display-capture'].includes(p)&&new URL(details.requestingUrl||wc.getURL()).origin===o&&wc===remote?.webContents}catch{return false}};
- ses.setPermissionRequestHandler((wc,p,cb,d)=>cb(allow(wc,p,d||{})));ses.setPermissionCheckHandler((wc,p,origin,details)=>allow(wc,p,{requestingUrl:origin}));
- remote=new BrowserWindow({width:1420,height:950,minWidth:390,minHeight:500,title:'René Connect',autoHideMenuBar:true,backgroundColor:'#0b0e19',webPreferences:{session:ses,sandbox:true,contextIsolation:true,nodeIntegration:false,webviewTag:false}});
- remote.webContents.setWindowOpenHandler(()=>({action:'deny'}));
- const guard=(ev,url)=>{try{const u=new URL(url);if(u.origin===o)return;ev.preventDefault();if(u.protocol==='mailto:'&&url.length<12000&&!u.searchParams.has('attachment'))shell.openExternal(url).catch(()=>{})}catch{ev.preventDefault()}};
- remote.webContents.on('will-navigate',guard);remote.webContents.on('will-redirect',guard);remote.on('closed',()=>{remote=null});await remote.loadURL(url);return {ok:true}
- }catch(err){return {ok:false,error:String(err.message).replace(/#[A-Za-z0-9_-]{32}/g,'#…')}}});
+ const page=path.join(__dirname,'contact.html'),pageURL=pathToFileURL(page).href,mainURL=pathToFileURL(path.join(__dirname,'index.html')).href;let win;
+ const fromPage=u=>{try{const x=new URL(u);x.hash='';x.search='';return x.href===pageURL}catch{return false}};
+ function launch(){if(win&&!win.isDestroyed()){if(win.isMinimized())win.restore();win.focus();return}
+  const ses=session.fromPartition('persist:rene-contact');
+  const ok=new Set(['media','display-capture','notifications','clipboard-sanitized-write','fullscreen']);
+  ses.setPermissionRequestHandler((wc,p,cb,d)=>cb(ok.has(p)&&fromPage(d?.requestingUrl||wc.getURL())));
+  ses.setPermissionCheckHandler((wc,p,origin)=>ok.has(p)&&!!wc&&fromPage(wc.getURL()));
+  ses.setDisplayMediaRequestHandler((req,cb)=>{const allowed=()=>{try{const f=req.frame;return !!f&&f===f.top&&fromPage(f.url)&&req.userGesture===true&&req.videoRequested===true&&!req.audioRequested}catch{return false}};if(!allowed())return cb(null);
+   desktopCapturer.getSources({types:['screen']}).then(s=>cb(allowed()&&s[0]?{video:s[0]}:null),()=>cb(null))});
+  win=new BrowserWindow({width:1280,height:820,minWidth:380,minHeight:520,title:'René Contact',autoHideMenuBar:true,backgroundColor:'#070b1a',webPreferences:{session:ses,contextIsolation:true,nodeIntegration:false,sandbox:true,webviewTag:false,backgroundThrottling:false}});
+  win.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\//i.test(url))shell.openExternal(url).catch(()=>{});return{action:'deny'}});
+  win.webContents.on('will-navigate',(e,url)=>{if(!fromPage(url))e.preventDefault()});
+  win.loadFile(page);win.on('closed',()=>{win=null})}
+ ipcMain.handle('rw-connect-launcher',e=>{if(e.senderFrame?.url!==mainURL||e.senderFrame!==e.sender.mainFrame)return false;launch();return true});
 };

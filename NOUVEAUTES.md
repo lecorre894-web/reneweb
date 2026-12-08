@@ -1,3 +1,8 @@
+## René Web 9.0.0 — candidate René Contact
+- Messagerie pair-à-pair, appels audio/vidéo et partage d’écran, sans compte ni serveur René Web.
+- Synchronisation de l’historique et réactions corrigées ; autorisations médias vérifiées en simulation.
+- Candidat uniquement, publication après validation sur deux PC.
+
 ## René Web 8.9.1 — candidate progression compacte
 - Trois points animés, pourcentage des étapes du catalogue WebTV et estimation du temps restant après deux mesures.
 - Téléchargements : remplacement de la barre par les points, le pourcentage réel des octets reçus et le délai estimé; délai indéterminé si taille ou débit inconnu.

@@ -1,1 +1,0 @@
-const {contextBridge,ipcRenderer}=require('electron');contextBridge.exposeInMainWorld('Connect',{config:()=>ipcRenderer.invoke('rc-config'),save:o=>ipcRenderer.invoke('rc-save',o),open:u=>ipcRenderer.invoke('rc-open',u),remove:o=>ipcRenderer.invoke('rc-remove',o),health:()=>ipcRenderer.invoke('rc-health'),store:()=>ipcRenderer.invoke('rc-store')});
