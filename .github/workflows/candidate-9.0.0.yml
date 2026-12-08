@@ -1,4 +1,4 @@
-name: René Web 9.1.1 candidate EXE and APPX
+name: René Web 9.1.2 candidate EXE and APPX
 on:
   push:
     branches: ['feature/contact-p2p']
@@ -6,17 +6,36 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: candidate-9.1.1
+  group: candidate-9.1.2
   cancel-in-progress: false
 jobs:
+  electron-version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.latest.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test test-electron-update.cjs
+      - id: latest
+        run: node rw-electron-update.cjs --resolve
   checks:
+    needs: electron-version
     uses: ./.github/workflows/international-check.yml
+    with:
+      electron-version: ${{ needs.electron-version.outputs.version }}
   packages:
-    needs: checks
+    needs: [checks, electron-version, biper-internet]
     runs-on: windows-latest
     timeout-minutes: 40
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      RW_ELECTRON_VERSION: ${{ needs.electron-version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,7 +45,15 @@ jobs:
           node-version: 22
       - run: node test-images.cjs
       - run: node test-shopping.cjs
+      - run: node rw-electron-update.cjs --pin
       - run: npm install --no-audit
+      - run: node rw-electron-update.cjs --verify
+      - name: Confirm exact Electron binary
+        shell: pwsh
+        run: |
+          $actual = (npx --no-install electron --version | Select-Object -Last 1).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne ('v'+$env:RW_ELECTRON_VERSION)) { throw "Electron binary mismatch: $actual" }
+          Write-Host "Electron selected, installed and tested: $actual"
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run branding
       - run: node --test test-progress.cjs
@@ -35,7 +62,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rene-Web-9.1.1-progress-proof
+          name: Rene-Web-9.1.2-progress-proof
           path: progress-proofs/
           if-no-files-found: warn
       - run: node --test test-remote-preview.cjs test-discography.cjs
@@ -44,7 +71,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Rene-Web-9.1.1-remote-proof
+          name: Rene-Web-9.1.2-remote-proof
           path: remote-preview-proofs/
           if-no-files-found: warn
       - name: WordBook and fullscreen transition checks
@@ -83,13 +110,18 @@ jobs:
       - name: Build and verify NSIS release
         shell: pwsh
         run: |
-          if ((node -p "require('./package.json').version") -ne '9.1.1') { throw 'Incorrect release version' }
+          if ((node -p "require('./package.json').version") -ne '9.1.2') { throw 'Incorrect release version' }
           npx --no-install electron-builder --win nsis --x64 --publish never
           if ($LASTEXITCODE -ne 0) { throw 'NSIS build failed' }
-          foreach ($file in @('dist/Rene-Web-Setup-9.1.1.exe','dist/Rene-Web-Setup-9.1.1.exe.blockmap','dist/latest.yml')) {
+          foreach ($file in @('dist/Rene-Web-Setup-9.1.2.exe','dist/Rene-Web-Setup-9.1.2.exe.blockmap','dist/latest.yml')) {
             if (!(Test-Path $file)) { throw "Missing $file" }
           }
-          Get-FileHash dist/Rene-Web-Setup-9.1.1.exe -Algorithm SHA256
+          Get-FileHash dist/Rene-Web-Setup-9.1.2.exe -Algorithm SHA256
+          node rw-electron-update.cjs --verify
+          if ($LASTEXITCODE -ne 0) { throw 'Electron verification failed' }
+          $ev = (Get-Item dist/win-unpacked/'René Web.exe').VersionInfo.ProductVersion
+          Write-Host "Packaged application product version: $ev"
+          Set-Content -Encoding utf8 dist/electron-version.txt $env:RW_ELECTRON_VERSION
       - name: Configure separate APPX edition
         shell: pwsh
         run: |
@@ -117,7 +149,7 @@ jobs:
       - name: Verify unchanged Store identity, version and custom logo bytes
         shell: pwsh
         run: |
-          $p = Get-Item dist-store/Rene-Web-9.1.1-x64.appx
+          $p = Get-Item dist-store/Rene-Web-9.1.2-x64.appx
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $zip = [IO.Compression.ZipFile]::OpenRead($p.FullName)
           try {
@@ -127,7 +159,7 @@ jobs:
             foreach ($cap in @('webcam','microphone')) {
               if (!$m.SelectSingleNode("//*[local-name()='Capabilities']/*[local-name()='DeviceCapability' and @Name='$cap']")) { throw "Missing device capability $cap" }
             }
-            if ($id.Name -cne 'ReneLeCorre.RenWeb' -or $id.Publisher -cne 'CN=35405835-B143-478A-976E-570D9CAA4945' -or $id.ProcessorArchitecture -ne 'x64' -or $id.Version -ne '9.1.1.0') { throw 'Store identity/version mismatch' }
+            if ($id.Name -cne 'ReneLeCorre.RenWeb' -or $id.Publisher -cne 'CN=35405835-B143-478A-976E-570D9CAA4945' -or $id.ProcessorArchitecture -ne 'x64' -or $id.Version -ne '9.1.2.0') { throw 'Store identity/version mismatch' }
             if ($m.Package.Properties.PublisherDisplayName -cne 'Rene Le Corre') { throw 'Publisher mismatch' }
             foreach ($name in @('StoreLogo.png','Square150x150Logo.png','Square44x44Logo.png','Wide310x150Logo.png')) {
               $entry = $zip.Entries | Where-Object { $_.FullName.Replace('\','/') -ieq "assets/$name" } | Select-Object -First 1
@@ -142,21 +174,25 @@ jobs:
           Get-FileHash $p.FullName -Algorithm SHA256
       - uses: actions/upload-artifact@v4
         with:
-          name: Rene-Web-9.1.1-EXE
+          name: Rene-Web-9.1.2-EXE
           path: |
-            dist/Rene-Web-Setup-9.1.1.exe
-            dist/Rene-Web-Setup-9.1.1.exe.blockmap
+            dist/Rene-Web-Setup-9.1.2.exe
+            dist/Rene-Web-Setup-9.1.2.exe.blockmap
             dist/latest.yml
+            dist/electron-version.txt
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: Rene-Web-9.1.1-Microsoft-Store
+          name: Rene-Web-9.1.2-Microsoft-Store
           path: |
-            dist-store/Rene-Web-9.1.1-x64.appx
+            dist-store/Rene-Web-9.1.2-x64.appx
             reneweb-icon.png
           if-no-files-found: error
 
   biper-internet:
+    needs: electron-version
+    env:
+      RW_ELECTRON_VERSION: ${{ needs.electron-version.outputs.version }}
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
@@ -166,7 +202,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node rw-electron-update.cjs --pin
       - run: npm install --no-audit
+      - run: node rw-electron-update.cjs --verify
       - name: Biper via public signaling relays, actual audio transport, same CI host
         env:
           RW_BIPER_LIVE: '1'

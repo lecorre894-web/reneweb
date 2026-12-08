@@ -1,3 +1,8 @@
+## René Web 9.1.2 — Electron stable automatique
+- Résolution du tag npm electron/latest à chaque compilation candidate, exclusion des préversions et des rétrogradations, version exacte partagée par tous les jobs. Blocage des installateurs si un test échoue, y compris Biper Internet. Rapport de version dans le ZIP EXE.
+- Mise à jour locale de développement via npm run electron:latest ; pas de remplacement autonome du binaire installé. EXE et Store continuent leurs mécanismes de distribution habituels.
+- Télécommande, Contact, Biper et WordBook inchangés.
+
 ## René Web 9.1.1 — liaison Messenger ↔ Biper
 - Bouton Biper dans René Contact, retour Messenger dans Biper ; fenêtres existantes conservées, aucune donnée ou code d’invitation transmis automatiquement.
 - Télécommande originale protégée ; appels Internet et numérotation internationale 9.1.0 conservés.

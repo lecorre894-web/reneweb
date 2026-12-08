@@ -4,6 +4,11 @@ on:
     branches: ['feature/reneweb-8.6-international']
   workflow_dispatch:
   workflow_call:
+    inputs:
+      electron-version:
+        type: string
+        required: false
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -48,7 +53,15 @@ jobs:
           '@ | Set-Content -Encoding utf8 test-intl.cjs
           node test-intl.cjs
           if ($LASTEXITCODE -ne 0) { throw 'Internationalisation test failed' }
+      - name: Pin Electron selected by candidate workflow
+        if: inputs.electron-version != ''
+        env:
+          RW_ELECTRON_VERSION: ${{ inputs.electron-version }}
+        run: node rw-electron-update.cjs --pin
       - run: npm install
+      - name: Verify installed Electron
+        if: inputs.electron-version != ''
+        run: node rw-electron-update.cjs --verify
       - run: npm run branding
       - name: Real Electron UI smoke test (Windows)
         shell: pwsh

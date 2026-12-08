@@ -1,6 +1,6 @@
 {
   "name": "rene-web",
-  "version": "9.1.1",
+  "version": "9.1.2",
   "description": "René Web — navigateur Windows gratuit avec Connect, Web, TV, radio, WordBook, Images et Shopping",
   "main": "main.js",
   "productName": "René Web",
@@ -10,8 +10,9 @@
     "start": "electron .",
     "installateur": "electron-builder --win nsis",
     "branding": "node generate-branding.cjs",
-    "preinstallateur": "npm run branding",
-    "prestart": "npm run branding"
+    "preinstallateur": "npm run electron:latest && npm run branding",
+    "prestart": "npm run branding",
+    "electron:latest": "node rw-electron-update.cjs --latest && npm install --no-audit && node rw-electron-update.cjs --verify"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
@@ -56,7 +57,9 @@
       "!test-media-continuity.cjs",
       "!outils/**",
       "!llms.txt",
-      "!test-biper*.cjs"
+      "!test-biper*.cjs",
+      "!rw-electron-update.cjs",
+      "!test-electron-update.cjs"
     ],
     "win": {
       "target": "nsis",
