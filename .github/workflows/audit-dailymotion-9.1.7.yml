@@ -1,0 +1,49 @@
+name: Audit Dailymotion réel — EXE 9.1.7
+on:
+  push:
+    branches: ['audit/dailymotion-9.1.7']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  installed:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: Rene-Web-9.1.7-EXE
+          run-id: 48329841952
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Install original candidate and check actual Dailymotion playback
+        shell: pwsh
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP 'ReneWeb917'
+          $installer = Get-ChildItem candidate -Recurse -Filter 'Rene-Web-Setup-9.1.7.exe' | Select-Object -First 1
+          if (!$installer) { throw 'Original installer missing' }
+          Get-FileHash $installer.FullName -Algorithm SHA256
+          $p = Start-Process -FilePath $installer.FullName -ArgumentList @('/S',"/D=$dest") -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Installer exit: $($p.ExitCode)" }
+          $exe = Get-ChildItem $dest -Filter '*.exe' | Where-Object { $_.Name -notmatch 'uninstall' } | Select-Object -First 1
+          if (!$exe) { throw 'Installed executable missing' }
+          Write-Host "Installed executable: $($exe.FullName)"
+          $proc = Start-Process -FilePath $exe.FullName -ArgumentList @('--remote-debugging-port=9337','--remote-debugging-address=127.0.0.1') -PassThru
+          try {
+            node test-dailymotion-installed.cjs
+            if ($LASTEXITCODE -ne 0) { throw 'Dailymotion playback not confirmed' }
+          } finally {
+            Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Dailymotion-9.1.7-proof
+          path: dailymotion-proof/
+          if-no-files-found: warn
