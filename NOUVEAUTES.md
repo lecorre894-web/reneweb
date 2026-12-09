@@ -1,3 +1,8 @@
+## René Web 9.1.4 — Réserve 12 Ko/s (expérimental)
+- Préchargement différé volontaire de YouTube et WebTV : réserve réelle contiguë, vitesse de remplissage observée, durée indicative, reprise manuelle. Aucune modification de résolution, débit qualité, vitesse, volume, télécommande ou autres modules.
+- HLS : extension réversible des limites de réserve et du délai de chargement des fragments pendant le mode actif. Le lecteur YouTube contrôle toujours son tampon. Le direct ne peut pas être garanti sous le débit encodé.
+- Test de transfert vidéo local plafonné à 12 Ko/s puis lecture, intégrité SHA-256, résolution et vitesse. Ne vaut pas validation réelle YouTube ou TV en direct à 12 Ko/s.
+
 ## René Web 9.1.3 — continuité plein écran
 - Le plein écran natif Windows est maintenu pendant les changements YouTube, avec rétablissement du plein écran HTML après navigation normale. Plus de dépendance à loadVideoById ou modification artificielle de l’URL. Cadre commun TV/radio, sortie explicite toujours possible. Test Electron sur sources locales contrôlées.
 - Télécommande et protocole HTTP inchangés. Les coupures réseau ou les temps de chargement des médias ne sont pas supprimés par ce correctif.

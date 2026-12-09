@@ -483,3 +483,7 @@ const rwContactBridge=require('./rw-connect.cjs').install({app,BrowserWindow,ipc
 
 /* René Biper : module séparé */
 require('./rw-biper.cjs').install({BrowserWindow,ipcMain,session,getMain:()=>W,contact:rwContactBridge});
+
+/* René Reserve 12 : UI additive uniquement dans le lecteur YouTube. */
+{const f=require('node:fs');const source=f.readFileSync(path.join(__dirname,'rw-reserve-math.js'),'utf8')+'\n'+f.readFileSync(path.join(__dirname,'rw-reserve-ui.js'),'utf8');
+ app.on('web-contents-created',(_e,wc)=>{if(wc.getType()!=='webview')return;const inject=()=>{try{const u=new URL(wc.getURL());if(!global.RW_ZS&&wc.session===session.defaultSession&&u.protocol==='https:'&&['www.youtube.com','m.youtube.com'].includes(u.hostname)&&u.pathname==='/watch')wc.executeJavaScript(source).catch(()=>{})}catch{}};wc.on('dom-ready',inject);wc.on('did-navigate-in-page',inject)})}
