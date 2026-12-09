@@ -44,12 +44,12 @@ function onglet(type,url,prive){if(type==='web')url=RWIntl.url(url);const o={typ
   o.el.addEventListener('page-title-updated',e=>{o.titre=e.title;rend();if(!o.prive)note(o.el.getURL(),e.title)});
   const nav=e=>{if(e.isMainFrame===false)return;o.bloques=0;if(o.wid)RW.raz(o.wid);if(cur===o){$('#adr').value=e.url;etatBarre()}};
   const yt=()=>{if(!stYT)return;let u='';try{u=o.el.getURL()}catch(e){}if(!/youtube\.com\/(watch|shorts)|youtube-nocookie/.test(u))return;o.el.executeJavaScript(`(()=>{let n=0;const t=setInterval(()=>{const b=document.querySelector('.ytp-subtitles-button[aria-pressed="true"]');if(b)b.click();if(++n>20)clearInterval(t)},500)})()`).catch(()=>{})};
-  o.el.addEventListener('did-finish-load',yt);o.el.addEventListener('did-navigate-in-page',yt);
+  o.el.addEventListener('dom-ready',()=>{if(cur===o)try{window.RWFS?.select(o.el.getWebContentsId()).catch(()=>{})}catch{}});o.el.addEventListener('did-finish-load',yt);o.el.addEventListener('did-navigate-in-page',yt);
   o.el.addEventListener('did-navigate',nav);o.el.addEventListener('did-navigate-in-page',e=>{if(cur===o)$('#adr').value=e.url})}
  else{o.el=document.createElement('div');o.el.className='accueil';o.titre='Accueil';accueil(o)}
  $('#vues').append(o.el);O.push(o);montre(o);return o}
 function urlDe(o){if(o?.type!=='web')return '';try{return o.el.getURL()}catch(e){return o.el.getAttribute('src')}}
-function montre(o){cur=o;O.forEach(x=>x.el.classList.toggle('on',x===o));$('#adr').value=urlDe(o);etatBarre();rend()}
+function montre(o){cur=o;O.forEach(x=>x.el.classList.toggle('on',x===o));try{if(window.RWFS){if(o.type==='web')RWFS.select(o.el.getWebContentsId()).catch(()=>{});else RWFS.select(null).catch(()=>{})}}catch{}$('#adr').value=urlDe(o);etatBarre();rend()}
 function ferme(o){o.el.remove();O=O.filter(x=>x!==o);if(!O.length)onglet('acc');else if(cur===o)montre(O[O.length-1]);rend()}
 function rend(){$('#onglets').innerHTML='';O.forEach(o=>{const d=document.createElement('div');d.className='og'+(o===cur?' on':'')+(o.prive?' pv':'');d.textContent=(o.prive?'🕶 ':'')+(o.type==='acc'?RWIntl.t(o.titre):o.titre);const x=document.createElement('b');x.textContent='×';x.onclick=e=>{e.stopPropagation();ferme(o)};d.append(x);d.onclick=()=>montre(o);$('#onglets').append(d)})}
 function etatBarre(){$('#bZ0').textContent=Math.round((cur?.zoom||1)*100)+' %';const u=urlDe(cur),r=racine(u),bas=r&&baisses.includes(r);$('#bouclier').className=bas?'bas':'';$('#bouclier').textContent=(bas?'⚠ ':'🛡 ')+(cur?.bloques||0);$('#bFav').textContent=favs.some(f=>f.u===u)?'★':'☆'}

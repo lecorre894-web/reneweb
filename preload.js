@@ -37,4 +37,4 @@ contextBridge.exposeInMainWorld('RWConnect',{open:()=>ipcRenderer.invoke('rw-con
 
 contextBridge.exposeInMainWorld('RWBiperLauncher',{open:()=>ipcRenderer.invoke('rw-biper-open')});
 
-/*v9.1.3*/contextBridge.exposeInMainWorld('RWFS',{before:(id,target)=>ipcRenderer.invoke('rw-media-fullscreen-before',id,target)});
+/*v9.1.3*/contextBridge.exposeInMainWorld('RWFS',{before:(id,target)=>ipcRenderer.invoke('rw-media-fullscreen-before',id,target),select:id=>ipcRenderer.invoke('rw-media-fullscreen-select',id)});

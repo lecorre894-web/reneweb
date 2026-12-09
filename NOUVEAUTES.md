@@ -1,3 +1,7 @@
+## René Web 9.1.5 — verrou natif plein écran
+- Le plein écran natif demeure actif même si le document quitte le plein écran HTML ou si le chargement dépasse 18 secondes. Cadre vidéo de repli sans redémarrage du flux ni modification de qualité ; sortie explicite par Échap, commande plein écran existante ou bouton du lecteur. Réserve 12 conservée.
+- Télécommande HTML et protocole intacts ; seul raccordement PC de la commande plein écran adapté. Tests Electron prolongés et commande HTTP appairée.
+
 ## René Web 9.1.4 — Réserve 12 Ko/s (expérimental)
 - Préchargement différé volontaire de YouTube et WebTV : réserve réelle contiguë, vitesse de remplissage observée, durée indicative, reprise manuelle. Aucune modification de résolution, débit qualité, vitesse, volume, télécommande ou autres modules.
 - HLS : extension réversible des limites de réserve et du délai de chargement des fragments pendant le mode actif. Le lecteur YouTube contrôle toujours son tampon. Le direct ne peut pas être garanti sous le débit encodé.

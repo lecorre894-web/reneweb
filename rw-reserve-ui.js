@@ -22,8 +22,8 @@
  button.onclick=()=>{if(!ui.hidden){reset();return}ui.hidden=false;button.setAttribute('aria-expanded','true');set('Cliquez sur Précharger. La lecture reste en pause jusqu’à votre action. Le lecteur peut limiter sa réserve.');update()};
  relocate();
  }
- function relocate(){if(!button||!ui)return;const full=document.fullscreenElement;const target=full&&full.tagName!=='VIDEO'?full:document.body;if(!target)return;
- if(tv&&!full){const row=document.querySelector('.barreA');if(row){if(button.parentElement!==row)row.append(button);button.style.position='static';if(ui.parentElement!==row)row.append(ui);ui.style.position='static';return}}
+ function relocate(){if(!button||!ui)return;const full=document.fullscreenElement;const locked=document.documentElement.dataset.rwFullscreenLock==='1';const target=full&&full.tagName!=='VIDEO'?full:locked&&tv?document.querySelector('#rwMediaStage'):document.body;if(!target)return;
+ if(tv&&!full&&!locked){const row=document.querySelector('.barreA');if(row){if(button.parentElement!==row)row.append(button);button.style.position='static';if(ui.parentElement!==row)row.append(ui);ui.style.position='static';return}}
  if(button.parentElement!==target)target.append(button);if(ui.parentElement!==target)target.append(ui);button.style.position='fixed';button.style.right='14px';button.style.top='12px';ui.style.position='fixed';ui.style.right='14px';ui.style.top='52px';
  }
  function update(){if(!watch()){reset();if(button)button.hidden=true;return}mount();if(button)button.hidden=tv&&document.querySelector('#rwMediaStage')?.dataset.mode==='radio';if(ui?.hidden)return;relocate();const el=video();if(!el)return;
@@ -40,6 +40,6 @@
  if(active&&r===0&&b<p.target)lines.push('Le lecteur ne remplit plus le tampon. Lecture manuelle possible.');
  if(active&&!el.paused){reset();return}set(lines.join('\n'));
  }
- window.RWReserve={attachHls,reset,active:()=>active};document.addEventListener('fullscreenchange',relocate);window.addEventListener('pagehide',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
+ window.RWReserve={attachHls,reset,active:()=>active};document.addEventListener('fullscreenchange',relocate);document.addEventListener('rw-fullscreen-lock',relocate);window.addEventListener('pagehide',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
  const init=()=>{if(watch())mount();setInterval(update,500)};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
