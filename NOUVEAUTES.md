@@ -1,3 +1,8 @@
+## René Web 9.1.6 — correctif ciblé Claude, plein écran
+- Le vrai plein écran Chromium est demandé sur le lecteur lorsque disponible, une tentative par document, y compris via la télécommande. Le verrou natif et le cadre CSS restent un secours sans réduction de qualité.
+- Sortie volontaire : libération du document hôte et de la vidéo (double Échap), suppression du niveau screen-saver pour le lecteur géré, aucune boucle moveTop. Pas de modification des paramètres GPU. Test de pixels vidéo contrôlés et de sortie complète des deux couches. La disparition d’image sur le matériel réel reste à vérifier.
+- Tous les modules précédents et la télécommande conservés. Ne pas appliquer p902.py intégralement sur cette version.
+
 ## René Web 9.1.5 — verrou natif plein écran
 - Le plein écran natif demeure actif même si le document quitte le plein écran HTML ou si le chargement dépasse 18 secondes. Cadre vidéo de repli sans redémarrage du flux ni modification de qualité ; sortie explicite par Échap, commande plein écran existante ou bouton du lecteur. Réserve 12 conservée.
 - Télécommande HTML et protocole intacts ; seul raccordement PC de la commande plein écran adapté. Tests Electron prolongés et commande HTTP appairée.

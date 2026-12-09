@@ -306,7 +306,7 @@ ipcMain.handle('rw-banc-vide',async()=>{for(const n of ['banc-normal','banc-rene
 app.on('browser-window-created',(e,w)=>{let t=null,nous=false;
  const garde=()=>{try{w.setAlwaysOnTop(true,'screen-saver');w.moveTop()}catch(x){}};
  w.on('enter-html-full-screen',()=>{if(w.__rwManagedFullscreen)return;try{if(!w.isFullScreen()){w.setFullScreen(true);nous=true}}catch(x){}garde();clearInterval(t);t=setInterval(garde,1500)});
- w.on('blur',()=>{if(t)setTimeout(garde,300)});
+ w.on('blur',()=>{if(w.__rwManagedFullscreen)return;if(t)setTimeout(()=>{try{if(t&&!w.isFocused())garde()}catch(x){}},300)});
  w.on('leave-html-full-screen',()=>{if(w.__rwManagedFullscreen)return;clearInterval(t);t=null;try{w.setAlwaysOnTop(false);if(nous&&w.isFullScreen())w.setFullScreen(false)}catch(x){}nous=false})});
 
 /*v6.25 tuiles René : fils de dessin et carte graphique, choisis au démarrage*/

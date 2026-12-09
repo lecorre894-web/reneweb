@@ -17,26 +17,38 @@ function attach(win,{ipcMain,kind=classify,mainURL=pathToFileURL(path.join(__dir
  const host=win.webContents,guests=new Map();let owner=null,locked=false,html=false,nativeOwned=false,normalHtml=false,closed=false,epoch=0,loop=null,busy=false;
  const alive=()=>!closed&&!win.isDestroyed();
  const layout=on=>{if(alive()&&host.getURL()===mainURL)host.executeJavaScript('document.body.classList.toggle("rwMediaFullscreen",'+!!on+');0').catch(()=>{})};
- const native=()=>{if(!alive()||!win.isVisible()||win.isMinimized())return;try{if(!win.isFullScreen()){nativeOwned=true;win.setFullScreen(true)}if(!win.isAlwaysOnTop())win.setAlwaysOnTop(true,'screen-saver')}catch{}};
+ const native=()=>{if(!alive()||!win.isVisible()||win.isMinimized())return;try{if(!win.isFullScreen()){nativeOwned=true;win.setFullScreen(true)}if(!locked&&!win.isAlwaysOnTop())win.setAlwaysOnTop(true,'screen-saver')}catch{}};
  const cleanup=g=>{if(!g||g.isDestroyed())return;g.executeJavaScript(clean).catch(()=>{})};
- function release(){const g=owner;locked=false;owner=null;html=false;normalHtml=false;epoch++;clearInterval(loop);loop=null;layout(false);cleanup(g);if(alive())try{win.setAlwaysOnTop(false);if(nativeOwned&&win.isFullScreen())win.setFullScreen(false)}catch{}nativeOwned=false}
+ /* Claude : le document hôte doit sortir aussi, mais seulement sur sortie volontaire. */
+ function exitHost(e){if(!alive()||locked||e!==epoch)return Promise.resolve();return host.executeJavaScript("(async()=>{if(document.fullscreenElement)try{await document.exitFullscreen()}catch{}return !document.fullscreenElement})()").catch(()=>{})}
+ function release(){const g=owner,meta=g&&guests.get(g.id);if(meta)meta.presented=false;locked=false;owner=null;html=false;normalHtml=false;const e=++epoch;clearInterval(loop);loop=null;layout(false);
+ const done=g&&!g.isDestroyed()?g.executeJavaScript(clean).catch(()=>{}):Promise.resolve();void done.then(()=>exitHost(e));
+ if(alive())try{win.setAlwaysOnTop(false);if(nativeOwned&&win.isFullScreen())win.setFullScreen(false)}catch{}nativeOwned=false}
+
  async function tick(){const g=owner;if(!locked||!g||busy||!alive()||!win.isVisible()||win.isMinimized()||g.isDestroyed())return;const k=kind(g.getURL());if(!k||g.isLoadingMainFrame())return;const e=epoch,meta=guests.get(g.id);if(!meta)return;busy=true;try{
- const s=await g.executeJavaScript('({html:!!document.fullscreenElement,exit:!!window.__rwFsLock?.exit,marker:document.documentElement?.dataset.rwFullscreenLock==="1"})');if(e!==epoch||owner!==g||!locked)return;if(s.exit){release();return}html=s.html;
- if(!s.marker||!meta.css){if(!meta.css){await g.insertCSS(cssFor(k),{cssOrigin:'user'});if(e!==epoch||owner!==g||!locked)return;meta.css=true}await g.executeJavaScript(install);if(e!==epoch||owner!==g||!locked){if(owner!==g||!locked)cleanup(g);return}}native();
+ const s=await g.executeJavaScript('({html:!!document.fullscreenElement,exit:!!window.__rwFsLock?.exit,marker:document.documentElement?.dataset.rwFullscreenLock==="1"})');if(e!==epoch||owner!==g||!locked)return;if(s.exit){release();return}html=s.html;if(html)meta.presented=true;
+ if(!s.marker||!meta.css){if(!meta.css){await g.insertCSS(cssFor(k),{cssOrigin:'user'});if(e!==epoch||owner!==g||!locked)return;meta.css=true}await g.executeJavaScript(install);if(e!==epoch||owner!==g||!locked){if(owner!==g||!locked)cleanup(g);return}}
+ /* Vrai plein écran Chromium en priorité. Une tentative par document une fois le lecteur visible.
+    Si la page refuse ou sort spontanément, le verrou natif et la présentation CSS restent actifs. */
+ if(!html&&!meta.presented){
+ const selector=k==='tv'?'#rwMediaStage':'#movie_player';
+ const present=await g.executeJavaScript("(async()=>{if(document.fullscreenElement)return 'entered';const el=document.querySelector("+JSON.stringify(selector)+");if(!el||!el.getBoundingClientRect().width)return 'waiting';try{await el.requestFullscreen();return document.fullscreenElement?'entered':'refused'}catch{return 'refused'}})()",true).catch(()=> 'refused');
+ if(e!==epoch||owner!==g||!locked)return;if(present!=='waiting')meta.presented=true;if(present==='entered')html=true;
+ }native();
  }catch{}finally{busy=false}}
  function lock(g){if(!alive()||!g||g.isDestroyed()||!guests.has(g.id)||!kind(g.getURL())||!win.isVisible())return false;
- if(owner!==g){const previous=owner;epoch++;owner=g;cleanup(previous)}locked=true;normalHtml=false;layout(true);native();if(!loop)loop=setInterval(()=>void tick(),400);void tick();return true}
- function select(g){if(!locked)return false;if(!g||g.isDestroyed()||!kind(g.getURL())){release();return false}return lock(g)}
+ if(owner!==g){const previous=owner;epoch++;owner=g;const pm=previous&&guests.get(previous.id);if(pm)pm.presented=false;cleanup(previous)}if(!locked){try{win.setAlwaysOnTop(false)}catch{}}locked=true;normalHtml=false;layout(true);native();if(!loop)loop=setInterval(()=>void tick(),400);void tick();return true}
+ function select(g){if(!locked)return false;if(g&&!g.isDestroyed()&&!kind(g.getURL())&&(g.isLoadingMainFrame()||!g.getURL()||g.getURL()==='about:blank'))return false;if(!g||g.isDestroyed()||!kind(g.getURL())){release();return false}return lock(g)}
  function toggle(g){if(!g||!guests.has(g.id)||g.isDestroyed()||!kind(g.getURL()))return null;if(locked){release();return 'sortie'}return lock(g)?'entree':null}
  async function before(g,target){if(!locked||!g||!guests.has(g.id)||g.isDestroyed()||!kind(target))return false;if(owner!==g&&kind(g.getURL()))lock(g);return owner===g}
  function escape(e,input){if(input.type==='keyDown'&&['Escape','F11'].includes(input.key)&&locked){e.preventDefault();release()}}
  function genericEnter(){if(locked)return;normalHtml=true;native()}
- function genericLeave(){if(locked)return;if(normalHtml){normalHtml=false;if(alive())try{win.setAlwaysOnTop(false);if(nativeOwned&&win.isFullScreen())win.setFullScreen(false)}catch{}nativeOwned=false}}
+ function genericLeave(){if(locked)return;if(normalHtml){normalHtml=false;void exitHost(epoch);if(alive())try{win.setAlwaysOnTop(false);if(nativeOwned&&win.isFullScreen())win.setFullScreen(false)}catch{}nativeOwned=false}}
  host.on('will-attach-webview',(_e,prefs)=>{prefs.disableHtmlFullscreenWindowResize=true});
- host.on('did-attach-webview',(_e,g)=>{const meta={css:false,g};guests.set(g.id,meta);
- g.on('enter-html-full-screen',()=>{if(kind(g.getURL())){if(!locked||owner===g){html=true;lock(g)}}else genericEnter()});
+ host.on('did-attach-webview',(_e,g)=>{const meta={css:false,presented:false,g};guests.set(g.id,meta);
+ g.on('enter-html-full-screen',()=>{if(kind(g.getURL())){if(!locked||owner===g){html=true;meta.presented=true;lock(g)}}else genericEnter()});
  g.on('leave-html-full-screen',()=>{if(owner===g){html=false;void tick()}else genericLeave()});g.on('before-input-event',escape);
- g.on('did-start-navigation',(_e,a,inPlace,isMainFrame)=>{const main=typeof a==='object'?a.isMainFrame:isMainFrame,inside=typeof a==='object'?a.isSameDocument:inPlace;if(main===false||inside)return;meta.css=false;if(owner===g){epoch++;html=false}});
+ g.on('did-start-navigation',(_e,a,inPlace,isMainFrame)=>{const main=typeof a==='object'?a.isMainFrame:isMainFrame,inside=typeof a==='object'?a.isSameDocument:inPlace;if(main===false||inside)return;meta.css=false;meta.presented=false;if(owner===g){epoch++;html=false}});
  g.on('did-finish-load',()=>{if(owner===g&&locked){if(!kind(g.getURL()))release();else void tick()}});
  g.on('did-navigate-in-page',()=>{if(owner===g&&locked){if(!kind(g.getURL()))release();else void tick()}});
  g.on('destroyed',()=>{guests.delete(g.id);if(owner===g)release()});});
