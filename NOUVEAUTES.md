@@ -1,3 +1,6 @@
+## René Web 9.1.9 — correctif YouTube p919 adapté
+- Ajout des Client Hints uniquement pour les navigations mainFrame/subFrame HTTPS hors liste SANSCH de Claude. En-têtes natifs, langue, permissions, cookies, protections et HTTP hérité conservés. Le patch Python original ne reconnaît pas le module séparé de la 9.1.8 ; adaptation ciblée de main.js et rw-compat-918.cjs. Tests de non-régression. Lecture YouTube prolongée à confirmer avant publication.
+
 ## René Web 9.1.8 — passe-partout de Claude (adaptation sécurisée)
 - Client Hints Chromium réels si absents, langue française et anglaise, cookies des services intégrés utiles hors mode privé/zone sensible. Bouclier et flux inchangés.
 - Autorisations HTTPS par origine et type de média, confirmation explicite, aucun droit inconnu accordé, aucune lecture ni écriture de permissions persistantes en zone sensible ou privée. Partage d’écran et presse-papiers sur confirmation ponctuelle, ouverture externe limitée aux schémas mailto/tel si identifiables. Fonctionnement effectif des API dépendant d’Electron et de Windows à vérifier.

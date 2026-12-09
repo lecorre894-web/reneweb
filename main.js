@@ -46,7 +46,7 @@ function arme(ses){
    return cb({})}
   if(global.RW_BD&&d.resourceType==='image')return cb({cancel:true});if(!baisses.has(racine(page))&&estPisteur(h)){const id=d.webContentsId;compte.set(id,(compte.get(id)||0)+1);envoie(id);return cb({cancel:true})}
   cb({})});
- ses.webRequest.onBeforeSendHeaders({urls:['*://*/*']},(d,cb)=>{const H=d.requestHeaders;H['Sec-GPC']='1';H['DNT']='1';RW918.headers(H,d.url,process.versions.chrome,process.platform);
+ ses.webRequest.onBeforeSendHeaders({urls:['*://*/*']},(d,cb)=>{const H=d.requestHeaders;H['Sec-GPC']='1';H['DNT']='1';/*v9.1.9*/RW918.headers(H,d.url,process.versions.chrome,process.platform,d.resourceType);
   const page=hote(d.referrer||'');if(d.resourceType!=='mainFrame'&&page&&racine(page)!==racine(hote(d.url))&&!baisses.has(racine(page))&&!AUTH.test(hote(d.url))&&!RW918.cookies(hote(d.url),rw918Private(ses))){for(const k of Object.keys(H))if(k.toLowerCase()==='cookie')delete H[k]}
   cb({requestHeaders:H})});
  ses.webRequest.onHeadersReceived({urls:['*://*/*']},(d,cb)=>{const page=hote(d.referrer||'');const H=d.responseHeaders||{};

@@ -6,8 +6,9 @@ const LANG='fr-FR,fr,en-US,en',LANG_HEADER='fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7'
 const NAMES={media:'la caméra ou le micro',geolocation:'ta position',notifications:'t’envoyer des notifications','display-capture':'partager ton écran',midi:'tes instruments MIDI','clipboard-read':'lire ton presse-papiers',openExternal:'ouvrir une application de ton PC'};
 const DIRECT=new Set(['fullscreen','clipboard-sanitized-write','pointerLock']);
 const once=new Set(['display-capture','clipboard-read','openExternal']);
-function headers(H,url,chrome,platform='win32'){if(!url.startsWith('https://'))return H;const find=n=>Object.keys(H).find(k=>k.toLowerCase()===n);
- const major=String(chrome||'').split('.')[0];if(platform==='win32'&&/^\d+$/.test(major)&&Number(major)>0){if(!find('sec-ch-ua'))H['Sec-CH-UA']='"Chromium";v="'+major+'", "Not_A Brand";v="24"';if(!find('sec-ch-ua-mobile'))H['Sec-CH-UA-Mobile']='?0';if(!find('sec-ch-ua-platform'))H['Sec-CH-UA-Platform']='"Windows"'}
+/*v9.1.9*/const SANSCH=/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|googlevideo\.com|ytimg\.com|ggpht\.com|google\.com|google\.fr|gstatic\.com|googleapis\.com|googleusercontent\.com|doubleclick\.net)$/;
+function headers(H,url,chrome,platform='win32',resourceType){if(!url.startsWith('https://'))return H;const find=n=>Object.keys(H).find(k=>k.toLowerCase()===n);
+ const major=String(chrome||'').split('.')[0];let allowed=false;try{allowed=(resourceType==='mainFrame'||resourceType==='subFrame')&&!SANSCH.test(new URL(url).hostname.toLowerCase().replace(/\.$/,''))}catch{}if(allowed&&!find('sec-ch-ua')&&platform==='win32'&&/^\d+$/.test(major)&&Number(major)>0){if(!find('sec-ch-ua'))H['Sec-CH-UA']='"Chromium";v="'+major+'", "Not_A Brand";v="24"';if(!find('sec-ch-ua-mobile'))H['Sec-CH-UA-Mobile']='?0';if(!find('sec-ch-ua-platform'))H['Sec-CH-UA-Platform']='"Windows"'}
  const k=find('accept-language');if(!k)H['Accept-Language']=LANG_HEADER;else if(/^fr$/i.test(H[k]))H[k]=LANG_HEADER;return H}
 function cookies(host,priv=false){return !priv&&COMPAT.test(String(host||'').toLowerCase())}
 function origin(u){try{const x=new URL(u);return x.protocol==='https:'&&!x.username&&!x.password?x.origin:null}catch{return null}}
