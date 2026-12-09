@@ -1,3 +1,8 @@
+## René Web 9.1.7 — signature de navigateur corrigée (Claude)
+- Dailymotion et les sites exigeants : suppression du jeton René Web mal encodé et des caractères non ASCII dans les trois nettoyages de session et la signature par défaut. Version Chromium réelle conservée.
+- Tests de signatures et en-têtes HTTP réels sur cinq sessions Electron (endpoint local). La lecture Dailymotion sur Internet reste à confirmer.
+- Plein écran 9.1.6, télécommande, Réserve 12, Contact, Biper et WordBook conservés.
+
 ## René Web 9.1.6 — correctif ciblé Claude, plein écran
 - Le vrai plein écran Chromium est demandé sur le lecteur lorsque disponible, une tentative par document, y compris via la télécommande. Le verrou natif et le cadre CSS restent un secours sans réduction de qualité.
 - Sortie volontaire : libération du document hôte et de la vidéo (double Échap), suppression du niveau screen-saver pour le lecteur géré, aucune boucle moveTop. Pas de modification des paramètres GPU. Test de pixels vidéo contrôlés et de sortie complète des deux couches. La disparition d’image sur le matériel réel reste à vérifier.
