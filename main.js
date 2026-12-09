@@ -33,22 +33,26 @@ const estPisteur=h=>{h=(h||'').toLowerCase();while(h.includes('.')){if(LISTE.has
 const racine=h=>{const p=(h||'').split('.');return p.slice(-2).join('.')};
 const hote=u=>{try{return new URL(u).hostname}catch(e){return ''}};
 let baisses=new Set(),httpsForce=true;const compte=new Map();
+/*v9.1.8 passe-partout — Claude, garde-fous de confidentialité*/
+const RW918=require('./rw-compat-918.cjs');
+const rw918Private=ses=>global.RW_ZS||ses===session.fromPartition('prive');
+const rw918Legacy=RW918.legacyController({app,dialog:require('electron').dialog,BrowserWindow,privateMode:rw918Private,httpsEnabled:()=>httpsForce});
 function arme(ses){
- ses.setSpellCheckerEnabled(false);ses.setUserAgent(ses.getUserAgent().replace(/ (rene-web|Rene-Web-2|Electron|Ren\S*\s?Web)\/\S+/gi,'').replace(/[^\x20-\x7E]/g,''));/*v3.4 UA vrai moteur*/
+ ses.setSpellCheckerEnabled(false);ses.setUserAgent(ses.getUserAgent().replace(/ (rene-web|Rene-Web-2|Electron|Ren\S*\s?Web)\/\S+/gi,'').replace(/[^\x20-\x7E]/g,''),RW918.LANG);/*v3.4 UA vrai moteur*/
  ses.webRequest.onBeforeRequest({urls:['*://*/*']},(d,cb)=>{
   const h=hote(d.url),page=hote(d.referrer||'')||h;
   if(d.resourceType==='mainFrame'){
-   if(httpsForce&&d.url.startsWith('http://')&&!/^(localhost|127\.|10\.|192\.168\.)/.test(h))return cb({redirectURL:'https://'+d.url.slice(7)});
+   const redirectURL=rw918Legacy.before(ses,d);if(redirectURL)return cb({redirectURL});
    return cb({})}
   if(global.RW_BD&&d.resourceType==='image')return cb({cancel:true});if(!baisses.has(racine(page))&&estPisteur(h)){const id=d.webContentsId;compte.set(id,(compte.get(id)||0)+1);envoie(id);return cb({cancel:true})}
   cb({})});
- ses.webRequest.onBeforeSendHeaders({urls:['*://*/*']},(d,cb)=>{const H=d.requestHeaders;H['Sec-GPC']='1';H['DNT']='1';
-  const page=hote(d.referrer||'');if(d.resourceType!=='mainFrame'&&page&&racine(page)!==racine(hote(d.url))&&!baisses.has(racine(page))&&!AUTH.test(hote(d.url))){delete H['Cookie'];delete H['cookie']}
+ ses.webRequest.onBeforeSendHeaders({urls:['*://*/*']},(d,cb)=>{const H=d.requestHeaders;H['Sec-GPC']='1';H['DNT']='1';RW918.headers(H,d.url,process.versions.chrome,process.platform);
+  const page=hote(d.referrer||'');if(d.resourceType!=='mainFrame'&&page&&racine(page)!==racine(hote(d.url))&&!baisses.has(racine(page))&&!AUTH.test(hote(d.url))&&!RW918.cookies(hote(d.url),rw918Private(ses))){for(const k of Object.keys(H))if(k.toLowerCase()==='cookie')delete H[k]}
   cb({requestHeaders:H})});
  ses.webRequest.onHeadersReceived({urls:['*://*/*']},(d,cb)=>{const page=hote(d.referrer||'');const H=d.responseHeaders||{};
-  if(d.resourceType!=='mainFrame'&&page&&racine(page)!==racine(hote(d.url))&&!baisses.has(racine(page))&&!AUTH.test(hote(d.url)))for(const k of Object.keys(H))if(k.toLowerCase()==='set-cookie')delete H[k];
+  if(d.resourceType!=='mainFrame'&&page&&racine(page)!==racine(hote(d.url))&&!baisses.has(racine(page))&&!AUTH.test(hote(d.url))&&!RW918.cookies(hote(d.url),rw918Private(ses)))for(const k of Object.keys(H))if(k.toLowerCase()==='set-cookie')delete H[k];
   cb({responseHeaders:H})});
- ses.setPermissionRequestHandler((wc,perm,cb)=>cb(['fullscreen','clipboard-sanitized-write'].includes(perm)));
+ RW918.installPermissions(ses,{app,dialog:require('electron').dialog,BrowserWindow,privateMode:()=>rw918Private(ses)});
  ses.on('will-download',(e,item)=>idmPrend(ses,e,item))}
 let W=null;const envoie=id=>W?.webContents.send('bloque',id,compte.get(id)||0);
 ipcMain.on('baisses',(e,L)=>{baisses=new Set(L)});ipcMain.on('https',(e,v)=>{httpsForce=!!v});ipcMain.on('raz',(e,id)=>{compte.set(id,0);envoie(id)});

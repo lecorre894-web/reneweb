@@ -1,3 +1,9 @@
+## René Web 9.1.8 — passe-partout de Claude (adaptation sécurisée)
+- Client Hints Chromium réels si absents, langue française et anglaise, cookies des services intégrés utiles hors mode privé/zone sensible. Bouclier et flux inchangés.
+- Autorisations HTTPS par origine et type de média, confirmation explicite, aucun droit inconnu accordé, aucune lecture ni écriture de permissions persistantes en zone sensible ou privée. Partage d’écran et presse-papiers sur confirmation ponctuelle, ouverture externe limitée aux schémas mailto/tel si identifiables. Fonctionnement effectif des API dépendant d’Electron et de Windows à vérifier.
+- HTTP hérité : proposition explicite uniquement après échec réseau de l’upgrade d’un GET HTTP initial ; jamais après erreur TLS/certificat. Accord limité à l’origine et à la session normale.
+- Télécommande, Contact, Biper et autres modules conservés. Le patch p918 n’est pas appliqué littéralement : garde-fous ci-dessus. Tests unitaires et compilation Windows, validation des sites réels encore nécessaire.
+
 ## René Web 9.1.7 — signature de navigateur corrigée (Claude)
 - Dailymotion et les sites exigeants : suppression du jeton René Web mal encodé et des caractères non ASCII dans les trois nettoyages de session et la signature par défaut. Version Chromium réelle conservée.
 - Tests de signatures et en-têtes HTTP réels sur cinq sessions Electron (endpoint local). La lecture Dailymotion sur Internet reste à confirmer.
