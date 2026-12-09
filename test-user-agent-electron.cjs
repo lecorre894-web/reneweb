@@ -1,5 +1,5 @@
 'use strict';
-const {app,BrowserWindow,session}=require('electron'),a=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{clean}=require('./test-user-agent.cjs');
+const {app,BrowserWindow,session}=require('electron'),a=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{clean,signature}=require('./test-user-agent.cjs');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rw-ua-'));app.setPath('userData',dir);
 const original=app.userAgentFallback;app.userAgentFallback=clean(original);
 /* Keep the process and previous windows alive until all session checks finish. */
@@ -16,7 +16,7 @@ app.whenReady().then(async()=>{
  const w=new BrowserWindow({show:false,webPreferences:{session:ses,sandbox:true,contextIsolation:true,nodeIntegration:false}});
  windows.push(w);console.log('Checking UA session: '+(p||'default'));
  await w.loadURL(endpoint+'?session='+i);const header=await w.webContents.executeJavaScript('document.body.innerText.trim()');const ua=await w.webContents.executeJavaScript('navigator.userAgent');
- for(const s of [header,ua]){a.match(s,/^[\x20-\x7E]+$/);a.doesNotMatch(s,/ (?:rene-web|Rene-Web-2|Electron|Ren\S*\s?Web)\/\S+/i);a.match(s,/Chrome\/\d+\.\d+\.\d+\.\d+/);a.equal(s,clean(s))}
+ for(const s of [header,ua]){a.match(s,/^[\x20-\x7E]+$/);a.ok(s.endsWith(signature));a.equal(s.split(' ReneWeb/').length-1,1);a.doesNotMatch(s.slice(0,-signature.length),/ (?:rene-web|Rene-Web-2|Electron|Ren\S*\s?Web)\/\S+/i);a.match(s,/Chrome\/\d+\.\d+\.\d+\.\d+/);a.equal(s,clean(s))}
  console.log('PASS actual HTTP UA: '+(p||'default')+' '+header);
  }
  clearTimeout(timer);for(const w of windows)w.destroy();server.close();app.exit(0);

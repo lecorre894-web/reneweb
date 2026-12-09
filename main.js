@@ -1,5 +1,5 @@
 // René Web v3 — navigateur maison, sans Google : Bouclier (pubs, pisteurs, cookies tiers), HTTPS forcé, onglet privé, favoris, historique, téléchargements
-const {app,BrowserWindow,ipcMain,session,webContents}=require('electron');/*v9.1.7 UA propre pour toutes les fenêtres*/try{app.userAgentFallback=app.userAgentFallback.replace(/ (rene-web|Rene-Web-2|Electron|Ren\S*\s?Web)\/\S+/gi,'').replace(/[^\x20-\x7E]/g,'')}catch(e){}/*v8.4*/global.RW_ZS=(()=>{try{return JSON.parse(require('fs').readFileSync(require('path').join(app.getPath('userData'),'zone-sensible.json'),'utf8')).on===true}catch(e){return false}})();const path=require('path');const {spawn,execFile}=require('child_process');
+const {app,BrowserWindow,ipcMain,session,webContents}=require('electron');/*v9.1.7 UA propre pour toutes les fenêtres*/try{app.userAgentFallback=app.userAgentFallback.replace(/ (rene-web|Rene-Web-2|Electron|Ren\S*\s?Web)\/\S+/gi,'').replace(/[^\x20-\x7E]/g,'')+' ReneWeb/'+app.getVersion()/*v9.2.0*/}catch(e){}/*v8.4*/global.RW_ZS=(()=>{try{return JSON.parse(require('fs').readFileSync(require('path').join(app.getPath('userData'),'zone-sensible.json'),'utf8')).on===true}catch(e){return false}})();const path=require('path');const {spawn,execFile}=require('child_process');
 // ---------- DOUBLE ROBOT (explorateur + préchargeur) dans WSL ----------
 const wsl=(cmd,args=[])=>['-e','bash','-c',cmd,'_',...args];let robotProc=null;
 /*v8.1 René Robot en JavaScript*/const robotCherche=q=>Promise.resolve().then(()=>{try{return require('./robot.js').cherche(app.getPath('userData'),q)}catch(x){return 'muet (robot absent)'}});
@@ -38,7 +38,7 @@ const RW918=require('./rw-compat-918.cjs');
 const rw918Private=ses=>global.RW_ZS||ses===session.fromPartition('prive');
 const rw918Legacy=RW918.legacyController({app,dialog:require('electron').dialog,BrowserWindow,privateMode:rw918Private,httpsEnabled:()=>httpsForce});
 function arme(ses){
- ses.setSpellCheckerEnabled(false);ses.setUserAgent(ses.getUserAgent().replace(/ (rene-web|Rene-Web-2|Electron|Ren\S*\s?Web)\/\S+/gi,'').replace(/[^\x20-\x7E]/g,''),RW918.LANG);/*v3.4 UA vrai moteur*/
+ ses.setSpellCheckerEnabled(false);ses.setUserAgent(ses.getUserAgent().replace(/ (rene-web|Rene-Web-2|Electron|Ren\S*\s?Web)\/\S+/gi,'').replace(/[^\x20-\x7E]/g,'')+' ReneWeb/'+app.getVersion()/*v9.2.0*/,RW918.LANG);/*v3.4 UA vrai moteur*/
  ses.webRequest.onBeforeRequest({urls:['*://*/*']},(d,cb)=>{
   const h=hote(d.url),page=hote(d.referrer||'')||h;
   if(d.resourceType==='mainFrame'){
@@ -100,7 +100,7 @@ app.on('web-contents-created',(e,wc)=>{if(wc.getType()==='webview')wc.on('did-st
 app.on('web-contents-created',(e,wc)=>{wc.setWindowOpenHandler(({url,features})=>{const h=hote(url);
  if(AUTH.test(h)||/popup|width=/.test(features||''))return {action:'allow',overrideBrowserWindowOptions:{width:560,height:760,autoHideMenuBar:true,backgroundColor:'#ffffff',title:'Connexion'}};
  W?.webContents.send('ouvre',url);return {action:'deny'}})});
-app.whenReady().then(()=>{arme(session.defaultSession);arme(session.fromPartition('prive'));/*v4.0 webtv*/{const tv=session.fromPartition('persist:webtv');tv.setUserAgent(tv.getUserAgent().replace(/ (rene-web|Rene-Web-2|Electron|Ren\S*\s?Web)\/\S+/gi,'').replace(/[^\x20-\x7E]/g,''));tv.webRequest.onHeadersReceived((d,cb)=>{const H=d.responseHeaders||{};for(const k of Object.keys(H))if(/^access-control-allow-(origin|headers)$/i.test(k))delete H[k];H['Access-Control-Allow-Origin']=['*'];H['Access-Control-Allow-Headers']=['*'];cb({responseHeaders:H})})}
+app.whenReady().then(()=>{arme(session.defaultSession);arme(session.fromPartition('prive'));/*v4.0 webtv*/{const tv=session.fromPartition('persist:webtv');tv.setUserAgent(tv.getUserAgent().replace(/ (rene-web|Rene-Web-2|Electron|Ren\S*\s?Web)\/\S+/gi,'').replace(/[^\x20-\x7E]/g,'')+' ReneWeb/'+app.getVersion()/*v9.2.0*/);tv.webRequest.onHeadersReceived((d,cb)=>{const H=d.responseHeaders||{};for(const k of Object.keys(H))if(/^access-control-allow-(origin|headers)$/i.test(k))delete H[k];H['Access-Control-Allow-Origin']=['*'];H['Access-Control-Allow-Headers']=['*'];cb({responseHeaders:H})})}
  W=new BrowserWindow({width:1500,height:950,backgroundColor:'#0b0f14',title:'René Web',icon:path.join(__dirname,'reneweb-icon.png'),autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.js'),webviewTag:true,spellcheck:false,disableHtmlFullscreenWindowResize:true}});W.__rwManagedFullscreen=true;W.__rwFullscreen=require('./rw-media-fullscreen.cjs').attach(W,{ipcMain});
  W.loadFile(path.join(__dirname,'index.html'))});
 /*v3.9 copilote local*/
@@ -303,7 +303,7 @@ let ESSV=false;ipcMain.on('essaim',(e,mo)=>{if(ESSV)return;ESSV=true;require('./
 ipcMain.on('essaim-stop',()=>require('./robot.js').stop());
 
 /*v6.19 banc ordre René*/
-app.whenReady().then(()=>{try{arme(session.fromPartition('banc-normal'))}catch(e){}try{const s=session.fromPartition('banc-rene');s.setUserAgent(s.getUserAgent().replace(/ (rene-web|Rene-Web-2|Electron|Ren\S*\s?Web)\/\S+/gi,'').replace(/[^\x20-\x7E]/g,''))}catch(e){}});
+app.whenReady().then(()=>{try{arme(session.fromPartition('banc-normal'))}catch(e){}try{const s=session.fromPartition('banc-rene');s.setUserAgent(s.getUserAgent().replace(/ (rene-web|Rene-Web-2|Electron|Ren\S*\s?Web)\/\S+/gi,'').replace(/[^\x20-\x7E]/g,'')+' ReneWeb/'+app.getVersion()/*v9.2.0*/)}catch(e){}});
 ipcMain.handle('rw-banc-vide',async()=>{for(const n of ['banc-normal','banc-rene']){const s=session.fromPartition(n);try{await s.clearCache();await s.clearStorageData()}catch(e){}}return 1});
 
 /*v6.23 plein ecran tenace : la video reste au-dessus de la barre des taches meme quand une autre appli prend la main*/

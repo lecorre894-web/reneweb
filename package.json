@@ -1,6 +1,6 @@
 {
   "name": "rene-web",
-  "version": "9.1.9",
+  "version": "9.2.0",
   "description": "René Web — navigateur Windows gratuit avec Connect, Web, TV, radio, WordBook, Images et Shopping",
   "main": "main.js",
   "productName": "René Web",

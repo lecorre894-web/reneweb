@@ -9,7 +9,7 @@ const once=new Set(['display-capture','clipboard-read','openExternal']);
 /*v9.1.9*/const SANSCH=/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|googlevideo\.com|ytimg\.com|ggpht\.com|google\.com|google\.fr|gstatic\.com|googleapis\.com|googleusercontent\.com|doubleclick\.net)$/;
 function headers(H,url,chrome,platform='win32',resourceType){if(!url.startsWith('https://'))return H;const find=n=>Object.keys(H).find(k=>k.toLowerCase()===n);
  const major=String(chrome||'').split('.')[0];let allowed=false;try{allowed=(resourceType==='mainFrame'||resourceType==='subFrame')&&!SANSCH.test(new URL(url).hostname.toLowerCase().replace(/\.$/,''))}catch{}if(allowed&&!find('sec-ch-ua')&&platform==='win32'&&/^\d+$/.test(major)&&Number(major)>0){if(!find('sec-ch-ua'))H['Sec-CH-UA']='"Chromium";v="'+major+'", "Not_A Brand";v="24"';if(!find('sec-ch-ua-mobile'))H['Sec-CH-UA-Mobile']='?0';if(!find('sec-ch-ua-platform'))H['Sec-CH-UA-Platform']='"Windows"'}
- const k=find('accept-language');if(!k)H['Accept-Language']=LANG_HEADER;else if(/^fr$/i.test(H[k]))H[k]=LANG_HEADER;return H}
+ const k=find('accept-language');/*v9.2.0 n'ajoute plus la langue aux requêtes qui n'en ont pas (flux vidéo)*/if(k&&/^fr$/i.test(H[k]))H[k]=LANG_HEADER;return H}
 function cookies(host,priv=false){return !priv&&COMPAT.test(String(host||'').toLowerCase())}
 function origin(u){try{const x=new URL(u);return x.protocol==='https:'&&!x.username&&!x.password?x.origin:null}catch{return null}}
 function types(v){return Array.isArray(v)&&v.length&&v.every(x=>x==='audio'||x==='video')?[...new Set(v)].sort():null}
@@ -18,7 +18,7 @@ function installPermissions(ses,{app,dialog,BrowserWindow,privateMode=()=>false}
  const F=()=>path.join(app.getPath('userData'),'permissions.json');let store=null;const read=()=>{if(store)return store;store=Object.create(null);try{const j=JSON.parse(fs.readFileSync(F(),'utf8'));for(const [k,v] of Object.entries(j))if(typeof v==='boolean')store[k]=v}catch{}return store};
  const privateNow=()=>!!privateMode();const persist=(ks,v)=>{if(privateNow())return;try{const P=read();for(const k of ks)P[k]=v;fs.writeFileSync(F(),JSON.stringify(P),{mode:0o600})}catch{}};
  const get=(wc,u,p,t)=>{try{return wc&&!wc.isDestroyed()?keys(origin(wc.getURL()),origin(u),p,t):null}catch{return null}};
- ses.setPermissionCheckHandler((wc,p,u,d={})=>{if(DIRECT.has(p))return true;if(privateNow()||once.has(p))return false;const ks=get(wc,u,p,p==='media'?[d.mediaType]:null);return !!ks&&ks.every(k=>read()[k]===true)});
+ ses.setPermissionCheckHandler((wc,p,u,d={})=>{if(DIRECT.has(p))return true;if(!Object.hasOwn(NAMES,p))return true;/*v9.2.0 vérifications silencieuses hors liste : comportement d'origine du moteur (comme 9.1.7)*/if(privateNow()||once.has(p))return false;const ks=get(wc,u,p,p==='media'?[d.mediaType]:null);return !!ks&&ks.every(k=>read()[k]===true)});
  const pending=new Set();
  ses.setPermissionRequestHandler((wc,p,cb,d={})=>{let called=false;const finish=v=>{if(!called){called=true;cb(!!v)}};
  if(DIRECT.has(p))return finish(true);
