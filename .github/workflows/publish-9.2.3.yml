@@ -1,0 +1,60 @@
+name: Publish verified Rene Web 9.2.3 EXE
+on:
+  push:
+    branches: ['release/publish-9.2.3']
+    paths: ['.github/workflows/publish-9.2.3.yml']
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: publish-rene-web-9.2.3
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: '48528450628'
+      SOURCE_SHA: '82232a40bf981fde5785bc6eacfd6b8c2fb7d451'
+      ARTIFACT_ID: '16397549235'
+    steps:
+      - name: Verify original successful build and artifact identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" | jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .conclusion == "success"'
+          gh api "repos/$GH_REPO/actions/artifacts/$ARTIFACT_ID" | jq -e --arg sha "$SOURCE_SHA" --arg digest "sha256:78d01bd8059a295b7b1c6b6ef33a6a95f2cb9d206803ecad7c4dbe444f35f55e" '.name == "Rene-Web-9.2.3-EXE" and .expired == false and .workflow_run.head_sha == $sha and .digest == $digest'
+          gh api "repos/$GH_REPO/actions/artifacts/$ARTIFACT_ID/zip" > verified.zip
+          echo "78d01bd8059a295b7b1c6b6ef33a6a95f2cb9d206803ecad7c4dbe444f35f55e  verified.zip" | sha256sum --check
+          unzip -q verified.zip -d release
+          find release -type f -print
+      - name: Verify EXE and updater metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release
+          python3 - <<'PY'
+          import base64, hashlib, pathlib, re
+          exe = pathlib.Path('Rene-Web-Setup-9.2.3.exe')
+          blockmap = pathlib.Path(str(exe) + '.blockmap')
+          assert exe.is_file() and blockmap.is_file() and blockmap.stat().st_size > 0
+          data = pathlib.Path('latest.yml').read_text(encoding='utf-8')
+          assert re.search(r'^version:\s*9\.2\.3\s*$', data, re.M)
+          assert exe.name in data
+          hashes = re.findall(r'^\s*sha512:\s*(\S+)\s*$', data, re.M)
+          actual = base64.b64encode(hashlib.sha512(exe.read_bytes()).digest()).decode()
+          assert hashes and all(h == actual for h in hashes), 'Updater SHA512 mismatch'
+          assert exe.open('rb').read(2) == b'MZ'
+          print('EXE SHA256:', hashlib.sha256(exe.read_bytes()).hexdigest())
+          PY
+      - name: Publish exact binaries as a permanent GitHub release
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v9.2.3 >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to overwrite'
+            exit 1
+          fi
+          gh release create v9.2.3 --target "$SOURCE_SHA" --title "René Web 9.2.3 — Correctif YouTube plein écran" --notes "Version 9.2.3 : correction de la hauteur du conteneur vidéo YouTube en plein écran. Installateur Windows issu de la compilation validée 48528450628, sans recompilation. L’édition APPX est disponible sur Microsoft Store." --latest release/Rene-Web-Setup-9.2.3.exe release/Rene-Web-Setup-9.2.3.exe.blockmap release/latest.yml
+          gh release view v9.2.3 --json url,tagName,isDraft,assets
