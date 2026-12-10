@@ -49,11 +49,15 @@ jobs:
       - name: Parse Windows native build scripts
         shell: pwsh
         run: |
-          foreach ($file in @('native/rene-blink/build_windows.ps1','native/rene-blink/compare_windows.ps1')) {
+          foreach ($file in @('native/rene-blink/build_windows.ps1','native/rene-blink/compare_windows.ps1','native/rene-blink/bootstrap_windows.ps1')) {
             $tokens=$null; $errors=$null
             [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $file),[ref]$tokens,[ref]$errors)
             if($errors.Count){$errors | Format-List;throw "Invalid PowerShell: $file"}
           }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install perfetto
       - run: npm install --no-audit
       - name: Reference Electron benchmark (not custom Blink)
         shell: pwsh

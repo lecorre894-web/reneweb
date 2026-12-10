@@ -42,6 +42,8 @@ Expand-Archive -LiteralPath $zip -DestinationPath $engine
 $exe=Join-Path $engine 'electron.exe'
 if(!(Test-Path $exe -PathType Leaf)){throw 'Native electron.exe missing'}
 $probe=Join-Path $here 'native_probe.cjs'
+if(!$env:RW_TRACE_PYTHON){$env:RW_TRACE_PYTHON=(Get-Command python -ErrorAction Stop).Source}
+Invoke-Checked $env:RW_TRACE_PYTHON @('-c','import perfetto.trace_processor')
 $p=Start-Process -FilePath $exe -ArgumentList @('"' + $probe + '"') -Wait -PassThru -RedirectStandardOutput (Join-Path $OutputRoot 'probe.txt') -RedirectStandardError (Join-Path $OutputRoot 'probe-error.txt')
 if($p.ExitCode -ne 0 -or !(Select-String -Path (Join-Path $OutputRoot 'probe.txt') -SimpleMatch 'RENE_NATIVE_BLINK=PASS')){throw 'Native engine probe failed'}
 $stage=Join-Path $OutputRoot 'app'

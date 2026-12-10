@@ -3,6 +3,7 @@
 const {app,BrowserWindow,contentTracing}=require('electron');
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),http=require('node:http');
 const pins=require('./versions.json');
+const {nativeMarker}=require('./trace_marker.cjs');
 const mode=process.env.RW_BENCH_MODE,output=process.env.RW_BENCH_OUTPUT;
 assert.ok(['reference','native'].includes(mode));assert.ok(output&&path.isAbsolute(output));
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rw-blink-ab-'));app.setPath('userData',dir);
@@ -31,9 +32,8 @@ async function run(){
  await contentTracing.startRecording({included_categories:['blink']});
  await win.loadURL(url);
  assert.equal(await win.webContents.executeJavaScript("getComputedStyle(document.querySelector('.row')).color"),'rgb(17, 34, 51)');
- const tracePath=await contentTracing.stopRecording(path.join(dir,'trace.json'));
- const trace=JSON.parse(fs.readFileSync(tracePath,'utf8'));
- const patched=trace.traceEvents.some(e=>e.name==='ReneStylePreDOM');
+ const tracePath=await contentTracing.stopRecording(path.join(dir,'trace.pftrace'));
+ const patched=nativeMarker(tracePath);
  assert.equal(patched,mode==='native','Unexpected native engine marker');
  const samples=[];
  for(let i=0;i<8;i++){
