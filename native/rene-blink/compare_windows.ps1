@@ -19,8 +19,12 @@ New-Item -ItemType Directory -Path $out | Out-Null
 $env:DEPOT_TOOLS_WIN_TOOLCHAIN='0'
 Push-Location $src
 try{
- $gnArgs="import(`"//electron/build/args/release.gn`")`ntarget_cpu=`"x64`""
- Check gn @('gen','out/ReneBlink',"--args=$gnArgs")
+ New-Item -ItemType Directory -Force -Path 'out/ReneBlink' | Out-Null
+ @'
+import("//electron/build/args/release.gn")
+target_cpu="x64"
+'@ | Set-Content -Encoding ascii 'out/ReneBlink/args.gn'
+ Check gn @('gen','out/ReneBlink')
  Check ninja @('-C','out/ReneBlink','electron:electron_dist_zip')
 }finally{Pop-Location}
 $ref=Join-Path $out 'reference'
@@ -31,7 +35,7 @@ Check powershell.exe @('-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Pa
 $bench=Join-Path $here 'benchmark.cjs'
 $engines=@{reference=(Join-Path $ref 'electron.exe');native=(Join-Path $lab 'engine/electron.exe')}
 function Run-Electron([string]$engine,[string]$script,[string]$log){
- $p=Start-Process -FilePath $engine -ArgumentList @('"' + $script + '"') -WorkingDirectory $repo -PassThru -RedirectStandardOutput ($log+'.out') -RedirectStandardError ($log+'.err')
+ $p=Start-Process -FilePath $engine -ArgumentList @('"' + $script + '"') -WorkingDirectory (Split-Path -Parent $script) -PassThru -RedirectStandardOutput ($log+'.out') -RedirectStandardError ($log+'.err')
  if(!$p.WaitForExit(240000)){Stop-Process -Id $p.Id -Force;throw "Test timeout: $script"}
  if($p.ExitCode -ne 0){throw "Test failed: $script ($($p.ExitCode))"}
 }

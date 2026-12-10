@@ -46,6 +46,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Parse Windows native build scripts
+        shell: pwsh
+        run: |
+          foreach ($file in @('native/rene-blink/build_windows.ps1','native/rene-blink/compare_windows.ps1')) {
+            $tokens=$null; $errors=$null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $file),[ref]$tokens,[ref]$errors)
+            if($errors.Count){$errors | Format-List;throw "Invalid PowerShell: $file"}
+          }
       - run: npm install --no-audit
       - name: Reference Electron benchmark (not custom Blink)
         shell: pwsh

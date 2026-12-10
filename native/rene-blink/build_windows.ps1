@@ -27,11 +27,12 @@ Invoke-Checked python @($patcher,$src,'--oilpan-minor-mib',"$OilpanMinorMiB")
 Invoke-Checked python @($patcher,$src,'--apply','--oilpan-minor-mib',"$OilpanMinorMiB")
 Push-Location $src
 try{
- $argsGn=@'
+ New-Item -ItemType Directory -Force -Path 'out/ReneBlink' | Out-Null
+ @'
 import("//electron/build/args/release.gn")
 target_cpu="x64"
-'@
- Invoke-Checked gn @('gen','out/ReneBlink',"--args=$argsGn")
+'@ | Set-Content -Encoding ascii 'out/ReneBlink/args.gn'
+ Invoke-Checked gn @('gen','out/ReneBlink')
  Invoke-Checked ninja @('-C','out/ReneBlink','electron:electron_dist_zip')
 }finally{Pop-Location}
 $zip=Join-Path $src 'out/ReneBlink/dist.zip'
