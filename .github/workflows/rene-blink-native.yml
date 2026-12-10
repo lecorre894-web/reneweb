@@ -20,3 +20,14 @@ jobs:
       - name: Check fail-closed native patch generation
         working-directory: native/rene-blink
         run: python3 -m unittest -v test_apply_native
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate patch against exact upstream revisions
+        working-directory: native/rene-blink
+        run: python3 verify_upstream.py
+      - name: Validate isolated packaging and native proof syntax
+        working-directory: native/rene-blink
+        run: |
+          node --check native_probe.cjs
+          node --test test_configure_lab.cjs
