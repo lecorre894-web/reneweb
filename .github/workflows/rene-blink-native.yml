@@ -60,7 +60,8 @@ jobs:
         run: |
           $env:RW_BENCH_MODE='reference'
           $env:RW_BENCH_OUTPUT=Join-Path $PWD 'reference-0.json'
-          $exe=(node -p "require('electron')").Trim()
+          $exe=(node -p "require('electron')" | Select-Object -Last 1).Trim()
+          if (!(Test-Path -LiteralPath $exe -PathType Leaf)){throw "Electron executable missing: $exe"}
           $p=Start-Process -FilePath $exe -ArgumentList @('native/rene-blink/benchmark.cjs') -PassThru -Wait -RedirectStandardOutput bench-out.txt -RedirectStandardError bench-err.txt
           Get-Content bench-out.txt
           Get-Content bench-err.txt
