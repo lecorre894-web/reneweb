@@ -6,7 +6,7 @@ const wsl=(cmd,args=[])=>['-e','bash','-c',cmd,'_',...args];let robotProc=null;
 ipcMain.on('robot',(e,mode,mo)=>{const lg=l=>W?.webContents.send('robot-ligne',l);require('./robot.js').robot(app.getPath('userData'),mode,mo||20,lg).finally(()=>W?.webContents.send('robot-fin'))});
 ipcMain.on('robot-stop',()=>require('./robot.js').stop());
 app.commandLine.appendSwitch('disable-features','SpellcheckService,MediaRouter,OptimizationHints,Translate,AutofillServerCommunication,InterestFeedContentSuggestions,PrivacySandboxSettings4');
-app.commandLine.appendSwitch('disable-background-networking');/*v9.2.2*/app.commandLine.appendSwitch('disable-direct-composition-video-overlays');/*v3.5 video*/app.commandLine.appendSwitch('use-angle','d3d11');app.commandLine.appendSwitch('ignore-gpu-blocklist');app.commandLine.appendSwitch('enable-gpu-rasterization');app.commandLine.appendSwitch('enable-zero-copy');app.commandLine.appendSwitch('lang','fr');
+app.commandLine.appendSwitch('disable-background-networking');/*v9.2.2*/app.commandLine.appendSwitch('disable-direct-composition-video-overlays');/*v3.5 video*/app.commandLine.appendSwitch('use-angle','d3d11');/* René GPU+: respect Chromium driver safety blocklist. *//* René GPU+: native raster selection. */ /* René GPU+: native compositor selects copy strategy. */app.commandLine.appendSwitch('lang','fr');
 const UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
 // ---------- BOUCLIER : liste maison des régies pub et pisteurs ----------
 const PISTEURS=`doubleclick.net googlesyndication.com googleadservices.com google-analytics.com googletagmanager.com googletagservices.com adservice.google.com analytics.google.com
@@ -38,7 +38,9 @@ const RW918=require('./rw-compat-918.cjs');
 const rw918Private=ses=>global.RW_ZS||ses===session.fromPartition('prive');
 const rw918Legacy=RW918.legacyController({app,dialog:require('electron').dialog,BrowserWindow,privateMode:rw918Private,httpsEnabled:()=>httpsForce});
 const RWEngine=require('./rw-engine.cjs');
-const rwEngine=RWEngine.install({app,ipcMain,session,webContents,host:()=>W,privateMode:()=>!!global.RW_ZS});
+const RWScheduler=require('./rw-scheduler.cjs');
+const rwScheduler=RWScheduler.create({app,webContents,session,privateMode:()=>!!global.RW_ZS,role:RWEngine.role,powerMonitor:require('electron').powerMonitor});
+const rwEngine=RWEngine.install({app,ipcMain,session,webContents,host:()=>W,privateMode:()=>!!global.RW_ZS,scheduler:rwScheduler});
 function arme(ses){
  ses.setSpellCheckerEnabled(false);ses.setUserAgent(ses.getUserAgent().replace(/ (rene-web|Rene-Web-2|Electron|Ren\S*\s?Web)\/\S+/gi,'').replace(/[^\x20-\x7E]/g,'')+' ReneWeb/'+app.getVersion()/*v9.2.0*/,RW918.LANG);/*v3.4 UA vrai moteur*/
  ses.webRequest.onBeforeRequest({urls:['*://*/*']},(d,cb)=>{
@@ -329,11 +331,12 @@ ipcMain.handle('rw-threads',()=>new Promise(ok=>{const ty={};try{app.getAppMetri
  ok((o||'').trim().split(/\r?\n/).filter(Boolean).map(l=>{const[a,b]=l.trim().split(' ');return{pid:+a,type:ty[a]||'?',threads:+b}}))})}));
 
 /*v6.28 cache disque 4096 Mo + mesure*/
-app.commandLine.appendSwitch('disk-cache-size',String(2047*1024*1024));
+const rwCacheMiB=RWScheduler.diskBudget(app.getPath('userData'));
+app.commandLine.appendSwitch('disk-cache-size',String(rwCacheMiB*1024*1024));
 ipcMain.handle('rw-cache',()=>{const fs=require('fs');const U=app.getPath('userData');
  const walk=d=>{let s=0;try{for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=path.join(d,e.name);if(e.isDirectory())s+=walk(f);else try{s+=fs.statSync(f).size}catch(x){}}}catch(x){}return s};
  const L=[];const cherche=(d,n)=>{if(n>4)return;try{for(const e of fs.readdirSync(d,{withFileTypes:true})){if(!e.isDirectory())continue;const f=path.join(d,e.name);if(e.name==='Cache')L.push({dir:path.relative(U,f),mo:+(walk(f)/1048576).toFixed(1)});else cherche(f,n+1)}}catch(x){}};
- cherche(U,0);return{plafond:2047,total:+L.reduce((s,x)=>s+x.mo,0).toFixed(1),L}});
+ cherche(U,0);return{plafond:rwCacheMiB,total:+L.reduce((s,x)=>s+x.mo,0).toFixed(1),L}});
 
 /*v7.0 ponts : reserve d'abord (NVMe -> page), visites -> file des robots, robots -> reserve*/
 {const fs=require('fs'),zlib=require('zlib'),crypto=require('crypto');const RES=path.join(app.getPath('userData'),'reserve'),VIS=path.join(app.getPath('userData'),'visites.txt');try{fs.mkdirSync(RES,{recursive:true})}catch(e){}

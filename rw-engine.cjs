@@ -28,7 +28,7 @@ function monitor(now=()=>performance.now()){
 }
 function role(url){try{const u=new URL(url);if(u.protocol==='file:'&&/\/webtv\.html$/.test(u.pathname))return 'TV/radio';if(u.protocol==='https:'&&/(^|\.)youtube\.com$/.test(u.hostname))return 'YouTube';if(u.protocol==='file:'&&/\/(connect|biper)[^/]*\.html$/.test(u.pathname))return 'Connect/Biper';return 'Web'}catch{return 'Web'}}
 function rasterThreads(n){return Number.isSafeInteger(n)&&n>=1&&n<=8192?n:null}
-function install({app,ipcMain,session,webContents,host,privateMode}){
+function install({app,ipcMain,session,webContents,host,privateMode,scheduler}){
  const normal=monitor(),tv=monitor(),allow=preconnectPolicy(),installed=new WeakSet();let crashes=0;
  const trusted=e=>{try{const w=host();return !!w&&!w.isDestroyed()&&e.sender===w.webContents&&e.senderFrame===w.webContents.mainFrame}catch{return false}};
  const observe=(ses,m,ownBefore=false)=>{if(installed.has(ses))return;installed.add(ses);
@@ -38,11 +38,11 @@ function install({app,ipcMain,session,webContents,host,privateMode}){
  ses.webRequest.onErrorOccurred(filter,d=>{if(privateMode())m.reset();else m.end(d,true)})};
  app.whenReady().then(()=>{observe(session.defaultSession,normal);observe(session.fromPartition('persist:webtv'),tv,true)});
  app.on('render-process-gone',()=>{if(!privateMode())crashes++});
- ipcMain.on('rw-preco',(e,u)=>{if(!trusted(e)||privateMode()||typeof u!=='string'||u.length>2048)return;const p=allow(u);if(p)try{session.defaultSession.preconnect(p)}catch{}});
+ ipcMain.on('rw-preco',(e,u)=>{if(!trusted(e)||privateMode()||typeof u!=='string'||u.length>2048)return;if(scheduler&&!scheduler.allowSpeculation())return;const p=allow(u);if(p)try{session.defaultSession.preconnect(p)}catch{}});
  ipcMain.handle('rw-engine-snapshot',e=>{if(!trusted(e)||privateMode())return null;
  const roles={};for(const wc of webContents.getAllWebContents()){try{if(wc.getType()!=='webview'||wc.session!==session.defaultSession&&wc.session!==session.fromPartition('persist:webtv'))continue;const k=role(wc.getURL());roles[k]=(roles[k]||0)+1}catch{}}
  const processMetrics=app.getAppMetrics().map(m=>({type:m.type,cpu:m.cpu?.percentCPUUsage??null,memoryKiB:m.memory?.workingSetSize??null}));
- return {network:normal.snapshot(),tv:tv.snapshot(),roles,processMetrics,crashes,gpu:app.getGPUFeatureStatus()}});
+ return {network:normal.snapshot(),tv:tv.snapshot(),roles,processMetrics,crashes,scheduler:scheduler?.snapshot()??null,gpu:app.getGPUFeatureStatus()}});
  return {begin(ses,d){if(privateMode()){normal.reset();tv.reset();return}if(ses===session.defaultSession&&/^https?:\/\//.test(d.url))normal.begin(d)}}
 }
 module.exports={publicOrigin,preconnectPolicy,monitor,role,rasterThreads,install};

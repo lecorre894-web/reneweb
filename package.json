@@ -64,7 +64,8 @@
       "!test-reserve*.cjs",
       "!test-user-agent*.cjs",
       "!test-compat-918.cjs",
-      "!test-engine.cjs"
+      "!test-engine.cjs",
+      "!test-scheduler.cjs"
     ],
     "win": {
       "target": "nsis",

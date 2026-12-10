@@ -52,6 +52,7 @@ Check python @((Join-Path $here 'compare_bench.py'),$out)
 # Run both engines against existing application fixtures, not a mock of the engine.
 $stage=Join-Path $lab 'app'
 foreach($mode in @('reference','native')){
+ Run-Electron $engines[$mode] (Join-Path $here 'graphics_probe.cjs') (Join-Path $out "$mode-graphics")
  foreach($test in @('test-media-fullscreen-electron.cjs','test-reserve-electron.cjs','test-user-agent-electron.cjs','test-progress-electron.cjs','test-remote-preview-electron.cjs','test-biper-electron.cjs','test-contact-electron.cjs')){
   Run-Electron $engines[$mode] (Join-Path $stage $test) (Join-Path $out "$mode-$test")
  }

@@ -34,6 +34,8 @@ jobs:
         run: |
           node --check native_probe.cjs
           node --test test_configure_lab.cjs
+      - name: Scheduler and media policy checks
+        run: node --test test-engine.cjs test-scheduler.cjs
       - name: Validate benchmark comparison logic
         working-directory: native/rene-blink
         run: |
@@ -85,6 +87,14 @@ jobs:
           Get-Content video-out.txt
           Get-Content video-err.txt
           if($p.ExitCode -ne 0){throw 'Reference video playback failed'}
+      - name: Reference V8 and graphics checks
+        shell: pwsh
+        run: |
+          $exe=(node -p "require('electron')" | Select-Object -Last 1).Trim()
+          $p=Start-Process -FilePath $exe -ArgumentList @('native/rene-blink/graphics_probe.cjs') -Wait -PassThru -RedirectStandardOutput graphics-out.txt -RedirectStandardError graphics-err.txt
+          Get-Content graphics-out.txt
+          Get-Content graphics-err.txt
+          if($p.ExitCode -ne 0){throw 'Graphics probe failed'}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -95,3 +105,5 @@ jobs:
             bench-err.txt
             video-out.txt
             video-err.txt
+            graphics-out.txt
+            graphics-err.txt
