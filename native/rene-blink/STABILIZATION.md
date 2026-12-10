@@ -1,0 +1,7 @@
+# Stabilisation — René Chromium+ (candidate, not release)
+
+Freeze functional scope from 18f070b5231c8bda8ada4cc5a107914bd837fa43. Electron, Chromium and V8 pins unchanged. No new features. No changes to production main/release/Store.
+
+Important: the old bootstrap auto-starts the reference build after gclient sync and refuses to resume an existing directory. Do not start a parallel synchronization or change files in an active build. After the old process has stopped, update only the dedicated René Web checkout to the approved revision. resume_windows.ps1 -Phase Sync reuses the configured checkout, uses no-history and does not auto-build. If a single Git pack was interrupted, that pack may restart. If sync had completed, skip the Sync phase. -Phase Build uses existing source and GN/Ninja output, applies only exact known patches, and writes a new candidate evidence directory. Unknown local edits fail closed. No reset, clean, deletion, or publication. A fresh output directory may consume additional storage but does not redownload Chromium.
+
+Build phase produces a candidate only; the full matched benchmark, app regression fixtures, real YouTube/TV/radio, hardware decode, sandbox/security/privacy review and release approval remain gates. Inherited app code includes permissive CORS and permission handling that require separate review. No guarantee that native C++ compiles or that performance improves. GitHub CI only tests isolated C++/patch logic and reference Electron on Windows. Do not represent the CI artifact as a native executable.

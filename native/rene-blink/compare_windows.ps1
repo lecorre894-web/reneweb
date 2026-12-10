@@ -14,7 +14,9 @@ Check git @('-C',(Join-Path $src 'v8'),'merge-base','--is-ancestor',$pins.v8.com
 # Validate the unmodified reference and exact patch anchors before compiling.
 Check git @('-C',$src,'diff','--quiet','HEAD','--','third_party/blink/renderer/core/html/parser/html_document_parser.cc')
 Check git @('-C',(Join-Path $src 'v8'),'diff','--quiet','HEAD','--','src/heap/cppgc-js/cpp-heap.cc')
+Check git @('-C',$src,'diff','--quiet','HEAD','--','media/renderers/video_renderer_impl.cc')
 Check python @((Join-Path $here 'apply_native.py'),$src,'--oilpan-minor-mib','8')
+Check python @((Join-Path $here 'apply_video.py'),$src)
 New-Item -ItemType Directory -Path $out | Out-Null
 $env:DEPOT_TOOLS_WIN_TOOLCHAIN='0'
 Push-Location $src

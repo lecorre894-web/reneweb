@@ -27,7 +27,7 @@ jobs:
         working-directory: native/rene-blink
         run: |
           python3 verify_upstream.py
-          python3 -m unittest -v test_video_patch
+          python3 -m unittest -v test_video_patch test_prepare_candidate
           node --check video_probe.cjs
       - name: Validate isolated packaging and native proof syntax
         working-directory: native/rene-blink
@@ -54,7 +54,7 @@ jobs:
       - name: Parse Windows native build scripts
         shell: pwsh
         run: |
-          foreach ($file in @('native/rene-blink/build_windows.ps1','native/rene-blink/compare_windows.ps1','native/rene-blink/bootstrap_windows.ps1')) {
+          foreach ($file in @('native/rene-blink/build_windows.ps1','native/rene-blink/compare_windows.ps1','native/rene-blink/bootstrap_windows.ps1','native/rene-blink/resume_windows.ps1')) {
             $tokens=$null; $errors=$null
             [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $file),[ref]$tokens,[ref]$errors)
             if($errors.Count){$errors | Format-List;throw "Invalid PowerShell: $file"}

@@ -22,11 +22,9 @@ Invoke-Checked git @('-C',(Join-Path $src 'v8'),'merge-base','--is-ancestor',$pi
 Invoke-Checked git @('-C',$repo,'diff','--quiet','HEAD','--')
 $env:DEPOT_TOOLS_WIN_TOOLCHAIN='0'
 New-Item -ItemType Directory -Path $OutputRoot | Out-Null
-$patcher=Join-Path $here 'apply_native.py'
+$patcher=Join-Path $here 'prepare_candidate.py'
 Invoke-Checked python @($patcher,$src,'--oilpan-minor-mib',"$OilpanMinorMiB")
-Invoke-Checked python @((Join-Path $here 'apply_video.py'),$src)
-Invoke-Checked python @($patcher,$src,'--apply','--oilpan-minor-mib',"$OilpanMinorMiB")
-Invoke-Checked python @((Join-Path $here 'apply_video.py'),$src,'--apply')
+Invoke-Checked python @($patcher,$src,'--oilpan-minor-mib',"$OilpanMinorMiB",'--apply')
 Push-Location $src
 try{
  New-Item -ItemType Directory -Force -Path 'out/ReneBlink' | Out-Null
