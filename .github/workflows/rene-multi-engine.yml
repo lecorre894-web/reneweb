@@ -1,0 +1,51 @@
+name: René Multi-Engine V1
+on:
+  push:
+    branches: ['experiment/rene-multi-engine-v1']
+    paths: ['native/rene-blink/multi-engine/**','.github/workflows/rene-multi-engine.yml']
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test native/rene-blink/multi-engine/test-broker.cjs
+  real-engines:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, safari, edge]
+    defaults:
+      run:
+        working-directory: native/rene-blink/multi-engine
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts --no-audit
+      - name: Install isolated test runtime
+        if: matrix.engine != 'edge'
+        shell: pwsh
+        run: |
+          $engine = '${{ matrix.engine }}'
+          if ($engine -eq 'safari') { $engine='webkit' }
+          npx playwright install $engine
+      - name: Real engine conformance
+        run: node run.cjs ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: engine-${{ matrix.engine }}
+          path: native/rene-blink/multi-engine/multi-engine-results.json
+          if-no-files-found: error
