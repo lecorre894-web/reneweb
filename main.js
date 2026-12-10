@@ -6,7 +6,7 @@ const wsl=(cmd,args=[])=>['-e','bash','-c',cmd,'_',...args];let robotProc=null;
 ipcMain.on('robot',(e,mode,mo)=>{const lg=l=>W?.webContents.send('robot-ligne',l);require('./robot.js').robot(app.getPath('userData'),mode,mo||20,lg).finally(()=>W?.webContents.send('robot-fin'))});
 ipcMain.on('robot-stop',()=>require('./robot.js').stop());
 app.commandLine.appendSwitch('disable-features','SpellcheckService,MediaRouter,OptimizationHints,Translate,AutofillServerCommunication,InterestFeedContentSuggestions,PrivacySandboxSettings4');
-app.commandLine.appendSwitch('disable-background-networking');/*v3.5 video*/app.commandLine.appendSwitch('use-angle','d3d11');app.commandLine.appendSwitch('ignore-gpu-blocklist');app.commandLine.appendSwitch('enable-gpu-rasterization');app.commandLine.appendSwitch('enable-zero-copy');app.commandLine.appendSwitch('lang','fr');
+app.commandLine.appendSwitch('disable-background-networking');/*v9.2.2*/app.commandLine.appendSwitch('disable-direct-composition-video-overlays');/*v3.5 video*/app.commandLine.appendSwitch('use-angle','d3d11');app.commandLine.appendSwitch('ignore-gpu-blocklist');app.commandLine.appendSwitch('enable-gpu-rasterization');app.commandLine.appendSwitch('enable-zero-copy');app.commandLine.appendSwitch('lang','fr');
 const UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
 // ---------- BOUCLIER : liste maison des régies pub et pisteurs ----------
 const PISTEURS=`doubleclick.net googlesyndication.com googleadservices.com google-analytics.com googletagmanager.com googletagservices.com adservice.google.com analytics.google.com
@@ -308,7 +308,7 @@ ipcMain.handle('rw-banc-vide',async()=>{for(const n of ['banc-normal','banc-rene
 
 /*v6.23 plein ecran tenace : la video reste au-dessus de la barre des taches meme quand une autre appli prend la main*/
 app.on('browser-window-created',(e,w)=>{let t=null,nous=false;
- const garde=()=>{try{w.setAlwaysOnTop(true,'screen-saver');w.moveTop()}catch(x){}};
+ const garde=()=>{try{w.setAlwaysOnTop(false)/*v9.2.2*/;w.moveTop()}catch(x){}};
  w.on('enter-html-full-screen',()=>{if(w.__rwManagedFullscreen)return;try{if(!w.isFullScreen()){w.setFullScreen(true);nous=true}}catch(x){}garde();clearInterval(t);t=setInterval(garde,1500)});
  w.on('blur',()=>{if(w.__rwManagedFullscreen)return;if(t)setTimeout(()=>{try{if(t&&!w.isFocused())garde()}catch(x){}},300)});
  w.on('leave-html-full-screen',()=>{if(w.__rwManagedFullscreen)return;clearInterval(t);t=null;try{w.setAlwaysOnTop(false);if(nous&&w.isFullScreen())w.setFullScreen(false)}catch(x){}nous=false})});

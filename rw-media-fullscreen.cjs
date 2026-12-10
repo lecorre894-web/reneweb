@@ -17,7 +17,7 @@ function attach(win,{ipcMain,kind=classify,mainURL=pathToFileURL(path.join(__dir
  const host=win.webContents,guests=new Map();let owner=null,locked=false,html=false,nativeOwned=false,normalHtml=false,closed=false,epoch=0,loop=null,busy=false;
  const alive=()=>!closed&&!win.isDestroyed();
  const layout=on=>{if(alive()&&host.getURL()===mainURL)host.executeJavaScript('document.body.classList.toggle("rwMediaFullscreen",'+!!on+');0').catch(()=>{})};
- const native=()=>{if(!alive()||!win.isVisible()||win.isMinimized())return;try{if(!win.isFullScreen()){nativeOwned=true;win.setFullScreen(true)}if(!locked&&!win.isAlwaysOnTop())win.setAlwaysOnTop(true,'screen-saver')}catch{}};
+ const native=()=>{if(!alive()||!win.isVisible()||win.isMinimized())return;try{if(!win.isFullScreen()){nativeOwned=true;win.setFullScreen(true)}if(!locked&&!win.isAlwaysOnTop())win.setAlwaysOnTop(false)/*v9.2.2*/}catch{}};
  const cleanup=g=>{if(!g||g.isDestroyed())return;g.executeJavaScript(clean).catch(()=>{})};
  /* Claude : le document hôte doit sortir aussi, mais seulement sur sortie volontaire. */
  function exitHost(e){if(!alive()||locked||e!==epoch)return Promise.resolve();return host.executeJavaScript("(async()=>{if(document.fullscreenElement)try{await document.exitFullscreen()}catch{}return !document.fullscreenElement})()").catch(()=>{})}
