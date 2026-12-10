@@ -27,7 +27,10 @@ Invoke-Checked python @($patcher,$src,'--oilpan-minor-mib',"$OilpanMinorMiB")
 Invoke-Checked python @($patcher,$src,'--apply','--oilpan-minor-mib',"$OilpanMinorMiB")
 Push-Location $src
 try{
- $argsGn='import("//electron/build/args/release.gn") target_cpu="x64"'
+ $argsGn=@'
+import("//electron/build/args/release.gn")
+target_cpu="x64"
+'@
  Invoke-Checked gn @('gen','out/ReneBlink',"--args=$argsGn")
  Invoke-Checked ninja @('-C','out/ReneBlink','electron:electron_dist_zip')
 }finally{Pop-Location}

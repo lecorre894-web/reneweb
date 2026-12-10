@@ -31,3 +31,37 @@ jobs:
         run: |
           node --check native_probe.cjs
           node --test test_configure_lab.cjs
+      - name: Validate benchmark comparison logic
+        working-directory: native/rene-blink
+        run: |
+          node --check benchmark.cjs
+          python3 -m unittest -v test_compare_bench
+  windows-reference:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit
+      - name: Reference Electron benchmark (not custom Blink)
+        shell: pwsh
+        run: |
+          $env:RW_BENCH_MODE='reference'
+          $env:RW_BENCH_OUTPUT=Join-Path $PWD 'reference-0.json'
+          $exe=(node -p "require('electron')").Trim()
+          $p=Start-Process -FilePath $exe -ArgumentList @('native/rene-blink/benchmark.cjs') -PassThru -Wait -RedirectStandardOutput bench-out.txt -RedirectStandardError bench-err.txt
+          Get-Content bench-out.txt
+          Get-Content bench-err.txt
+          if($p.ExitCode -ne 0 -or !(Test-Path $env:RW_BENCH_OUTPUT)){throw 'Reference benchmark failed'}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reference-benchmark-only
+          path: |
+            reference-0.json
+            bench-out.txt
+            bench-err.txt
