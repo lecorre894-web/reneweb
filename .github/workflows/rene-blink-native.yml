@@ -25,7 +25,10 @@ jobs:
           node-version: 22
       - name: Validate patch against exact upstream revisions
         working-directory: native/rene-blink
-        run: python3 verify_upstream.py
+        run: |
+          python3 verify_upstream.py
+          python3 -m unittest -v test_video_patch
+          node --check video_probe.cjs
       - name: Validate isolated packaging and native proof syntax
         working-directory: native/rene-blink
         run: |
@@ -70,6 +73,18 @@ jobs:
           Get-Content bench-out.txt
           Get-Content bench-err.txt
           if($p.ExitCode -ne 0 -or !(Test-Path $env:RW_BENCH_OUTPUT)){throw 'Reference benchmark failed'}
+      - name: Reference native video playback (unmodified Electron)
+        shell: pwsh
+        run: |
+          $pin=(Get-Content native/rene-blink/versions.json -Raw | ConvertFrom-Json).chromium.commit
+          $env:RW_VIDEO_FIXTURE=Join-Path $env:RUNNER_TEMP 'bear.webm'
+          Invoke-WebRequest "https://raw.githubusercontent.com/chromium/chromium/$pin/media/test/data/bear.webm" -OutFile $env:RW_VIDEO_FIXTURE
+          $env:RW_VIDEO_MODE='reference'
+          $exe=(node -p "require('electron')" | Select-Object -Last 1).Trim()
+          $p=Start-Process -FilePath $exe -ArgumentList @('native/rene-blink/video_probe.cjs') -Wait -PassThru -RedirectStandardOutput video-out.txt -RedirectStandardError video-err.txt
+          Get-Content video-out.txt
+          Get-Content video-err.txt
+          if($p.ExitCode -ne 0){throw 'Reference video playback failed'}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -78,3 +93,5 @@ jobs:
             reference-0.json
             bench-out.txt
             bench-err.txt
+            video-out.txt
+            video-err.txt

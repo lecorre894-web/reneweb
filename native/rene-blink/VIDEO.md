@@ -1,0 +1,5 @@
+# René Video V1 — native Chromium experiment
+
+The existing HLS adaptive quality, fullscreen and remote controls remain unchanged. The native patch adds an opt-in media trace at VideoRendererImpl::FrameReady, after decoding and before renderer queue decisions. It records width/height only, not video pixels, URLs, credentials or protected content. It does not replace FFmpeg, Media Foundation, GPU acceleration, buffering, DRM or decoder selection.
+
+A sandboxed local WebM playback probe validates real video frames and playback time, verifies the fixture against its pinned Git blob hash and checks the actual Perfetto trace. Official Electron must play the file without René's marker; the custom engine must play it with the marker. CI validates only source anchors and official Electron playback. Native build proof requires the custom playback probe. No performance gain, hardware decode, codec coverage, live YouTube/TV/radio or DRM certification is inferred. Those need dedicated tests. No production publication.

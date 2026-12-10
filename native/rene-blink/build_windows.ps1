@@ -24,7 +24,9 @@ $env:DEPOT_TOOLS_WIN_TOOLCHAIN='0'
 New-Item -ItemType Directory -Path $OutputRoot | Out-Null
 $patcher=Join-Path $here 'apply_native.py'
 Invoke-Checked python @($patcher,$src,'--oilpan-minor-mib',"$OilpanMinorMiB")
+Invoke-Checked python @((Join-Path $here 'apply_video.py'),$src)
 Invoke-Checked python @($patcher,$src,'--apply','--oilpan-minor-mib',"$OilpanMinorMiB")
+Invoke-Checked python @((Join-Path $here 'apply_video.py'),$src,'--apply')
 Push-Location $src
 try{
  New-Item -ItemType Directory -Force -Path 'out/ReneBlink' | Out-Null
@@ -46,6 +48,11 @@ if(!$env:RW_TRACE_PYTHON){$env:RW_TRACE_PYTHON=(Get-Command python -ErrorAction 
 Invoke-Checked $env:RW_TRACE_PYTHON @('-c','import perfetto.trace_processor')
 $p=Start-Process -FilePath $exe -ArgumentList @('"' + $probe + '"') -Wait -PassThru -RedirectStandardOutput (Join-Path $OutputRoot 'probe.txt') -RedirectStandardError (Join-Path $OutputRoot 'probe-error.txt')
 if($p.ExitCode -ne 0 -or !(Select-String -Path (Join-Path $OutputRoot 'probe.txt') -SimpleMatch 'RENE_NATIVE_BLINK=PASS')){throw 'Native engine probe failed'}
+$env:RW_VIDEO_MODE='native'
+$env:RW_VIDEO_FIXTURE=Join-Path $src 'media/test/data/bear.webm'
+if(!(Test-Path $env:RW_VIDEO_FIXTURE)){throw 'Pinned Chromium video fixture missing'}
+$video=Start-Process -FilePath $exe -ArgumentList @('"' + (Join-Path $here 'video_probe.cjs') + '"') -Wait -PassThru -RedirectStandardOutput (Join-Path $OutputRoot 'video-proof.txt') -RedirectStandardError (Join-Path $OutputRoot 'video-error.txt')
+if($video.ExitCode -ne 0 -or !(Select-String -Path (Join-Path $OutputRoot 'video-proof.txt') -SimpleMatch 'RENE_VIDEO_NATIVE=PASS')){throw 'Native video probe failed'}
 $stage=Join-Path $OutputRoot 'app'
 $archive=Join-Path $OutputRoot 'app.zip'
 Invoke-Checked git @('-C',$repo,'archive','--format=zip',"-o",$archive,'HEAD')
@@ -69,7 +76,7 @@ Invoke-Checked python @('-c','import pathlib,sys; p=pathlib.Path(sys.argv[1]); a
  appCommit=(git -C $repo rev-parse HEAD);oilpanMinorMiB=$OilpanMinorMiB
  nativeArchiveSha256=(Get-FileHash $zip -Algorithm SHA256).Hash
  labExeSha256=(Get-FileHash $packaged -Algorithm SHA256).Hash
- nativeProbe='PASS';publication='disabled';fullRegression='NOT_RUN'
+ nativeProbe='PASS';nativeVideo='PASS';publication='disabled';fullRegression='NOT_RUN'
 } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $OutputRoot 'build-proof.json')
 Write-Host "Experimental unpacked executable: $packaged"
 Write-Host 'Full Windows regression and performance comparison still required.'
