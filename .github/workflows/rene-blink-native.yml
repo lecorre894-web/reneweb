@@ -17,6 +17,8 @@ jobs:
         run: |
           c++ -std=c++17 -Wall -Wextra -Werror test_prepass.cpp -o /tmp/rene-prepass
           /tmp/rene-prepass
+          c++ -O3 -std=c++17 -Wall -Wextra -Werror test_prepass_equivalence.cpp -o /tmp/rene-prepass-equivalence
+          /tmp/rene-prepass-equivalence
       - name: Check fail-closed native patch generation
         working-directory: native/rene-blink
         run: python3 -m unittest -v test_apply_native

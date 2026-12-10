@@ -1,0 +1,5 @@
+# Last optimization before native stabilization
+
+Scope: only the bounded C++ Style I scanner. Reuse the already-read first character, skip searches for known flags, stop once all three flags are set. No CSS semantic decision, network change, memory increase, compiler flags change or altered 4096-character budget. Legacy header retained solely for test equivalence and exact upgrade of a local checkout, not linked to the native engine.
+
+Validation: 10,000 seeded strings each in 8-bit and UTF-16 plus fixed boundary cases. Count character accesses rather than using noisy timing as a CI gate. The fixture with all hints near its beginning changes 4,150 accessor calls to 67; no-match fixture 4,096 to 4,096. This is a scanner-only result, not a browser speed claim. Full native compile, functional and performance comparisons remain mandatory. No source download change; no production publication.

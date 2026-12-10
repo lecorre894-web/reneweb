@@ -22,13 +22,23 @@ unsigned Scan(std::size_t size, At at) {
     }
     return true;
   };
+  constexpr unsigned all = kStyleTag | kStylesheet | kInlineStyle;
   unsigned flags = 0;
   for (std::size_t i = 0; i < n; ++i) {
     const auto c = Lower(static_cast<unsigned>(at(i)));
-    if (c == '<' && match(i, "<style")) flags |= kStyleTag;
+    if (c == '<' && !(flags & kStyleTag) && match(i + 1, "style")) {
+      flags |= kStyleTag;
+      if (flags == all) break;
+    }
     if (c == 's') {
-      if (match(i, "stylesheet")) flags |= kStylesheet;
-      if (match(i, "style=")) flags |= kInlineStyle;
+      if (!(flags & kStylesheet) && match(i + 1, "tylesheet")) {
+        flags |= kStylesheet;
+        if (flags == all) break;
+      }
+      if (!(flags & kInlineStyle) && match(i + 1, "tyle=")) {
+        flags |= kInlineStyle;
+        if (flags == all) break;
+      }
     }
   }
   return flags;

@@ -24,7 +24,9 @@ def prepare(root,mib,read_original=original,apply=False):
         current=dest.read_text(encoding='utf-8') if dest.exists() else None
         if current==after:
             continue
-        if current!=before:
+        # Exact previous header is a recognized upgrade, never arbitrary local edits.
+        previous_header = path == style.HEADER and current == (pathlib.Path(__file__).with_name('legacy_style_prepass.h')).read_text(encoding='utf-8')
+        if current!=before and not previous_header:
             raise ValueError(f'Foreign or incompatible edit: {path}; no changes made')
         todo.append((dest,dest.read_bytes() if dest.exists() else None,after))
     if apply:
