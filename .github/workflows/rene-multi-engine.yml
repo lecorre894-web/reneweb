@@ -49,3 +49,15 @@ jobs:
           name: engine-${{ matrix.engine }}
           path: native/rene-blink/multi-engine/multi-engine-results.json
           if-no-files-found: error
+  native-ports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: native/rene-blink/multi-engine/native
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: c++ -std=c++17 -Wall -Wextra -Werror -pthread test_policy.cpp -o /tmp/rene-policy && /tmp/rene-policy
+      - run: python3 -m unittest -v test_ports

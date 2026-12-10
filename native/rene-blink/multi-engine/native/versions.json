@@ -1,0 +1,10 @@
+{
+  "gecko": {
+    "repo": "mozilla/gecko-dev",
+    "commit": "5836a062726f715fda621338a17b51aff30d0a8c"
+  },
+  "webkit": {
+    "repo": "WebKit/WebKit",
+    "commit": "e04bf4f0fbdca13df5bb542610874ae04f7a8cb9"
+  }
+}
