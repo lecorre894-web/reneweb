@@ -1,0 +1,22 @@
+name: René Blink native prototype tests
+on:
+  push:
+    branches: ['experiment/rene-blink-native-v1']
+    paths: ['native/rene-blink/**', '.github/workflows/rene-blink-native.yml']
+permissions:
+  contents: read
+jobs:
+  prototype:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile C++ style prepass and run tests
+        working-directory: native/rene-blink
+        run: |
+          c++ -std=c++17 -Wall -Wextra -Werror test_prepass.cpp -o /tmp/rene-prepass
+          /tmp/rene-prepass
+      - name: Check fail-closed native patch generation
+        working-directory: native/rene-blink
+        run: python3 -m unittest -v test_apply_native
