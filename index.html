@@ -238,7 +238,7 @@ const sauveN=()=>{try{localStorage.setItem(NK,JSON.stringify(N))}catch(e){}};
 const orig=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.origin:''}catch(e){return ''}};
 const chauds=new Map();
 const sorties=a=>Object.entries(N.s).filter(([k])=>k.startsWith(a+'|')).map(([k,w])=>[k.slice(a.length+1),w]).sort((x,y)=>y[1]-x[1]);
-const tirer=a=>{const L=sorties(a).slice(0,4),tot=L.reduce((s,x)=>s+x[1],0)||1;for(const [b,w] of L){if(w<1.5||w/tot<.12)continue;if(chauds.has(b)&&Date.now()-chauds.get(b)<120e3)continue;chauds.set(b,Date.now());N.pc++;try{RWN.preco(b)}catch(e){}try{window.__rwPre&&window.__rwPre(b,w)}catch(e){}}sauveN()};
+const tirer=a=>{if(!cur||cur.prive)return;const L=sorties(a).slice(0,4),tot=L.reduce((s,x)=>s+x[1],0)||1;for(const [b,w] of L){if(w<1.5||w/tot<.12)continue;if(chauds.has(b)&&Date.now()-chauds.get(b)<120e3)continue;chauds.set(b,Date.now());N.pc++;try{RWN.preco(b)}catch(e){}try{window.__rwPre&&window.__rwPre(b,w)}catch(e){}}sauveN()};
 const apprend=(a,b)=>{N.n[b]=(N.n[b]||0)+1;if(chauds.has(b)&&Date.now()-chauds.get(b)<120e3){N.hit++;chauds.delete(b)}
  if(a&&a!==b){const k=a+'|'+b;N.s[k]=Math.min(50,(N.s[k]||0)+1)}const ks=Object.keys(N.s);if(ks.length>3000)ks.sort((x,y)=>N.s[x]-N.s[y]).slice(0,500).forEach(k=>delete N.s[k]);sauveN();tirer(b)};
 const og=onglet;onglet=function(type,url,prive){const o=og.apply(this,arguments);if(prive)return o;
@@ -401,18 +401,18 @@ setTimeout(()=>RX.forEach((r,i)=>{if(r.on&&r.ev==='demarrage')agit(r,i,null)}),4
 let mn=0;setInterval(()=>{mn++;RX.forEach((r,i)=>{const n=+r.val;if(r.on&&r.ev==='minutes'&&n>0&&mn%n===0)agit(r,i,null)})},60000);}}
 
 /*v6.4 prechauffage pages*/
-{const S=(()=>{try{return JSON.parse(localStorage.getItem('rwPre'))||{}}catch(e){return {}}})();S.n=S.n||0;S.h=S.h||0;S.on=S.on!==false;window.__rwPreS=S;
+{const S=(()=>{try{return JSON.parse(localStorage.getItem('rwPre'))||{}}catch(e){return {}}})();S.n=S.n||0;S.h=S.h||0;S.on=S.on===true;window.__rwPreS=S;
 const sv=()=>{try{localStorage.setItem('rwPre',JSON.stringify(S))}catch(e){}};
 const INTERDIT=/bank|banque|credit|caisse|paypal|login|connexion|compte|account|auth|impots|ameli|caf\.fr|mutuelle|assurance|bourse|boursorama|binance|coinbase|mail\.|outlook|gmail/i;
 const P=new Map();let dernier=0;
 const retire=o=>{const p=P.get(o);if(p){try{p.el.remove()}catch(e){}clearTimeout(p.t);P.delete(o)}};
-window.__rwPre=(o,w)=>{if(!S.on||w<3||P.has(o)||INTERDIT.test(o))return;if(O.some(x=>x.type==='web'&&(()=>{try{return new URL(x.el.getURL()).origin===o}catch(e){return false}})()))return;
- if(Date.now()-dernier<20000)return;dernier=Date.now();if(P.size>=2){retire([...P.keys()][0])}
+window.__rwPre=(o,w)=>{if(!cur||cur.prive||cur.tv||!S.on||w<3||P.has(o)||INTERDIT.test(o))return;if(O.some(x=>x.type==='web'&&(()=>{try{return new URL(x.el.getURL()).origin===o}catch(e){return false}})()))return;
+ if(Date.now()-dernier<20000)return;dernier=Date.now();if(P.size>=1){retire([...P.keys()][0])}
  const el=document.createElement('webview');el.setAttribute('src',o+'/');el.style.cssText='position:fixed;left:-20000px;top:0;width:1280px;height:800px';
  el.addEventListener('dom-ready',()=>{try{el.setAudioMuted(true)}catch(e){}},{once:true});document.body.append(el);
- P.set(o,{el,t:setTimeout(()=>retire(o),180000)});S.n++;sv()};
+ P.set(o,{el,t:setTimeout(()=>retire(o),30000)});S.n++;sv()};
 const og3=onglet;onglet=function(type,url,prive){const o=og3.apply(this,arguments);if(type==='web'&&!prive){o.el.addEventListener('did-navigate',e=>{let g='';try{g=new URL(e.url).origin}catch(x){}if(g&&P.has(g)){S.h++;sv();setTimeout(()=>retire(g),5000)}})}return o};
-setTimeout(()=>{try{const C=$('#rwC');if(!C)return;const d=document.createElement('label');d.style.cssText='display:block;font-size:12px;margin-top:8px;color:#b8c7d6';d.innerHTML='<input type="checkbox" style="width:auto"> ⚡ Préchauffer en coulisse les pages que je visite souvent (2 max, jamais banques ni connexions)';const c=d.querySelector('input');c.checked=S.on;c.onchange=()=>{S.on=c.checked;sv();if(!S.on)[...P.keys()].forEach(retire)};$('#cL').before(d)}catch(e){}},0);}
+setTimeout(()=>{try{const C=$('#rwC');if(!C)return;const d=document.createElement('label');d.style.cssText='display:block;font-size:12px;margin-top:8px;color:#b8c7d6';d.innerHTML='<input type="checkbox" style="width:auto"> ⚡ Préchauffer en coulisse les pages que je visite souvent (1 max, 30 s, jamais banques ni connexions)';const c=d.querySelector('input');c.checked=S.on;c.onchange=()=>{S.on=c.checked;sv();if(!S.on)[...P.keys()].forEach(retire)};$('#cL').before(d)}catch(e){}},0);}
 
 /*v6.6 antipub youtube + alerte maj*/
 {const ADS=`(()=>{/*SKIP-SEUL*/return;window.__rwAds=1;let pub=false,m0=false;
@@ -503,11 +503,12 @@ const ref=document.getElementById('bMes')||document.getElementById('bMenu');if(r
 
 /*v6.25 tuiles*/{const b=document.createElement('button');b.textContent='🧩';b.title='Tuiles René : fils de dessin des pages';
 const pan=async()=>{const P=$('#panneau');vue='tuiles';P.classList.add('on');let T={fils:0,gpu:false};try{T=await RWT.lit()}catch(e){}
- const bt=n=>`<button data-f="${n}" style="${T.fils===n?'border-color:#f0a92e;color:#f0a92e':''}">${n?n+' fils':'Défaut 1024'}</button>`;
- P.innerHTML=`<h2>🧩 Tuiles René</h2><div style="font-size:12px;color:#6f8396">Réglage actif : <b>${T.fils?T.fils+' fils de dessin':'défaut René 1024 fils'}</b> · carte graphique forcée : <b>${T.gpu?'oui':'non'}</b>.<br>Choisir relance René Web (les onglets reviennent).</div>
+ const bt=n=>`<button data-f="${n}" style="${T.fils===n?'border-color:#f0a92e;color:#f0a92e':''}">${n?n+' fils':'Automatique Chromium'}</button>`;
+ P.innerHTML=`<h2>🧩 Tuiles René</h2><div style="font-size:12px;color:#6f8396">Réglage actif : <b>${T.fils?T.fils+' fils de dessin':'automatique Chromium'}</b> · carte graphique forcée : <b>${T.gpu?'oui':'non'}</b>.<br>Choisir relance René Web (les onglets reviennent).</div>
  <div style="margin:8px 0;display:flex;gap:6px;flex-wrap:wrap">${[0,4,8,16,32,64,128,256,1024,2048,4096,8192].map(bt).join('')}</div>
  <label style="font-size:13px"><input type="checkbox" id="tG" ${T.gpu?'checked':''}> forcer le dessin des tuiles par la carte graphique</label>
- <div style="margin-top:10px"><button id="tM">▶ Ouvrir MotionMark (test graphique)</button> <button id="tN">🔢 Compter les threads</button> <button id="tC">💾 Taille du cache</button><div id="tR" style="margin-top:8px;font:12px monospace;white-space:pre"></div></div>`;
+ <div style="margin-top:10px"><button id="tM">▶ Ouvrir MotionMark (test graphique)</button> <button id="tN">🔢 Compter les threads</button> <button id="tC">💾 Taille du cache</button> <button id="tEngine">Diagnostic moteur</button><div id="tR" style="margin-top:8px;font:12px monospace;white-space:pre"></div></div>`;
+ $('#tEngine').onclick=async()=>{try{const s=await window.RWEngine.snapshot();$('#tR').textContent=s?JSON.stringify(s,null,2):'Diagnostic indisponible en zone sensible'}catch(e){$('#tR').textContent='Diagnostic indisponible'}};
  P.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>RWT.met({fils:+x.dataset.f,gpu:$('#tG').checked}));
  $('#tG').onchange=()=>RWT.met({fils:T.fils,gpu:$('#tG').checked});$('#tM').onclick=()=>onglet('web','https://browserbench.org/MotionMark1.3.1/');/*v6.28*/$('#tC').onclick=async()=>{$('#tR').textContent='mesure…';try{const r=await RWCa.taille();$('#tR').textContent=r.L.map(x=>x.dir+' : '+x.mo+' Mo').join('\n')+'\nTOTAL '+r.total+' Mo / plafond '+r.plafond+' Mo'}catch(e){$('#tR').textContent='erreur '+e}};/*v6.26*/$('#tN').onclick=async()=>{$('#tR').textContent='comptage…';try{const L=await RWFil.threads();const t=L.reduce((s,x)=>s+x.threads,0);$('#tR').textContent=L.map(x=>x.type.padEnd(10)+' pid '+x.pid+' : '+x.threads+' threads').join('\n')+'\nTOTAL '+t+' threads'}catch(e){$('#tR').textContent='erreur '+e}}};
 b.onclick=()=>{if(vue==='tuiles'&&$('#panneau').classList.contains('on')){$('#panneau').classList.remove('on');vue=''}else pan()};

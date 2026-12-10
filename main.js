@@ -37,9 +37,12 @@ let baisses=new Set(),httpsForce=true;const YTLIBRE=/(^|\.)(youtube\.com|youtube
 const RW918=require('./rw-compat-918.cjs');
 const rw918Private=ses=>global.RW_ZS||ses===session.fromPartition('prive');
 const rw918Legacy=RW918.legacyController({app,dialog:require('electron').dialog,BrowserWindow,privateMode:rw918Private,httpsEnabled:()=>httpsForce});
+const RWEngine=require('./rw-engine.cjs');
+const rwEngine=RWEngine.install({app,ipcMain,session,webContents,host:()=>W,privateMode:()=>!!global.RW_ZS});
 function arme(ses){
  ses.setSpellCheckerEnabled(false);ses.setUserAgent(ses.getUserAgent().replace(/ (rene-web|Rene-Web-2|Electron|Ren\S*\s?Web)\/\S+/gi,'').replace(/[^\x20-\x7E]/g,'')+' ReneWeb/'+app.getVersion()/*v9.2.0*/,RW918.LANG);/*v3.4 UA vrai moteur*/
  ses.webRequest.onBeforeRequest({urls:['*://*/*']},(d,cb)=>{
+   rwEngine.begin(ses,d);
   const h=hote(d.url),page=hote(d.referrer||'')||h;
   if(d.resourceType==='mainFrame'){
    const redirectURL=rw918Legacy.before(ses,d);if(redirectURL)return cb({redirectURL});
@@ -242,7 +245,7 @@ ipcMain.handle('traduire',async(e,T)=>{const ordre=pref==='edge'?[['edge',edge],
 /*v5.8 instance unique*/{if(!app.requestSingleInstanceLock()){app.quit()}else{app.on('second-instance',()=>{try{const w=W||require('electron').BrowserWindow.getAllWindows()[0];if(w){if(w.isMinimized())w.restore();w.show();w.focus()}}catch(x){}})}}
 
 /*v6.0 neurones+analyse*/
-ipcMain.on('rw-preco',(e,u)=>{try{if(/^https?:\/\//.test(u))session.defaultSession.preconnect({url:u,numSockets:2})}catch(x){}});
+/* rw-preco now owned by rw-engine.cjs */
 ipcMain.handle('rw-pisteurs',(e,L)=>{try{return (L||[]).filter(x=>estPisteur(x))}catch(x){return []}});
 
 /*v6.6 maj*/ipcMain.handle('rw-maj',async()=>{try{const r=await fetch('https://registry.npmjs.org/electron/latest');const j=await r.json();return {cur:process.versions.electron,chrome:process.versions.chrome,last:j.version}}catch(e){return {cur:process.versions.electron,chrome:process.versions.chrome,last:null}}});
@@ -316,7 +319,7 @@ app.on('browser-window-created',(e,w)=>{let t=null,nous=false;
 /*v6.25 tuiles René : fils de dessin et carte graphique, choisis au démarrage*/
 {const fs=require('fs');let F='';let T={fils:0,gpu:false};try{F=path.join(app.getPath('userData'),'tuiles.json');T=Object.assign(T,JSON.parse(fs.readFileSync(F,'utf8')))}catch(e){}
  if(T.gpu){app.commandLine.appendSwitch('enable-gpu-rasterization');app.commandLine.appendSwitch('enable-zero-copy')}
- /*v6.28 defaut 1024*/app.commandLine.appendSwitch('num-raster-threads',String(T.fils>0?T.fils:1024));
+ /* Native Chromium scheduling by default; retain explicit user overrides. */const n=RWEngine.rasterThreads(T.fils);if(n!==null)app.commandLine.appendSwitch('num-raster-threads',String(n));
  ipcMain.handle('rw-tuiles-lit',()=>T);
  ipcMain.handle('rw-tuiles-met',(e,N)=>{try{fs.writeFileSync(F,JSON.stringify({fils:+N.fils||0,gpu:!!N.gpu}))}catch(x){return false}setTimeout(()=>{app.relaunch();app.exit(0)},300);return true})}
 
