@@ -32,7 +32,7 @@ const LISTE=new Set(PISTEURS.map(d=>d.split('/')[0]));
 const estPisteur=h=>{h=(h||'').toLowerCase();while(h.includes('.')){if(LISTE.has(h))return true;h=h.slice(h.indexOf('.')+1)}return false};
 const racine=h=>{const p=(h||'').split('.');return p.slice(-2).join('.')};
 const hote=u=>{try{return new URL(u).hostname}catch(e){return ''}};
-let baisses=new Set(),httpsForce=true;const compte=new Map();
+let baisses=new Set(),httpsForce=true;const YTLIBRE=/(^|\.)(youtube\.com|youtube-nocookie\.com)$/;/*v9.2.1 YouTube sans bloqueur*/const compte=new Map();
 /*v9.1.8 passe-partout — Claude, garde-fous de confidentialité*/
 const RW918=require('./rw-compat-918.cjs');
 const rw918Private=ses=>global.RW_ZS||ses===session.fromPartition('prive');
@@ -44,13 +44,13 @@ function arme(ses){
   if(d.resourceType==='mainFrame'){
    const redirectURL=rw918Legacy.before(ses,d);if(redirectURL)return cb({redirectURL});
    return cb({})}
-  if(global.RW_BD&&d.resourceType==='image')return cb({cancel:true});if(!baisses.has(racine(page))&&estPisteur(h)){const id=d.webContentsId;compte.set(id,(compte.get(id)||0)+1);envoie(id);return cb({cancel:true})}
+  if(global.RW_BD&&d.resourceType==='image')return cb({cancel:true});if(!(baisses.has(racine(page))||/*v9.2.1*/YTLIBRE.test(page))&&estPisteur(h)){const id=d.webContentsId;compte.set(id,(compte.get(id)||0)+1);envoie(id);return cb({cancel:true})}
   cb({})});
  ses.webRequest.onBeforeSendHeaders({urls:['*://*/*']},(d,cb)=>{const H=d.requestHeaders;H['Sec-GPC']='1';H['DNT']='1';/*v9.1.9*/RW918.headers(H,d.url,process.versions.chrome,process.platform,d.resourceType);
-  const page=hote(d.referrer||'');if(d.resourceType!=='mainFrame'&&page&&racine(page)!==racine(hote(d.url))&&!baisses.has(racine(page))&&!AUTH.test(hote(d.url))&&!RW918.cookies(hote(d.url),rw918Private(ses))){for(const k of Object.keys(H))if(k.toLowerCase()==='cookie')delete H[k]}
+  const page=hote(d.referrer||'');if(d.resourceType!=='mainFrame'&&page&&racine(page)!==racine(hote(d.url))&&!(baisses.has(racine(page))||/*v9.2.1*/YTLIBRE.test(page))&&!AUTH.test(hote(d.url))&&!RW918.cookies(hote(d.url),rw918Private(ses))){for(const k of Object.keys(H))if(k.toLowerCase()==='cookie')delete H[k]}
   cb({requestHeaders:H})});
  ses.webRequest.onHeadersReceived({urls:['*://*/*']},(d,cb)=>{const page=hote(d.referrer||'');const H=d.responseHeaders||{};
-  if(d.resourceType!=='mainFrame'&&page&&racine(page)!==racine(hote(d.url))&&!baisses.has(racine(page))&&!AUTH.test(hote(d.url))&&!RW918.cookies(hote(d.url),rw918Private(ses)))for(const k of Object.keys(H))if(k.toLowerCase()==='set-cookie')delete H[k];
+  if(d.resourceType!=='mainFrame'&&page&&racine(page)!==racine(hote(d.url))&&!(baisses.has(racine(page))||/*v9.2.1*/YTLIBRE.test(page))&&!AUTH.test(hote(d.url))&&!RW918.cookies(hote(d.url),rw918Private(ses)))for(const k of Object.keys(H))if(k.toLowerCase()==='set-cookie')delete H[k];
   cb({responseHeaders:H})});
  RW918.installPermissions(ses,{app,dialog:require('electron').dialog,BrowserWindow,privateMode:()=>rw918Private(ses)});
  ses.on('will-download',(e,item)=>idmPrend(ses,e,item))}
@@ -178,7 +178,7 @@ ipcMain.handle('idm-action',async(e,id,a)=>{if(a==='sentinelle-app'){lanceSent(n
  else if(a==='retirer'){if(RUN.has(id)||it)return;DL=DL.filter(x=>x!==d)}else if(a==='relancer'){d.segs=null;d.recu=0;d.total=0;d.chemin='';lance(d)}pousse(1)});
 app.on('before-quit',()=>{for(const d of DL)if(RUN.has(d.id))arrete(d,'pause');idmSauve()});
 
-/*v4.9 pubs*/const PUBH=new RegExp(process.env.RW_PUBHOST||'(^|\\.)youtube\\.com$');app.on('web-contents-created',(e,wc)=>{if(wc.getType()!=='webview')return;let muet=false;const t=setInterval(async()=>{if(wc.isDestroyed()){clearInterval(t);return}if(!PUBH.test(hote(wc.getURL())))return;try{const r=await wc.executeJavaScript(`(()=>{const p=document.querySelector('.html5-video-player'),v=document.querySelector('video'),b=[...document.querySelectorAll('.ytp-skip-ad-button,.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button-container button')].find(x=>x.offsetParent);const q=b&&b.getBoundingClientRect();return {pub:!!(p&&p.classList.contains('ad-showing')),b:q&&q.width?[q.left+q.width/2,q.top+q.height/2]:null,m:v?v.muted:null}})()`);
+/*v4.9 pubs — désactivé en v9.2.1 (YouTube coupait la lecture)*/const PUBH=new RegExp(process.env.RW_PUBHOST||'(?!)');app.on('web-contents-created',(e,wc)=>{if(wc.getType()!=='webview')return;let muet=false;const t=setInterval(async()=>{if(wc.isDestroyed()){clearInterval(t);return}if(!PUBH.test(hote(wc.getURL())))return;try{const r=await wc.executeJavaScript(`(()=>{const p=document.querySelector('.html5-video-player'),v=document.querySelector('video'),b=[...document.querySelectorAll('.ytp-skip-ad-button,.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button-container button')].find(x=>x.offsetParent);const q=b&&b.getBoundingClientRect();return {pub:!!(p&&p.classList.contains('ad-showing')),b:q&&q.width?[q.left+q.width/2,q.top+q.height/2]:null,m:v?v.muted:null}})()`);
  if(r.b){const z=wc.getZoomFactor()||1,x=Math.round(r.b[0]*z),y=Math.round(r.b[1]*z);wc.sendInputEvent({type:'mouseMove',x,y});wc.sendInputEvent({type:'mouseDown',x,y,button:'left',clickCount:1});wc.sendInputEvent({type:'mouseUp',x,y,button:'left',clickCount:1})}
  if(false/*SKIP-SEUL pas de coupure du son*/&&r.pub&&r.m===false){muet=true;wc.executeJavaScript("{const v=document.querySelector('video');if(v)v.muted=true}")}else if(!r.pub&&muet){muet=false;wc.executeJavaScript("{const v=document.querySelector('video');if(v)v.muted=false}")}}catch(x){}},500);wc.once('destroyed',()=>clearInterval(t))});
 
