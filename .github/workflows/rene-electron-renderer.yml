@@ -1,0 +1,17 @@
+name: René Electron Renderer V1
+on:
+  push:
+    branches: ['experiment/rene-electron-renderer-v1']
+    paths: ['native/rene-electron/**','.github/workflows/rene-electron-renderer.yml']
+permissions:
+  contents: read
+jobs:
+  pinned-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest -v test_renderer
+        working-directory: native/rene-electron

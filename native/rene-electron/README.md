@@ -1,0 +1,9 @@
+# René Electron Renderer V1 — experimental research branch
+
+Base: frozen René Chromium+ 26bddde. Electron 45.6.1 pinned. No changes to the frozen branch, user download, public EXE or APPX.
+
+Apply the same methodology as René Blink / Gecko / WebKit: observe early, prepare only necessary resources, preserve native execution, measure before optimizing. The existing Electron lifecycle remains authoritative. Renderer I (anticipation) at RenderThreadStarted; Renderer II (preparation) at RenderFrameCreated and DidClearWindowObject; Renderer III (native execution) at DidCreateScriptContext and the document start/end/idle callbacks. These are separate lifecycle hooks, not a universal linear order; callbacks can repeat, and context creation can occur lazily. Preparation before DOM is limited to work independent of actual document content. Preload, security policies, context isolation, IPC and task scheduling are not changed.
+
+V1 adds seven scoped native trace markers to the shared RendererClientBase, reached by both sandboxed and non-sandboxed Electron implementations where they invoke the base hooks. These measure the base methods only, not the full subclass preload duration. No document text, URLs, credentials or pixels collected by the markers. Tracing must be explicitly enabled in an isolated laboratory. No demonstrated acceleration yet. No replacement of Blink, no additional renderer process, no speculative page execution.
+
+Use on a separate dedicated checkout only: python apply_renderer.py PATH_TO_SRC_ELECTRON (preview) then --apply. CI verifies the exact pinned upstream source and proves that removing the trace insertions recovers the original source. Full native compile, trace verification, sandbox/preload/IPC tests and comparative performance measurement still required. Intentionally not wired into the first frozen Chromium build.
