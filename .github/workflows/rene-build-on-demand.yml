@@ -1,0 +1,24 @@
+name: René Build On Demand V1
+on:
+  push:
+    branches: ['experiment/rene-build-on-demand-v1']
+permissions:
+  contents: read
+jobs:
+  checkpoint-tests:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test restart and dependency selection
+        working-directory: native/rene-build
+        run: python -m unittest -v test_on_demand
+      - name: Parse PowerShell
+        shell: pwsh
+        run: |
+          $t=$null; $e=$null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'native/rene-build/run_windows.ps1'),[ref]$t,[ref]$e)
+          if($e.Count){$e | Format-List;throw 'PowerShell syntax error'}
