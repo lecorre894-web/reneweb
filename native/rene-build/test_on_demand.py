@@ -1,4 +1,4 @@
-import json, pathlib, tempfile, unittest
+import hashlib, json, pathlib, tempfile, unittest
 import on_demand as p
 class Pipeline(unittest.TestCase):
     def test_interruption_then_incremental_build(self):
@@ -9,9 +9,14 @@ class Pipeline(unittest.TestCase):
             def fail(r,out):events.append('build interrupted');raise OSError('simulated restart')
             def build(r,out):
                 events.append('build');out.mkdir()
-                p.save(out/'build-proof.json',{'appCommit':'abc','nativeProbe':'PASS','nativeRendererTrace':'PASS','nativeVideo':'PASS'})
+                exe=out/'dist/win-unpacked/Rene Web Blink Lab.exe'
+                exe.parent.mkdir(parents=True)
+                exe.write_bytes(b'fake fixture, not Electron')
+                proof={'appCommit':'abc','nativeProbe':'PASS','nativeRendererTrace':'PASS','nativeVideo':'PASS','labExeSha256':hashlib.sha256(exe.read_bytes()).hexdigest().upper()}
+                (out/'build-proof.json').write_text(json.dumps(proof),encoding='utf-8-sig')
             with self.assertRaises(OSError):p.pipeline(root,'abc','all',identity,sync,fail)
             self.assertTrue((root/'rene-demand-state.json').exists())
+            p.pipeline(root,'abc','all',identity,sync,build)
             p.pipeline(root,'abc','all',identity,sync,build)
             self.assertEqual(events,['sync','build interrupted','build'])
             self.assertEqual(p.load(root/'rene-demand-state.json')['built']['app'],'abc')

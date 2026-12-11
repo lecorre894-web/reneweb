@@ -9,7 +9,7 @@ PIN=PINS['electron']['commit']
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 def load(path):
-    return json.loads(path.read_text(encoding='utf-8')) if path.exists() else None
+    return json.loads(path.read_text(encoding='utf-8-sig')) if path.exists() else None
 def save(path,data):
     temp=path.with_suffix('.tmp')
     with temp.open('w',encoding='utf-8') as f:
