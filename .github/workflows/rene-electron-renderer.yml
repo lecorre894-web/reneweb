@@ -13,5 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: python3 -m unittest -v test_renderer
+      - run: |
+          python3 -m unittest -v test_renderer
+          python3 test_preload_equivalence.py
         working-directory: native/rene-electron

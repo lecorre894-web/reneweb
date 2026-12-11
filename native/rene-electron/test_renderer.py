@@ -10,6 +10,7 @@ class Renderer(unittest.TestCase):
             self.assertEqual(new.count('TRACE_EVENT("renderer", "'+name+'");'),1)
             new=new.replace('\n  TRACE_EVENT("renderer", "'+name+'");','',1)
         new=new.replace('\n#include "base/trace_event/trace_event.h"','',1)
+        new=new.replace(p.NEW_PRELOAD,p.OLD_PRELOAD,1)
         self.assertEqual(new,old)
         with self.assertRaises(ValueError): p.transform(old.replace(next(iter(p.STAGES)),'',1))
 if __name__=='__main__': unittest.main()
