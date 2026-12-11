@@ -6,7 +6,9 @@ class Pipeline(unittest.TestCase):
         self.assertIn('src@'+p.PINS['chromium']['commit'],cmd)
         self.assertIn('src/electron@'+p.PIN,cmd)
         self.assertIn('--no-history',cmd)
-        self.assertEqual(cmd.count('--revision'),2)
+        self.assertIn('src/third_party/electron_node@77ab945455a12bfcef0b1dc6c4a0b1dc6c76cee5',cmd)
+        self.assertEqual(cmd.count('--revision'),3)
+        self.assertEqual(cmd[cmd.index('--jobs')+1],'1')
     def test_interruption_then_incremental_build(self):
         with tempfile.TemporaryDirectory() as d:
             root=pathlib.Path(d);events=[]

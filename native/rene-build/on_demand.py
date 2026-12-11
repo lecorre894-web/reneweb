@@ -51,7 +51,7 @@ def wait_net():
     while not online():
         print('INTERNET=OFF; retry in 300 seconds',flush=True);time.sleep(300)
 def sync_command(gclient):
-    return [gclient,'sync','--no-history','--jobs','4','--revision','src/electron@'+PIN,'--revision','src@'+PINS['chromium']['commit']]
+    return [gclient,'sync','--no-history','--jobs','1','--revision','src/electron@'+PIN,'--revision','src@'+PINS['chromium']['commit'],'--revision','src/third_party/electron_node@77ab945455a12bfcef0b1dc6c4a0b1dc6c76cee5']
 def sync(root):
     checkout=root/'electron';checkout.mkdir(exist_ok=True)
     gclient=root/'depot_tools/gclient.bat'
