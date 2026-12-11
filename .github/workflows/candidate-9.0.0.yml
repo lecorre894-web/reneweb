@@ -1,174 +1,49 @@
-name: René Web 9.2.4 candidate EXE only
+name: René Web 9.2.4 — publish validated EXE
 on:
   push:
-    branches: ['candidate-9.2.4-exe']
-  workflow_dispatch:
+    branches: ['publish-9.2.4-exe']
 permissions:
-  contents: read
+  contents: write
+  actions: read
 concurrency:
-  group: candidate-9.2.4-exe
+  group: publish-reneweb-9.2.4
   cancel-in-progress: false
 jobs:
-  electron-version:
+  publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      version: ${{ steps.latest.outputs.version }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: node --test test-electron-update.cjs
-      - id: latest
-        run: echo "version=45.6.1" >> "$GITHUB_OUTPUT"
-  checks:
-    needs: electron-version
-    uses: ./.github/workflows/international-check.yml
-    with:
-      electron-version: ${{ needs.electron-version.outputs.version }}
-  packages:
-    needs: [checks, electron-version, biper-internet]
-    runs-on: windows-latest
-    timeout-minutes: 40
-    env:
-      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      RW_ELECTRON_VERSION: ${{ needs.electron-version.outputs.version }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: node test-images.cjs
-      - run: node test-shopping.cjs
-      - run: node rw-electron-update.cjs --pin
-      - run: npm install --no-audit
-      - run: node rw-electron-update.cjs --verify
-      - name: Confirm exact Electron binary
-        shell: pwsh
-        run: |
-          $actual = (npx --no-install electron --version | Select-Object -Last 1).Trim()
-          if ($LASTEXITCODE -ne 0 -or $actual -ne ('v'+$env:RW_ELECTRON_VERSION)) { throw "Electron binary mismatch: $actual" }
-          Write-Host "Electron selected, installed and tested: $actual"
-      - run: npm audit --omit=dev --audit-level=high
-      - run: npm run branding
-      - run: node --test test-progress.cjs
-      - name: Real Windows isolated catalogue and download UI gate (normal and reduced motion)
-        run: npx electron test-progress-electron.cjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: Rene-Web-9.2.4-progress-proof
-          path: progress-proofs/
-          if-no-files-found: warn
-      - run: node --test test-remote-preview.cjs test-discography.cjs
-      - name: Real Windows original remote control UI gate
-        run: npx electron test-remote-preview-electron.cjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: Rene-Web-9.2.4-remote-proof
-          path: remote-preview-proofs/
-          if-no-files-found: warn
-      - name: WordBook and fullscreen transition checks
-        run: |
-          node --check rw-wordbook-hub.cjs
-          node --check rw-media-fullscreen.cjs
-          node --test test-wordbook-hub.cjs test-media-continuity.cjs
-      - name: Real Electron native fullscreen continuity (watch navigation, TV and radio transitions)
-        run: npx electron test-media-fullscreen-electron.cjs
-      - name: Reserve 12 budget and HLS configuration invariants
-        run: |
-          node --check rw-reserve-ui.js
-          node --test test-reserve.cjs
-      - name: Original video transfer at 12 kB/s then playback (controlled fixture)
-        run: npx electron test-reserve-electron.cjs
-      - name: Biper E164 and native module checks
-        run: |
-          node --check biper.js
-          node --check rw-biper.cjs
-          node --test test-biper.cjs
-      - name: Actual bidirectional WebRTC audio on Windows
-        run: npx electron test-biper-electron.cjs
-      - name: Claude 9.2.4 browser signature checks
-        run: |
-          node --check main.js
-          node --test test-user-agent.cjs
-      - name: Real Electron HTTP user-agent for five sessions (local endpoint)
-        run: npx electron test-user-agent-electron.cjs
-      - name: Claude 9.2.4 compatibility and security invariants
-        run: |
-          node --check main.js
-          node --check rw-compat-918.cjs
-          node --test test-compat-918.cjs
-      - run: node --check rw-connect.cjs
-      - name: Real Electron Contact UI and synthetic media smoke test
-        run: npx electron test-contact-electron.cjs
-      - name: Real Messenger and Biper navigation, secure bridge
-        run: npx electron test-biper-link-electron.cjs
-
-      - name: Real Electron Images, Shopping and WordBook world audit (Wikimedia 2026 thumbnail fix)
-        shell: pwsh
-        run: |
-          node --check test-images-electron.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'Syntax error in test harness' }
-          $exe = (node -p "require('electron')" | Select-Object -Last 1).Trim()
-          if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Electron runtime not found: $exe" }
-          $p = Start-Process -FilePath $exe -WorkingDirectory $PWD.Path -ArgumentList @('test-images-electron.cjs', '--force-device-scale-factor=1', '--disable-gpu') -RedirectStandardOutput electron-stdout.txt -RedirectStandardError electron-stderr.txt -PassThru
-          if (!$p.WaitForExit(185000)) { Stop-Process -Id $p.Id -Force; throw 'Electron timed out' }
-          $p.Refresh()
-          Get-Content electron-stdout.txt
-          Get-Content electron-stderr.txt -Tail 30
-          if ($p.ExitCode -ne 0) { throw "Electron failed: $($p.ExitCode)" }
-          foreach ($marker in @('RW_IMAGE_UI','RW_SHOPPING_UI','RW_WORLD_UI','PASS: real Electron toolbar click')) {
-            if (!(Select-String -Path electron-stdout.txt -SimpleMatch $marker)) { throw "Missing $marker" }
-          }
-      - name: Build and verify NSIS release
-        shell: pwsh
-        run: |
-          if ((node -p "require('./package.json').version") -ne '9.2.4') { throw 'Incorrect release version' }
-          npx --no-install electron-builder --win nsis --x64 --publish never
-          if ($LASTEXITCODE -ne 0) { throw 'NSIS build failed' }
-          foreach ($file in @('dist/Rene-Web-Setup-9.2.4.exe','dist/Rene-Web-Setup-9.2.4.exe.blockmap','dist/latest.yml')) {
-            if (!(Test-Path $file)) { throw "Missing $file" }
-          }
-          Get-FileHash dist/Rene-Web-Setup-9.2.4.exe -Algorithm SHA256
-          node rw-electron-update.cjs --verify
-          if ($LASTEXITCODE -ne 0) { throw 'Electron verification failed' }
-          $ev = (Get-Item dist/win-unpacked/'René Web.exe').VersionInfo.ProductVersion
-          Write-Host "Packaged application product version: $ev"
-          Set-Content -Encoding utf8 dist/electron-version.txt $env:RW_ELECTRON_VERSION
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Rene-Web-9.2.4-EXE
-          path: |
-            dist/Rene-Web-Setup-9.2.4.exe
-            dist/Rene-Web-Setup-9.2.4.exe.blockmap
-            dist/latest.yml
-            dist/electron-version.txt
-          if-no-files-found: error
-
-  biper-internet:
-    needs: electron-version
-    env:
-      RW_ELECTRON_VERSION: ${{ needs.electron-version.outputs.version }}
-    runs-on: windows-latest
     timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: node rw-electron-update.cjs --pin
-      - run: npm install --no-audit
-      - run: node rw-electron-update.cjs --verify
-      - name: Biper via public signaling relays, actual audio transport, same CI host
-        env:
-          RW_BIPER_LIVE: '1'
-        run: npx electron test-biper-electron.cjs
+      - name: Verify successful source build and original artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/48821276172" --jq '.conclusion + " " + .head_sha' | grep -Fx 'success 0e20657c170c1cc70df24951271a47f7c4d7daf7'
+          gh api "repos/$GH_REPO/actions/artifacts/16542762021" --jq '.name + " " + .digest + " " + (.workflow_run.id|tostring)' | grep -Fx 'Rene-Web-9.2.4-EXE sha256:46260a4bd8b35b72ce182d7c7c8b77ad5b1ea2e4ce9ada26e85ae99676c60551 48821276172'
+          curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GH_REPO/actions/artifacts/16542762021/zip" -o original.zip
+          echo '46260a4bd8b35b72ce182d7c7c8b77ad5b1ea2e4ce9ada26e85ae99676c60551  original.zip' | sha256sum --check
+          unzip -q original.zip -d release-files
+          cd release-files
+          python3 - <<'PY'
+          import hashlib, base64, pathlib, re
+          root = pathlib.Path('.')
+          exe = root / 'Rene-Web-Setup-9.2.4.exe'
+          blockmap = root / 'Rene-Web-Setup-9.2.4.exe.blockmap'
+          manifest = (root / 'latest.yml').read_text(encoding='utf-8-sig')
+          assert exe.is_file() and blockmap.is_file()
+          assert re.search(r'^version:\s*9\.2\.4\s*$', manifest, re.M)
+          match = re.search(r'^sha512:\s*(\S+)', manifest, re.M)
+          assert match and base64.b64encode(hashlib.sha512(exe.read_bytes()).digest()).decode() == match.group(1).strip("'\042")
+          assert exe.open('rb').read(2) == b'MZ'
+          assert (root / 'electron-version.txt').read_text(encoding='utf-8-sig').strip() == '45.6.1'
+          print('PASS: original archive, EXE SHA512, version, Electron and Windows executable header')
+          PY
+      - name: Publish original validated installer and update metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release-files
+          gh release create v9.2.4 Rene-Web-Setup-9.2.4.exe Rene-Web-Setup-9.2.4.exe.blockmap latest.yml --target 0e20657c170c1cc70df24951271a47f7c4d7daf7 --title "René Web 9.2.4" --notes "Installateur Windows x64 (NSIS). Correctif YouTube 9.2.4, Electron 45.6.1. Compilation et tests automatisés réussis. L'édition Microsoft Store reste distincte." --latest
+          gh release view v9.2.4 --json url,isDraft,isPrerelease,assets
