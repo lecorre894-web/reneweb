@@ -1,6 +1,12 @@
 import hashlib, json, pathlib, tempfile, unittest
 import on_demand as p
 class Pipeline(unittest.TestCase):
+    def test_exact_chromium_sha_override(self):
+        cmd=p.sync_command('gclient.bat')
+        self.assertIn('src@'+p.PINS['chromium']['commit'],cmd)
+        self.assertIn('src/electron@'+p.PIN,cmd)
+        self.assertIn('--no-history',cmd)
+        self.assertEqual(cmd.count('--revision'),2)
     def test_interruption_then_incremental_build(self):
         with tempfile.TemporaryDirectory() as d:
             root=pathlib.Path(d);events=[]

@@ -50,6 +50,8 @@ def online():
 def wait_net():
     while not online():
         print('INTERNET=OFF; retry in 300 seconds',flush=True);time.sleep(300)
+def sync_command(gclient):
+    return [gclient,'sync','--no-history','--jobs','4','--revision','src/electron@'+PIN,'--revision','src@'+PINS['chromium']['commit']]
 def sync(root):
     checkout=root/'electron';checkout.mkdir(exist_ok=True)
     gclient=root/'depot_tools/gclient.bat'
@@ -63,7 +65,7 @@ def sync(root):
     if not config.exists():
         run([gclient,'config','--name','src/electron','--unmanaged','https://github.com/electron/electron'],checkout)
     validate_config(config)
-    cmd=[gclient,'sync','--no-history','--jobs','4','--revision','src/electron@'+PIN]
+    cmd=sync_command(gclient)
     # Keep required DEPS and hooks enabled; no forced resets, no pruning.
     while True:
         wait_net()
