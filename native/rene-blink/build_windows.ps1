@@ -23,8 +23,12 @@ Invoke-Checked git @('-C',$repo,'diff','--quiet','HEAD','--')
 $env:DEPOT_TOOLS_WIN_TOOLCHAIN='0'
 New-Item -ItemType Directory -Path $OutputRoot | Out-Null
 $patcher=Join-Path $here 'prepare_candidate.py'
+$renderer=Join-Path $repo 'native/rene-electron/apply_renderer.py'
+$electronSrc=Join-Path $src 'electron'
+Invoke-Checked python @($renderer,$electronSrc)
 Invoke-Checked python @($patcher,$src,'--oilpan-minor-mib',"$OilpanMinorMiB")
 Invoke-Checked python @($patcher,$src,'--oilpan-minor-mib',"$OilpanMinorMiB",'--apply')
+Invoke-Checked python @($renderer,$electronSrc,'--apply')
 Push-Location $src
 try{
  New-Item -ItemType Directory -Force -Path 'out/ReneBlink' | Out-Null
@@ -68,13 +72,13 @@ try{
 $packaged=Join-Path $dist 'win-unpacked/Rene Web Blink Lab.exe'
 if(!(Test-Path $packaged -PathType Leaf)){throw 'Packaged laboratory executable missing'}
 # Verify that the native trace marker survived the packaging stage.
-Invoke-Checked python @('-c','import pathlib,sys; p=pathlib.Path(sys.argv[1]); assert b"ReneStylePreDOM" in p.read_bytes(), "Native marker missing from packaged exe"',$packaged)
+Invoke-Checked python @('-c','import pathlib,sys; p=pathlib.Path(sys.argv[1]); assert all(m in p.read_bytes() for m in (b"ReneStylePreDOM",b"ReneRendererFramePrepare")), "Native marker missing from packaged exe"',$packaged)
 [ordered]@{
  electron=$pins.electron.version;chromium=$pins.chromium.version;v8=$pins.v8.commit
  appCommit=(git -C $repo rev-parse HEAD);oilpanMinorMiB=$OilpanMinorMiB
  nativeArchiveSha256=(Get-FileHash $zip -Algorithm SHA256).Hash
  labExeSha256=(Get-FileHash $packaged -Algorithm SHA256).Hash
- nativeProbe='PASS';nativeVideo='PASS';publication='disabled';fullRegression='NOT_RUN'
+ nativeProbe='PASS';nativeRendererTrace='PASS';nativeVideo='PASS';publication='disabled';fullRegression='NOT_RUN'
 } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $OutputRoot 'build-proof.json')
 Write-Host "Experimental unpacked executable: $packaged"
 Write-Host 'Full Windows regression and performance comparison still required.'
