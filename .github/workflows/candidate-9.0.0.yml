@@ -1,12 +1,12 @@
-name: René Web 9.2.4 candidate APPX only
+name: René Web 9.2.4 candidate EXE only
 on:
   push:
-    branches: ['candidate-9.2.4-appx']
+    branches: ['candidate-9.2.4-exe']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: candidate-9.2.4
+  group: candidate-9.2.4-exe
   cancel-in-progress: false
 jobs:
   electron-version:
@@ -127,62 +127,29 @@ jobs:
           foreach ($marker in @('RW_IMAGE_UI','RW_SHOPPING_UI','RW_WORLD_UI','PASS: real Electron toolbar click')) {
             if (!(Select-String -Path electron-stdout.txt -SimpleMatch $marker)) { throw "Missing $marker" }
           }
-      - name: Configure separate APPX edition
+      - name: Build and verify NSIS release
         shell: pwsh
         run: |
-          @'
-          const fs=require('fs');
-          const p=JSON.parse(fs.readFileSync('package.json','utf8'));
-          const path='main.js',src=fs.readFileSync(path,'utf8');
-          const needle="if(!app.isPackaged||global.RW_ZS)return;let U;";
-          if(src.split(needle).length!==2)throw Error('Updater guard not unique');
-          fs.writeFileSync(path,src.replace(needle,"if(true)return;let U;"));
-          p.build.win.target=['appx'];
-          p.build.directories={...p.build.directories,output:'dist-store'};
-          p.build.artifactName='Rene-Web-${version}-x64.${ext}';
-          p.build.appx={identityName:'ReneLeCorre.RenWeb',publisher:'CN=35405835-B143-478A-976E-570D9CAA4945',publisherDisplayName:'Rene Le Corre',applicationId:'RenWeb',displayName:'René Web',electronUpdaterAware:false,capabilities:['runFullTrust','internetClient','privateNetworkClientServer','webcam','microphone'],backgroundColor:'#FFFFFF',languages:['fr-FR','en-US','en-GB','de-DE','es-ES','it-IT','pt-PT','ja-JP']};
-          delete p.build.publish;
-          delete p.build.nsis;
-          p.build.files.push('!dist-store/**','!configure-store.cjs');
-          fs.writeFileSync('package.json',JSON.stringify(p,null,2));
-          '@ | Set-Content -Encoding utf8 configure-store.cjs
-          node configure-store.cjs
-          if ($LASTEXITCODE -ne 0) { throw 'APPX configuration failed' }
-          Remove-Item configure-store.cjs
-      - name: Build Store APPX
-        run: npx --no-install electron-builder --win appx --x64 --publish never
-      - name: Verify unchanged Store identity, version and custom logo bytes
-        shell: pwsh
-        run: |
-          $p = Get-Item dist-store/Rene-Web-9.2.4-x64.appx
-          Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $zip = [IO.Compression.ZipFile]::OpenRead($p.FullName)
-          try {
-            $r=[IO.StreamReader]::new($zip.GetEntry('AppxManifest.xml').Open())
-            try { [xml]$m=$r.ReadToEnd() } finally { $r.Dispose() }
-            $id=$m.Package.Identity
-            foreach ($cap in @('webcam','microphone')) {
-              if (!$m.SelectSingleNode("//*[local-name()='Capabilities']/*[local-name()='DeviceCapability' and @Name='$cap']")) { throw "Missing device capability $cap" }
-            }
-            if ($id.Name -cne 'ReneLeCorre.RenWeb' -or $id.Publisher -cne 'CN=35405835-B143-478A-976E-570D9CAA4945' -or $id.ProcessorArchitecture -ne 'x64' -or $id.Version -ne '9.2.4.0') { throw 'Store identity/version mismatch' }
-            if ($m.Package.Properties.PublisherDisplayName -cne 'Rene Le Corre') { throw 'Publisher mismatch' }
-            foreach ($name in @('StoreLogo.png','Square150x150Logo.png','Square44x44Logo.png','Wide310x150Logo.png')) {
-              $entry = $zip.Entries | Where-Object { $_.FullName.Replace('\','/') -ieq "assets/$name" } | Select-Object -First 1
-              if (!$entry) { throw "Missing custom logo $name" }
-              $stream=$entry.Open()
-              try { $actual=(Get-FileHash -InputStream $stream -Algorithm SHA256).Hash } finally { $stream.Dispose() }
-              $expected=(Get-FileHash "build/appx/$name" -Algorithm SHA256).Hash
-              if ($actual -ne $expected) { throw "Incorrect logo $name" }
-            }
-            $m.Save((Join-Path $PWD 'dist-store/AppxManifest.xml'))
-          } finally { $zip.Dispose() }
-          Get-FileHash $p.FullName -Algorithm SHA256
+          if ((node -p "require('./package.json').version") -ne '9.2.4') { throw 'Incorrect release version' }
+          npx --no-install electron-builder --win nsis --x64 --publish never
+          if ($LASTEXITCODE -ne 0) { throw 'NSIS build failed' }
+          foreach ($file in @('dist/Rene-Web-Setup-9.2.4.exe','dist/Rene-Web-Setup-9.2.4.exe.blockmap','dist/latest.yml')) {
+            if (!(Test-Path $file)) { throw "Missing $file" }
+          }
+          Get-FileHash dist/Rene-Web-Setup-9.2.4.exe -Algorithm SHA256
+          node rw-electron-update.cjs --verify
+          if ($LASTEXITCODE -ne 0) { throw 'Electron verification failed' }
+          $ev = (Get-Item dist/win-unpacked/'René Web.exe').VersionInfo.ProductVersion
+          Write-Host "Packaged application product version: $ev"
+          Set-Content -Encoding utf8 dist/electron-version.txt $env:RW_ELECTRON_VERSION
       - uses: actions/upload-artifact@v4
         with:
-          name: Rene-Web-9.2.4-Microsoft-Store
+          name: Rene-Web-9.2.4-EXE
           path: |
-            dist-store/Rene-Web-9.2.4-x64.appx
-            reneweb-icon.png
+            dist/Rene-Web-Setup-9.2.4.exe
+            dist/Rene-Web-Setup-9.2.4.exe.blockmap
+            dist/latest.yml
+            dist/electron-version.txt
           if-no-files-found: error
 
   biper-internet:
