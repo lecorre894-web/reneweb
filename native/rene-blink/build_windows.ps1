@@ -72,7 +72,7 @@ try{
 $packaged=Join-Path $dist 'win-unpacked/Rene Web Blink Lab.exe'
 if(!(Test-Path $packaged -PathType Leaf)){throw 'Packaged laboratory executable missing'}
 # Verify that the native trace marker survived the packaging stage.
-Invoke-Checked python @('-c','import pathlib,sys; p=pathlib.Path(sys.argv[1]); assert all(m in p.read_bytes() for m in (b"ReneStylePreDOM",b"ReneRendererFramePrepare")), "Native marker missing from packaged exe"',$packaged)
+Invoke-Checked python @((Join-Path $here 'verify_packaged.py'),$packaged)
 [ordered]@{
  electron=$pins.electron.version;chromium=$pins.chromium.version;v8=$pins.v8.commit
  appCommit=(git -C $repo rev-parse HEAD);oilpanMinorMiB=$OilpanMinorMiB

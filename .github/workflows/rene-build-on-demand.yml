@@ -35,4 +35,4 @@ jobs:
           /tmp/rene-strict
           c++ -std=c++17 -O3 -Wall -Wextra -Werror test_prepass_equivalence.cpp -o /tmp/rene-equivalence
           /tmp/rene-equivalence
-          python3 -m unittest -v test_apply_native test_prepare_candidate test_video_patch
+          python3 -m unittest -v test_apply_native test_prepare_candidate test_video_patch test_verify_packaged
