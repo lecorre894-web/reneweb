@@ -177,7 +177,8 @@ window.RWPicoV4={
  create,
  status,
  details,
- enabled:()=>enabled
+ enabled:()=>enabled,
+ setEnabled:on=>{if(typeof on!=='boolean')return false;enabled=on;stableSince=null;try{localStorage.setItem('rw-pico-v4',on?'1':'0')}catch{}if(!on)restore();regulate();return true}
 };
 
 setInterval(regulate,1000);
@@ -549,9 +550,9 @@ if(v){setInterval(()=>{if(!v.seeking)last=v.currentTime;
  live.onclick=()=>{enabled=!enabled;live.textContent='Continu '+(enabled?'ON':'OFF');if(!enabled)nextRetry=0};
  warm.onclick=()=>{prewarm=!prewarm;warm.textContent='Préchauffage '+(prewarm?'ON':'OFF');if(!prewarm)stopWarm()};
  diag.onclick=()=>{diagnostic=!diagnostic;status.hidden=!diagnostic};status.hidden=true;
- sound.onclick=async()=>{
-  const v=media();if(!v||audioBusy)return;
-  const n=boost===1?2:boost===2?4:1,token=epoch;
+ async function setGain(n){
+  const v=media();if(!v||audioBusy||![1,2,4].includes(n))return false;
+  const token=epoch;
   audioBusy=true;sound.disabled=true;let candidate=null,timer;
   try{
    let target=v;
@@ -564,10 +565,20 @@ if(v){setInterval(()=>{if(!v.seeking)last=v.currentTime;
    if(!await audio.set(target,n))throw Error('CORS ou média non prêt');
    if(token!==epoch||media()!==v)throw Error('Station changée');
    if(candidate){candidate.muted=v.muted;window.__a=candidate;candidate=null;v.pause();audio.dispose(v);v.removeAttribute('src');v.load()}
-   boost=n;sound.textContent='Audio ×'+boost;
-  }catch{status.hidden=false;status.textContent='Amplification indisponible sur ce flux ; lecture originale conservée.';}
+   boost=n;sound.textContent='Audio ×'+boost;return true;
+  }catch{status.hidden=false;status.textContent='Amplification indisponible sur ce flux ; lecture originale conservée.';return false;}
   finally{clearTimeout(timer);if(candidate){candidate.pause();audio.dispose(candidate);candidate.removeAttribute('src');candidate.load()}audioBusy=false;sound.disabled=false;}
- };
+ }
+ sound.onclick=()=>setGain(boost===1?2:boost===2?4:1);
+ window.RWRemoteLive={state:()=>({gain:boost,image:mode,pico:window.RWPicoV4.enabled(),warm:prewarm,live:enabled,quality:hls?.autoLevelEnabled===false?hls.manualLevel:-1,levels:(hls?.levels||[]).slice(0,40).map((l,i)=>({i,height:l.height||0,bitrate:l.bitrate||0})),buffer:L.ahead(media()),retries}),set:async(k,v)=>{
+ if(k==='gain'&&[1,2,4].includes(v))return setGain(v);
+ if(k==='image'&&[0,1,2].includes(v)&&cur?.t!=='radio'){mode=v;maj();return mode===v}
+ if(k==='pico'&&typeof v==='boolean')return window.RWPicoV4.setEnabled(v);
+ if(k==='warm'&&typeof v==='boolean'){if(prewarm!==v)warm.click();return true}
+ if(k==='live'&&typeof v==='boolean'){if(enabled!==v)live.click();return true}
+ if(k==='quality'&&Number.isInteger(v)&&hls&&v>=-1&&v<hls.levels.length){hls.nextLevel=v;return true}
+ return false;
+ }};
  // Source changes reset requested amplification; same video graph remains at unity.
  const original=regarde;
  regarde=function(c,auto){if(!auto||cur!==c||c?.t==='radio'){audio.set(video,1).catch(()=>{});boost=1;sound.textContent='Audio ×1'}return original.apply(this,arguments)};
