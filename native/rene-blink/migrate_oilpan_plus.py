@@ -4,11 +4,14 @@ import argparse, pathlib, subprocess
 PIN='1e0dfc8fd4d004631d09f93281e39a96b57aa9c3'
 REL='src/heap/cppgc-js/cpp-heap.cc'
 OLD='size_t initial_heap_size_ = 1 * cppgc::internal::kMB;'
-def migrate(v8,backup,restore=False):
+def migrate(v8,backup,restore=False,expected_head=PIN):
  v8=pathlib.Path(v8); backup=pathlib.Path(backup)
  def git(*args):
   return subprocess.check_output(['git','-C',str(v8),*args]).decode('utf-8').replace('\r\n','\n')
- if git('rev-parse','HEAD').strip()!=PIN: raise RuntimeError('V8 pin mismatch')
+ actual=git('rev-parse','HEAD').strip()
+ if actual!=expected_head: raise RuntimeError('V8 checkpoint mismatch: '+actual+' != '+expected_head)
+ subprocess.run(['git','-C',str(v8),'merge-base','--is-ancestor',PIN,actual],check=True)
+ print('V8 VALIDATED HEAD='+actual,flush=True)
  original=git('show','HEAD:'+REL)
  if original.count(OLD)!=1 or 'class MinorGCHeapGrowing' not in original: raise RuntimeError('Unexpected V8 source')
  p=v8/REL; current=p.read_text(encoding='utf-8')
@@ -24,4 +27,4 @@ def migrate(v8,backup,restore=False):
   tmp=p.with_suffix('.rene-tmp');tmp.write_bytes(target.encode('utf-8'));tmp.replace(p)
  print('OILPAN_MINOR_MIB='+('8' if restore else '16'))
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('v8',type=pathlib.Path);p.add_argument('backup',type=pathlib.Path);p.add_argument('--restore',action='store_true');a=p.parse_args();migrate(a.v8,a.backup,a.restore)
+ p=argparse.ArgumentParser();p.add_argument('v8',type=pathlib.Path);p.add_argument('backup',type=pathlib.Path);p.add_argument('--restore',action='store_true');p.add_argument('--expected-head',default=PIN);a=p.parse_args();migrate(a.v8,a.backup,a.restore,a.expected_head)

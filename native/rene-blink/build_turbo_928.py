@@ -6,7 +6,7 @@ from urllib.parse import unquote
 from pathlib import Path, PurePosixPath
 
 VERSION = "9.2.8"
-SOURCE = "6f454e21117296121f44ba6055dd834cad454655"
+SOURCE = None
 MARKERS = (b"ReneStylePreDOM", b"ReneRendererFramePrepare")
 MODULES = "main.js preload.js index.html webtv.html rw-engine.cjs rw-scheduler.cjs rw-media-policy.js rw-turbo-plus.cjs rw-turbo-plus-ui.js rw-live-plus.js rw-youtube-continuity.cjs rw-multi-engine.cjs rw-multi-engine-ui.js".split()
 TESTS = "test-turbo-plus.cjs test-live-plus.cjs test-youtube-continuity.cjs test-youtube-ignorer.cjs test-engine.cjs test-scheduler.cjs test-multi-engine.cjs test-media-continuity.cjs".split()
@@ -66,7 +66,27 @@ def validate_appx(appx, exe, asar):
         require(z.testzip() is None, "APPX CRC failure")
     print("APPX=PASS", flush=True)
 
-def build(root):
+def checkpoint(root,base,sha_fn=sha,git_fn=None):
+    state=read_json(root/"rene-demand-state.json")
+    require(state.get("schema")==1,"Unknown checkpoint schema")
+    built=state.get("built") or {}
+    require(built.get("output")==base.name,"Checkpoint does not identify validated V1")
+    require(sha_fn(base/"build-proof.json")==built.get("proof_sha256","").lower(),"Checkpoint proof hash mismatch")
+    sources=state.get("sources") or {}
+    heads=sources.get("heads") or {}
+    require(sha_fn(root/"electron/.gclient")==sources.get("config","").lower(),"Checkpoint gclient configuration changed")
+    if git_fn is None:
+        def git_fn(p,*args):
+            return subprocess.check_output(["git.exe","-C",str(p),*args],text=True).strip()
+    src=root/"electron/src"
+    for key,folder in (("electron",src/"electron"),("chromium",src),("v8",src/"v8")):
+        actual=git_fn(folder,"rev-parse","HEAD")
+        require(actual==heads.get(key),"Source checkpoint changed: "+key+" "+actual)
+        print(key.upper()+" CHECKPOINT="+actual,flush=True)
+    require(heads["electron"]=="5be310e6f2e0fe786f6496fb7cfbf113f99c8139","Electron pin mismatch")
+    return heads["v8"]
+
+def build(root,source_commit):
     src=root/"electron/src"; repo=root/"reneweb"; depot=root/"depot_tools"
     old=root/"multi-engine-6d98145f/app"
     base=root/"demand-candidate-105d4ab80af8"
@@ -80,6 +100,7 @@ def build(root):
     for key in ("nativeProbe","nativeRendererTrace","nativeVideo","graphics"):
         require(proof.get(key)=="PASS", "Reference proof missing "+key)
     require(sha(base/"dist/win-unpacked/Rene Web Blink Lab.exe")==proof["labExeSha256"].lower(), "Reference binary changed")
+    v8_head=checkpoint(root,base)
     print("REFERENCE TURBO=PASS", flush=True)
     env=os.environ.copy()
     env.update(PATH=";".join(map(str,(depot,node.parent,python.parent)))+";"+env["PATH"],
@@ -94,9 +115,9 @@ def build(root):
     out.mkdir(parents=True)
     source=out/"source"; stage=out/"app"; engine=out/"engine"; dist=out/"dist"
     archive=out/"source.zip"
-    run(["git.exe","-C",repo,"archive","--format=zip","-o",archive,SOURCE])
+    run(["git.exe","-C",repo,"archive","--format=zip","-o",archive,source_commit])
     with zipfile.ZipFile(archive) as z:
-        require(z.comment.decode().strip()==SOURCE, "Git archive identity mismatch")
+        require(z.comment.decode().strip()==source_commit, "Git archive identity mismatch")
         z.extractall(source)
     native=source/"native/rene-blink"
     backup=root/"Turbo-Plus-Backups"; backup.mkdir(exist_ok=True)
@@ -142,7 +163,7 @@ def build(root):
     builder=stage/"node_modules/electron-builder/cli.js"
     require(builder.is_file(),"Existing electron-builder missing")
     # Apply exact source migration (idempotent and backed up). No gclient sync.
-    run([python,native/"migrate_oilpan_plus.py",src/"v8",backup])
+    run([python,native/"migrate_oilpan_plus.py",src/"v8",backup,"--expected-head",v8_head])
     run([python,native/"prepare_candidate.py",src,"--oilpan-minor-mib","16"])
     run([python,source/"native/rene-electron/apply_renderer.py",src/"electron"])
     print("OILPAN++ SOURCE=PASS",flush=True)
@@ -200,7 +221,7 @@ console.log('APPLICATION ASAR=INTEGRITE PASS');})().catch(e=>{console.error(e);p
     appx=out/cfg["artifactName"];require(appx.is_file(),"APPX missing")
     validate_appx(appx,exe,asar)
     (out/"SHA256.txt").write_text("".join(sha(f)+"  "+f.name+"\n" for f in (installer,appx)),encoding="ascii")
-    write_json(out/"build-proof.json",{"source":SOURCE,"oilpanMinorMiB":16,"nativeArchiveSha256":sha(native_zip),"exeSha256":sha(exe),"asarSha256":sha(asar),"installerSha256":sha(installer),"appxSha256":sha(appx),"nativeProbe":"PASS","nativeVideo":"PASS","graphics":"PASS","fullRegression":"NOT_RUN","publication":"disabled"})
+    write_json(out/"build-proof.json",{"source":source_commit,"v8Head":v8_head,"oilpanMinorMiB":16,"nativeArchiveSha256":sha(native_zip),"exeSha256":sha(exe),"asarSha256":sha(asar),"installerSha256":sha(installer),"appxSha256":sha(appx),"nativeProbe":"PASS","nativeVideo":"PASS","graphics":"PASS","fullRegression":"NOT_RUN","publication":"disabled"})
     print("="*46+"\nRENE WEB TURBO++ 9.2.8=PASS\n"+"="*46)
     print("EXE:",installer,"\nAPPX:",appx,"\nTESTS REELS DE LONGUE DUREE=NON EFFECTUES\nPUBLICATION AUTOMATIQUE=NON",flush=True)
     subprocess.Popen(["explorer.exe",str(out)])
@@ -209,6 +230,7 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--root",type=Path,default=Path(r"G:\ReneChromiumV1"))
     parser.add_argument("--self-test",action="store_true")
+    parser.add_argument("--source", help="Exact revision containing this build script")
     args=parser.parse_args()
     if args.self_test:
         assert norm("app/Rene%20Web.exe")=="app/rene web.exe"
@@ -216,6 +238,7 @@ def main():
         assert len(MODULES)==len(set(MODULES))
         print("BUILD SCRIPT SELF TEST=PASS")
         return
+    require(args.source is not None and len(args.source)==40 and all(c in "0123456789abcdef" for c in args.source),"Specify exact --source commit")
     import msvcrt
     with (args.root/"rene-turbo-plus-build.lock").open("a+b") as lock:
         lock.seek(0)
@@ -223,7 +246,7 @@ def main():
         lock.seek(0)
         try:msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
         except OSError:raise RuntimeError("Turbo Plus build already running")
-        try:build(args.root)
+        try:build(args.root,args.source)
         finally:
             lock.seek(0);msvcrt.locking(lock.fileno(),msvcrt.LK_UNLCK,1)
 if __name__=="__main__":
