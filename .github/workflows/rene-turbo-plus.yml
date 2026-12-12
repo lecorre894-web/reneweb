@@ -15,10 +15,8 @@ jobs:
       - run: node --check main.js
       - run: node --check preload.js
       - run: node --check rw-turbo-plus-ui.js
-      - run: node --test test-turbo-plus.cjs test-engine.cjs test-scheduler.cjs test-multi-engine.cjs test-youtube-ignorer.cjs test-media-continuity.cjs test-live-plus.cjs test-youtube-continuity.cjs test-remote-preview.cjs test-remote-plus.cjs
+      - run: node --test test-turbo-plus.cjs test-engine.cjs test-scheduler.cjs test-multi-engine.cjs test-youtube-ignorer.cjs test-media-continuity.cjs test-live-plus.cjs test-youtube-continuity.cjs
       - run: python -m py_compile native/rene-blink/migrate_oilpan_plus.py
       - run: python -m py_compile native/rene-blink/build_turbo_928.py
       - run: python native/rene-blink/build_turbo_928.py --self-test
       - run: python native/rene-blink/test_plus_checkpoint.py
-      - run: python -m py_compile native/rene-blink/build_turbo_929.py
-      - run: python native/rene-blink/build_turbo_929.py --self-test

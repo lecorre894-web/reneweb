@@ -47,6 +47,5 @@ function install({app,ipcMain,session,webContents,getMain,root,sensitive,schedul
  }
  app.whenReady().then(()=>{timer=setInterval(()=>tick().catch(()=>{}),5000);timer.unref?.()});
  app.on('will-quit',()=>{clearInterval(timer);states.clear();cooldown.clear()});
- return {getEnabled:()=>enabled,setEnabled:on=>{if(typeof on!=='boolean'||sensitive())return null;enabled=on;states.clear();return enabled}};
 }
 module.exports={watch,valid,advance,target,install};
