@@ -1,0 +1,6 @@
+'use strict';
+const {test}=require('node:test'),a=require('node:assert/strict'),P=require('./rw-turbo-plus.cjs'),M=require('./rw-media-policy.js'),G=1073741824;
+test('bounded memory budgets',()=>{a.deepEqual(P.memoryPolicy(64*G,32*G),{oldMiB:4096,semiMiB:32});a.equal(P.memoryPolicy(64*G,2*G),null);a.equal(P.memoryPolicy(8*G,6*G),null);a.equal(P.memoryPolicy(NaN,1),null)});
+test('speculation yields to pending and slow network',()=>{a.equal(P.allowNetwork({pending:16}),false);a.equal(P.allowNetwork({pending:1,types:{mainFrame:{completed:4,errors:0,meanMs:3000}}}),false);a.equal(P.allowNetwork({pending:1,types:{mainFrame:{completed:5,errors:0,meanMs:100}}}),true)});
+test('aggregate cache stats',()=>{a.equal(P.summary({types:{media:{completed:4,cached:1,errors:1}}}).cacheHitPercent,25);a.equal(P.summary({}).cacheHitPercent,null)});
+test('HLS phase and low memory',()=>{a.equal(M.bufferPolicy('PERFORMANCE',8).maxBufferLength,40);a.equal(M.bufferPolicy('PROTECTION',8).maxMaxBufferLength,36);a.equal(M.bufferPolicy('PERFORMANCE',1).maxBufferLength,12);for(const phase of ['PROTECTION','PERFORMANCE','EQUILIBRE']){const c=M.bufferPolicy(phase,8);a.ok(c.maxMaxBufferLength>=c.maxBufferLength);a.ok(c.maxBufferSize<=64*1024*1024)}});

@@ -42,3 +42,5 @@ contextBridge.exposeInMainWorld('RWBiperLauncher',{open:()=>ipcRenderer.invoke('
 contextBridge.exposeInMainWorld('RWEngine',{snapshot:()=>ipcRenderer.invoke('rw-engine-snapshot')});
 
 contextBridge.exposeInMainWorld('RWMultiEngine',{status:()=>ipcRenderer.invoke('rw-multi-status'),open:(id,url)=>ipcRenderer.invoke('rw-multi-open',id,url)});
+
+contextBridge.exposeInMainWorld('RWTurboPlus',{snapshot:()=>ipcRenderer.invoke('rw-turbo-plus')});

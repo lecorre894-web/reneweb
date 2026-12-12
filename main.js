@@ -37,6 +37,8 @@ let baisses=new Set(),httpsForce=true;const YTLIBRE=/(^|\.)(youtube\.com|youtube
 const RW918=require('./rw-compat-918.cjs');
 const rw918Private=ses=>global.RW_ZS||ses===session.fromPartition('prive');
 const rw918Legacy=RW918.legacyController({app,dialog:require('electron').dialog,BrowserWindow,privateMode:rw918Private,httpsEnabled:()=>httpsForce});
+const RWTurboPlus=require('./rw-turbo-plus.cjs');
+const rwPlusSettings=RWTurboPlus.startup(app,!!global.RW_ZS);
 const RWEngine=require('./rw-engine.cjs');
 const RWScheduler=require('./rw-scheduler.cjs');
 const rwScheduler=RWScheduler.create({app,webContents,session,privateMode:()=>!!global.RW_ZS,role:RWEngine.role,powerMonitor:require('electron').powerMonitor});
@@ -500,6 +502,9 @@ require('./rw-biper.cjs').install({BrowserWindow,ipcMain,session,getMain:()=>W,c
 
 /* Multi-engine: trusted local navigation launcher, separate processes. */
 require('./rw-multi-engine.cjs').install({ipcMain,getMain:()=>W,root:__dirname,isSensitive:()=>!!global.RW_ZS});
+
+/* Turbo Plus: diagnostic local, aucune nouvelle interception réseau. */
+RWTurboPlus.install({app,ipcMain,session,webContents,getMain:()=>W,root:__dirname,sensitive:()=>!!global.RW_ZS,scheduler:rwScheduler,engine:rwEngine,settings:rwPlusSettings,cacheMiB:()=>rwCacheMiB});
 
 /* v9.2.4 YouTube : clic sur « Ignorer » 5 à 6 s après son apparition, comme un humain (pas de son coupé, pas de blocage) */
 const RW_YTIGN=(()=>{try{return JSON.parse(require('fs').readFileSync(path.join(app.getPath('userData'),'youtube-ignorer.json'),'utf8')).on!==false}catch(e){return true}})();

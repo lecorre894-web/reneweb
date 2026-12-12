@@ -1,5 +1,6 @@
 'use strict';
 const {isIP}=require('node:net');
+const Plus=require('./rw-turbo-plus.cjs');
 const {performance}=require('node:perf_hooks');
 const TYPES=new Set(['mainFrame','subFrame','stylesheet','script','image','font','object','xhr','ping','cspReport','media','webSocket','other']);
 function publicOrigin(raw){
@@ -38,11 +39,11 @@ function install({app,ipcMain,session,webContents,host,privateMode,scheduler}){
  ses.webRequest.onErrorOccurred(filter,d=>{if(privateMode())m.reset();else m.end(d,true)})};
  app.whenReady().then(()=>{observe(session.defaultSession,normal);observe(session.fromPartition('persist:webtv'),tv,true)});
  app.on('render-process-gone',()=>{if(!privateMode())crashes++});
- ipcMain.on('rw-preco',(e,u)=>{if(!trusted(e)||privateMode()||typeof u!=='string'||u.length>2048)return;if(scheduler&&!scheduler.allowSpeculation())return;const p=allow(u);if(p)try{session.defaultSession.preconnect(p)}catch{}});
+ ipcMain.on('rw-preco',(e,u)=>{if(!trusted(e)||privateMode()||typeof u!=='string'||u.length>2048)return;if(scheduler&&!scheduler.allowSpeculation())return;if(!Plus.allowNetwork(normal.snapshot()))return;const p=allow(u);if(p)try{session.defaultSession.preconnect(p)}catch{}});
  ipcMain.handle('rw-engine-snapshot',e=>{if(!trusted(e)||privateMode())return null;
  const roles={};for(const wc of webContents.getAllWebContents()){try{if(wc.getType()!=='webview'||wc.session!==session.defaultSession&&wc.session!==session.fromPartition('persist:webtv'))continue;const k=role(wc.getURL());roles[k]=(roles[k]||0)+1}catch{}}
  const processMetrics=app.getAppMetrics().map(m=>({type:m.type,cpu:m.cpu?.percentCPUUsage??null,memoryKiB:m.memory?.workingSetSize??null}));
  return {network:normal.snapshot(),tv:tv.snapshot(),roles,processMetrics,crashes,scheduler:scheduler?.snapshot()??null,gpu:app.getGPUFeatureStatus()}});
- return {begin(ses,d){if(privateMode()){normal.reset();tv.reset();return}if(ses===session.defaultSession&&/^https?:\/\//.test(d.url))normal.begin(d)}}
+ return {networkSnapshot:()=>({normal:normal.snapshot(),tv:tv.snapshot()}),begin(ses,d){if(privateMode()){normal.reset();tv.reset();return}if(ses===session.defaultSession&&/^https?:\/\//.test(d.url))normal.begin(d)}}
 }
 module.exports={publicOrigin,preconnectPolicy,monitor,role,rasterThreads,install};
