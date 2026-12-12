@@ -500,3 +500,13 @@ require('./rw-biper.cjs').install({BrowserWindow,ipcMain,session,getMain:()=>W,c
 
 /* Multi-engine: trusted local navigation launcher, separate processes. */
 require('./rw-multi-engine.cjs').install({ipcMain,getMain:()=>W,root:__dirname,isSensitive:()=>!!global.RW_ZS});
+
+/* v9.2.4 YouTube : clic sur « Ignorer » 5 à 6 s après son apparition, comme un humain (pas de son coupé, pas de blocage) */
+const RW_YTIGN=(()=>{try{return JSON.parse(require('fs').readFileSync(path.join(app.getPath('userData'),'youtube-ignorer.json'),'utf8')).on!==false}catch(e){return true}})();
+if(RW_YTIGN)app.on('web-contents-created',(e,wc)=>{if(wc.getType()!=='webview')return;let quand=0;const t=setInterval(async()=>{
+ if(wc.isDestroyed()){clearInterval(t);return}if(!/(^|\.)youtube\.com$/.test(hote(wc.getURL())))return;
+ try{const b=await wc.executeJavaScript(`(()=>{const x=[...document.querySelectorAll('.ytp-skip-ad-button,.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-ad-skip-button-container button')].find(x=>x.offsetParent);if(!x)return null;const q=x.getBoundingClientRect();return q.width?[q.left+q.width/2,q.top+q.height/2]:null})()`);
+  if(!b){quand=0;return}if(!quand){quand=Date.now()+5000+Math.floor(Math.random()*1000);return}if(Date.now()<quand)return;quand=0;
+  const x=Math.round(b[0]+(Math.random()*6-3)),y=Math.round(b[1]+(Math.random()*4-2));
+  wc.sendInputEvent({type:'mouseMove',x,y});setTimeout(()=>{if(wc.isDestroyed())return;wc.sendInputEvent({type:'mouseDown',x,y,button:'left',clickCount:1});setTimeout(()=>{if(!wc.isDestroyed())wc.sendInputEvent({type:'mouseUp',x,y,button:'left',clickCount:1})},60+Math.floor(Math.random()*60))},120)
+ }catch(_){}},500)});

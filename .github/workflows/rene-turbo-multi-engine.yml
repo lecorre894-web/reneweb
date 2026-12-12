@@ -15,4 +15,4 @@ jobs:
       - run: node --check main.js
       - run: node --check preload.js
       - run: node --check rw-multi-engine-ui.js
-      - run: node --test test-multi-engine.cjs test-engine.cjs test-scheduler.cjs
+      - run: node --test test-multi-engine.cjs test-engine.cjs test-scheduler.cjs test-youtube-ignorer.cjs
