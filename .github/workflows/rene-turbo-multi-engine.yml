@@ -1,0 +1,18 @@
+name: René Turbo multi-engine launcher
+on:
+  push:
+    branches: ['experiment/rene-turbo-multi-engine-v1']
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check main.js
+      - run: node --check preload.js
+      - run: node --check rw-multi-engine-ui.js
+      - run: node --test test-multi-engine.cjs test-engine.cjs test-scheduler.cjs

@@ -1,0 +1,9 @@
+'use strict';
+const {test}=require('node:test'),a=require('node:assert/strict'),{EventEmitter}=require('node:events'),{pathToFileURL}=require('node:url'),path=require('node:path');
+const m=require('./rw-multi-engine.cjs');
+const env={ProgramFiles:'C:\\Program Files','ProgramFiles(x86)':'C:\\Program Files (x86)',LOCALAPPDATA:'C:\\Users\\Test\\AppData\\Local'};
+test('safe URL only',()=>{a.equal(m.url('https://fast.com/fr/'),'https://fast.com/fr/');for(const u of ['file:///C:/test','javascript:alert(1)','--no-sandbox','https://user:pass@example.com/'])a.throws(()=>m.url(u));});
+test('real distinct executables; no fallback',()=>{for(const [id,exe] of [['edge','msedge.exe'],['opera','launcher.exe'],['firefox','firefox.exe']])a.ok(m.locate(id,env,p=>p.endsWith(exe)).exe.endsWith(exe));a.equal(m.locate('opera',env,()=>false),null);a.throws(()=>m.locate('other',env,()=>true));});
+test('WebKit uses dedicated installed CLI',()=>{const r=m.locate('webkit',env,()=>true);a.deepEqual(r.prefix.slice(1),['open','--browser','webkit']);a.ok(r.prefix[0].includes('ReneWeb-MultiEngine'));});
+test('trusted main frame and sensitive zone',()=>{const frame={url:pathToFileURL(path.join(__dirname,'index.html')).href},wc={mainFrame:frame},w={isDestroyed:()=>false,webContents:wc};const e={sender:wc,senderFrame:frame};a.equal(m.allowed(e,w,__dirname,false),true);a.equal(m.allowed(e,w,__dirname,true),false);a.equal(m.allowed({...e,senderFrame:{url:frame.url}},w,__dirname,false),false);});
+test('spawn argument list without shell',async()=>{let observed;const fake=(exe,args,opts)=>{observed={exe,args,opts};const c=new EventEmitter();c.unref=()=>{};queueMicrotask(()=>c.emit('spawn'));return c};const r=await m.launch('edge','https://fast.com/fr/',{env,exists:()=>true,spawnFn:fake});a.equal(r.ok,true);a.deepEqual(observed.args,['https://fast.com/fr/']);a.equal(observed.opts.shell,false);});

@@ -40,3 +40,5 @@ contextBridge.exposeInMainWorld('RWBiperLauncher',{open:()=>ipcRenderer.invoke('
 /*v9.1.3*/contextBridge.exposeInMainWorld('RWFS',{before:(id,target)=>ipcRenderer.invoke('rw-media-fullscreen-before',id,target),select:id=>ipcRenderer.invoke('rw-media-fullscreen-select',id)});
 
 contextBridge.exposeInMainWorld('RWEngine',{snapshot:()=>ipcRenderer.invoke('rw-engine-snapshot')});
+
+contextBridge.exposeInMainWorld('RWMultiEngine',{status:()=>ipcRenderer.invoke('rw-multi-status'),open:(id,url)=>ipcRenderer.invoke('rw-multi-open',id,url)});

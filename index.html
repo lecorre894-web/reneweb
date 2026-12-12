@@ -651,3 +651,5 @@ chrome();rend();
  $('iaSearch').onclick=async()=>{const target=$('iaResults');target.replaceChildren();try{const rows=await RWIA.local($('iaQuery').value);for(const x of rows){const b=document.createElement('button');b.style.cssText='display:block;width:100%;text-align:left;overflow-wrap:anywhere';b.textContent=x.t+' — '+x.s;b.onclick=()=>{m.remove();ouvre(x.u)};target.append(b)}if(!rows.length)target.textContent='Aucun résultat'}catch{target.textContent='Recherche indisponible'}}})})();</script>
 
 <script>/* René Biper : bouton indépendant */(()=>{const b=document.createElement('button');b.id='bBiper';b.title='René Biper — téléphone Internet';b.textContent='Biper';document.getElementById('bConnect').after(b);b.onclick=()=>window.RWBiperLauncher?.open()})();</script>
+
+<script src="rw-multi-engine-ui.js"></script>
