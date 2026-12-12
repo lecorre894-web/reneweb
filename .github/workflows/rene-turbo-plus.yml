@@ -20,3 +20,5 @@ jobs:
       - run: python -m py_compile native/rene-blink/build_turbo_928.py
       - run: python native/rene-blink/build_turbo_928.py --self-test
       - run: python native/rene-blink/test_plus_checkpoint.py
+      - run: python -m py_compile native/rene-blink/build_turbo_929.py
+      - run: python native/rene-blink/build_turbo_929.py --self-test

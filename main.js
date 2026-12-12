@@ -451,7 +451,7 @@ app.whenReady().then(()=>{try{if(!app.isPackaged||global.RW_ZS)return;let U;try{
   if(p==='/yt'){let L=[];const q=String(U.searchParams.get('q')||'').trim().slice(0,200);if(!q||remoteStandby)return json(res,{L});try{L=await ytCherche(q)}catch(e){}if(!L.length)L=await ytCache(q);const search=crypto.randomBytes(12).toString('hex');ytSearches.set(search,L);while(ytSearches.size>32)ytSearches.delete(ytSearches.keys().next().value);return json(res,{L,search})}
   if(p==='/fond'){const f=fondBing();if(!f)return envoie(res,404,'text/plain','');return envoie(res,200,'image/jpeg',fs.readFileSync(f))}
   if(p==='/power'&&req.method==='POST'){if(!preview.lan(req.socket.remoteAddress))return envoie(res,403,'text/plain','réseau privé requis');const b=await corps(req);return json(res,await remotePower(b.value))}
-  if(p==='/cmd'&&req.method==='POST')return json(res,await commande(await corps(req)));
+  if(p==='/cmd'&&req.method==='POST'){if(global.RW_ZS||!preview.lan(req.socket.remoteAddress))return envoie(res,403,'text/plain','réseau privé requis');return json(res,await commande(await corps(req)))}
   envoie(res,404,'text/plain','')}catch(e){try{envoie(res,500,'text/plain','erreur')}catch(x){}}});
  srv.on('error',e=>{try{console.log('telecommande : port '+PORT+' indisponible ('+e.code+')')}catch(x){}});
  app.whenReady().then(()=>{if(global.RW_ZS)return;cle(false);try{srv.listen(PORT,'0.0.0.0')}catch(e){}})}
