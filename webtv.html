@@ -533,7 +533,7 @@ if(v){setInterval(()=>{if(!v.seeking)last=v.currentTime;
  const make=(name)=>{const b=document.createElement('button');b.className=button.className;b.textContent=name;button.after(b);return b};
  const sound=make('Audio ×1'),warm=make('Préchauffage OFF'),live=make('Continu ON'),diag=make('Flux+');
  const status=document.createElement('span');status.style.cssText='font-size:12px;margin-left:8px';diag.after(status);
- let diagnostic=false,enabled=true;
+ let diagnostic=false,enabled=true,audioBusy=false;
  function media(){return cur?.t==='radio'?window.__a:video}
  function stopWarm(){clearTimeout(hoverTimer);controller?.abort();controller=null;}
  function reset(){active=false;epoch++;stopWarm();attempt=0;nextRetry=0;stable=0;pausedByUser=false;wasPlaying=false;framePrev=null;}
@@ -541,7 +541,7 @@ if(v){setInterval(()=>{if(!v.seeking)last=v.currentTime;
  regarde=function(c,auto){
   if(!c)return;
   const same=auto&&cur===c;
-  if(!same)reset();
+  if(!same)reset();else epoch++;
   active=true;started=lastMove=performance.now();lastTime=0;pausedByUser=false;wasPlaying=false;framePrev=null;
   return before.apply(this,arguments);
  };
@@ -550,16 +550,27 @@ if(v){setInterval(()=>{if(!v.seeking)last=v.currentTime;
  warm.onclick=()=>{prewarm=!prewarm;warm.textContent='Préchauffage '+(prewarm?'ON':'OFF');if(!prewarm)stopWarm()};
  diag.onclick=()=>{diagnostic=!diagnostic;status.hidden=!diagnostic};status.hidden=true;
  sound.onclick=async()=>{
-  const v=media();if(!v)return;
-  const n=boost===1?2:boost===2?4:1;
+  const v=media();if(!v||audioBusy)return;
+  const n=boost===1?2:boost===2?4:1,token=epoch;
+  audioBusy=true;sound.disabled=true;let candidate=null,timer;
   try{
-   if(!await audio.set(v,n)){status.hidden=false;status.textContent='Amplification non disponible sur ce flux (CORS ou média non prêt).';return}
+   let target=v;
+   if(cur?.t==='radio'&&n>1&&v.crossOrigin!=='anonymous'){
+    candidate=new Audio();candidate.crossOrigin='anonymous';candidate.volume=v.volume;candidate.muted=true;candidate.src=v.currentSrc||v.src;
+    await Promise.race([candidate.play(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout CORS')),8000)})]);
+    if(token!==epoch||media()!==v||v.paused)throw Error('Station changée ou arrêtée');
+    target=candidate;
+   }
+   if(!await audio.set(target,n))throw Error('CORS ou média non prêt');
+   if(token!==epoch||media()!==v)throw Error('Station changée');
+   if(candidate){candidate.muted=v.muted;window.__a=candidate;candidate=null;v.pause();audio.dispose(v);v.removeAttribute('src');v.load()}
    boost=n;sound.textContent='Audio ×'+boost;
-  }catch{status.hidden=false;status.textContent='Amplification indisponible';}
+  }catch{status.hidden=false;status.textContent='Amplification indisponible sur ce flux ; lecture originale conservée.';}
+  finally{clearTimeout(timer);if(candidate){candidate.pause();audio.dispose(candidate);candidate.removeAttribute('src');candidate.load()}audioBusy=false;sound.disabled=false;}
  };
  // Source changes reset requested amplification; same video graph remains at unity.
  const original=regarde;
- regarde=function(c,auto){if(!auto||cur!==c){audio.set(video,1).catch(()=>{});boost=1;sound.textContent='Audio ×1'}return original.apply(this,arguments)};
+ regarde=function(c,auto){if(!auto||cur!==c||c?.t==='radio'){audio.set(video,1).catch(()=>{});boost=1;sound.textContent='Audio ×1'}return original.apply(this,arguments)};
  function preflight(c){
   if(!c||c===cur||!/^https:\/\//i.test(c.u)||!/\.m3u8(?:[?#]|$)/i.test(c.u)||controller||performance.now()<preflightUntil)return;
   const level=hls?.levels?.[hls.currentLevel];if(!L.warmAllowed({buffer:L.ahead(video),bandwidth:hls?.bandwidthEstimate,bitrate:level?.bitrate,visible:!document.hidden,enabled:prewarm,saveData:!!navigator.connection?.saveData}))return;
@@ -583,7 +594,7 @@ if(v){setInterval(()=>{if(!v.seeking)last=v.currentTime;
   else if(now-lastMove>5000)stable=0;
   if(enabled&&!pausedByUser&&now>=nextRetry&&L.recovery({active,paused:v.paused,error:!!v.error,ended:v.ended,stalledMs:now-lastMove,graceMs:now-started})){
    const current=cur;nextRetry=now+L.delay(attempt++);retries++;stopWarm();
-   if(hls&&current.t!=='radio'&&hls.media===v&&!v.error){try{hls.startLoad();lastMove=now;return}catch{}}
+   if(attempt===1&&hls&&current.t!=='radio'&&hls.media===v&&!v.error){try{hls.startLoad();lastMove=now;return}catch{}}
    try{regarde(current,1)}catch{}
   }
   const q=video.getVideoPlaybackQuality?.();
