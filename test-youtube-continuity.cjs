@@ -1,0 +1,6 @@
+'use strict';
+const {test}=require('node:test'),a=require('node:assert/strict'),Y=require('./rw-youtube-continuity.cjs');
+const p={visible:true,ad:false,paused:false,ended:false,seeking:false,time:40,duration:100};
+test('only exact HTTPS YouTube watch URLs',()=>{a.ok(Y.watch('https://www.youtube.com/watch?v=abc'));for(const x of ['https://youtube.com.evil.example/watch?v=a','http://youtube.com/watch?v=a','https://youtube.com/','https://youtube.com:8443/watch?v=a'])a.equal(Y.watch(x),null)});
+test('persistent stall only; no pause, ad, hidden, seek',()=>{let s=Y.advance({},p,0);a.equal(Y.advance(s,p,59999).action,false);a.equal(Y.advance(s,p,60000).action,true);for(const x of [{paused:true},{ad:true},{visible:false},{seeking:true},{ended:true}])a.equal(Y.advance(s,{...p,...x},90000).action,false);a.equal(Y.advance({...s,retries:2},p,90000).action,false);a.equal(Y.advance(s,{...p,time:41},90000).action,false)});
+test('VOD resumes at observed position; live URL unchanged',()=>{a.equal(Y.target('https://www.youtube.com/watch?v=abc',p),'https://www.youtube.com/watch?v=abc&t=40s');a.equal(Y.target('https://www.youtube.com/watch?v=abc',{...p,duration:null}),'https://www.youtube.com/watch?v=abc')});

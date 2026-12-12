@@ -68,7 +68,8 @@
       "!test-scheduler.cjs",
       "!test-youtube-ignorer.cjs",
       "!test-turbo-plus.cjs",
-      "!test-live-plus.cjs"
+      "!test-live-plus.cjs",
+      "!test-youtube-continuity.cjs"
     ],
     "win": {
       "target": "nsis",

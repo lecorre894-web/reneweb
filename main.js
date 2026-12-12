@@ -506,6 +506,8 @@ require('./rw-multi-engine.cjs').install({ipcMain,getMain:()=>W,root:__dirname,i
 /* Turbo Plus: diagnostic local, aucune nouvelle interception réseau. */
 RWTurboPlus.install({app,ipcMain,session,webContents,getMain:()=>W,root:__dirname,sensitive:()=>!!global.RW_ZS,scheduler:rwScheduler,engine:rwEngine,settings:rwPlusSettings,cacheMiB:()=>rwCacheMiB});
 
+require('./rw-youtube-continuity.cjs').install({app,ipcMain,session,webContents,getMain:()=>W,root:__dirname,sensitive:()=>!!global.RW_ZS,scheduler:rwScheduler});
+
 /* v9.2.4 YouTube : clic sur « Ignorer » 5 à 6 s après son apparition, comme un humain (pas de son coupé, pas de blocage) */
 const RW_YTIGN=(()=>{try{return JSON.parse(require('fs').readFileSync(path.join(app.getPath('userData'),'youtube-ignorer.json'),'utf8')).on!==false}catch(e){return true}})();
 if(RW_YTIGN)app.on('web-contents-created',(e,wc)=>{if(wc.getType()!=='webview')return;let quand=0;const t=setInterval(async()=>{

@@ -43,4 +43,4 @@ contextBridge.exposeInMainWorld('RWEngine',{snapshot:()=>ipcRenderer.invoke('rw-
 
 contextBridge.exposeInMainWorld('RWMultiEngine',{status:()=>ipcRenderer.invoke('rw-multi-status'),open:(id,url)=>ipcRenderer.invoke('rw-multi-open',id,url)});
 
-contextBridge.exposeInMainWorld('RWTurboPlus',{snapshot:()=>ipcRenderer.invoke('rw-turbo-plus')});
+contextBridge.exposeInMainWorld('RWTurboPlus',{snapshot:()=>ipcRenderer.invoke('rw-turbo-plus'),youtubeState:()=>ipcRenderer.invoke('rw-youtube-continuity-state'),youtubeSet:on=>ipcRenderer.invoke('rw-youtube-continuity-set',on)});
