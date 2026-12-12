@@ -14,6 +14,8 @@ SOURCE = "  const SegmentedString source(input_source);\n\n  ScanInBackground(in
 CONDITION = "      (IsPaused() || !task_runner_state_->SeenFirstByte())) {"
 TREE = "  tree_builder_->ConstructTree(&atomic_token);"
 FLOOR = "size_t initial_heap_size_ = 1 * cppgc::internal::kMB;"
+PREVIOUS_ACCESSOR = "      input_source.length(), [&](std::size_t i) { return input_source[i]; });"
+CURRENT_ACCESSOR = "      input_source.length(), [&](std::size_t i) {\n        // Scan only calls at() with i < input_source.length() and i < 4096.\n        return input_source[static_cast<decltype(input_source.length())>(i)];\n      });"
 
 def once(src, before, after):
     if src.count(before) != 1:
@@ -30,7 +32,10 @@ def plan(root, mib):
     updated = once(parser, INCLUDE, INCLUDE + '\n#include "third_party/blink/renderer/core/html/parser/rene_style_prepass.h"')
     updated = once(updated, SOURCE, """  // René Style I: advisory character scan before the normal tokenizer.
   const unsigned rene_style_hints = rene_blink::Scan(
-      input_source.length(), [&](std::size_t i) { return input_source[i]; });
+      input_source.length(), [&](std::size_t i) {
+        // Scan only calls at() with i < input_source.length() and i < 4096.
+        return input_source[static_cast<decltype(input_source.length())>(i)];
+      });
 """ + SOURCE)
     updated = once(updated, CONDITION, """      (IsPaused() || !task_runner_state_->SeenFirstByte() ||
        rene_style_hints != 0)) {""")

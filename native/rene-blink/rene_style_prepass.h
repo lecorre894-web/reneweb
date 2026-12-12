@@ -2,6 +2,7 @@
 #ifndef THIRD_PARTY_BLINK_RENDERER_CORE_HTML_PARSER_RENE_STYLE_PREPASS_H_
 #define THIRD_PARTY_BLINK_RENDERER_CORE_HTML_PARSER_RENE_STYLE_PREPASS_H_
 #include <cstddef>
+#include <string_view>
 namespace rene_blink {
 inline constexpr std::size_t kScanBudget = 4096;
 enum Hint : unsigned { kStyleTag = 1, kStylesheet = 2, kInlineStyle = 4,
@@ -14,11 +15,12 @@ constexpr unsigned Lower(unsigned c) {
 template <class At>
 unsigned Scan(std::size_t size, At at) {
   const auto n = size < kScanBudget ? size : kScanBudget;
-  auto match = [&](std::size_t i, const char* word) {
-    for (; *word; ++word, ++i) {
+  auto match = [&](std::size_t i, std::string_view word) {
+    for (char expected : word) {
       if (i >= n || Lower(static_cast<unsigned>(at(i))) !=
-                        static_cast<unsigned>(*word))
+                        static_cast<unsigned>(expected))
         return false;
+      ++i;
     }
     return true;
   };

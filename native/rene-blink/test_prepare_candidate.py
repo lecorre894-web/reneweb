@@ -22,6 +22,11 @@ class ResumeTests(unittest.TestCase):
             (root/s.HEADER).write_text(pathlib.Path(p.__file__).with_name('legacy_style_prepass.h').read_text(encoding='utf-8'),encoding='utf-8')
             self.assertEqual(p.prepare(root,8,reader,apply=True),1)
             self.assertEqual(p.prepare(root,8,reader,apply=True),0)
+            parser=root/s.PARSER
+            parser.write_text(parser.read_text(encoding='utf-8').replace(s.CURRENT_ACCESSOR,s.PREVIOUS_ACCESSOR,1),encoding='utf-8')
+            (root/s.HEADER).write_text(pathlib.Path(p.__file__).with_name('previous_turbo_prepass.h').read_text(encoding='utf-8'),encoding='utf-8')
+            self.assertEqual(p.prepare(root,8,reader,apply=True),2)
+            self.assertEqual(p.prepare(root,8,reader,apply=True),0)
             (root/v.VIDEO).write_text('foreign edit',encoding='utf-8')
             with self.assertRaises(ValueError): p.prepare(root,8,reader,apply=True)
             self.assertEqual((root/v.VIDEO).read_text(),'foreign edit')

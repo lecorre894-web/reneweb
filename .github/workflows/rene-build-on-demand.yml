@@ -22,3 +22,17 @@ jobs:
           $t=$null; $e=$null
           [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'native/rene-build/run_windows.ps1'),[ref]$t,[ref]$e)
           if($e.Count){$e | Format-List;throw 'PowerShell syntax error'}
+
+  native-strict-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strict Clang and equivalence
+        working-directory: native/rene-blink
+        run: |
+          clang++ -std=c++23 -Wall -Wextra -Werror -Wshorten-64-to-32 -Wunsafe-buffer-usage test_prepass.cpp -o /tmp/rene-strict
+          /tmp/rene-strict
+          c++ -std=c++17 -O3 -Wall -Wextra -Werror test_prepass_equivalence.cpp -o /tmp/rene-equivalence
+          /tmp/rene-equivalence
+          python3 -m unittest -v test_apply_native test_prepare_candidate test_video_patch

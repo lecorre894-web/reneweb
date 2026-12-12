@@ -25,8 +25,13 @@ def prepare(root,mib,read_original=original,apply=False):
         if current==after:
             continue
         # Exact previous header is a recognized upgrade, never arbitrary local edits.
-        previous_header = path == style.HEADER and current == (pathlib.Path(__file__).with_name('legacy_style_prepass.h')).read_text(encoding='utf-8')
-        if current!=before and not previous_header:
+        previous_header = path == style.HEADER and any(
+            current == pathlib.Path(__file__).with_name(name).read_text(encoding='utf-8')
+            for name in ('legacy_style_prepass.h', 'previous_turbo_prepass.h'))
+        previous_parser = (path == style.PARSER and
+                           after.count(style.CURRENT_ACCESSOR) == 1 and
+                           current == after.replace(style.CURRENT_ACCESSOR, style.PREVIOUS_ACCESSOR, 1))
+        if current!=before and not previous_header and not previous_parser:
             raise ValueError(f'Foreign or incompatible edit: {path}; no changes made')
         todo.append((dest,dest.read_bytes() if dest.exists() else None,after))
     if apply:
