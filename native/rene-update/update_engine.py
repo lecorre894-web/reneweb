@@ -9,6 +9,10 @@ BASE_VERSION="45.6.1"
 BASE_CHROME="156.0.8078.129"
 BASE_BUILD="20261212-153622-354995"
 BASE_SOURCE="a4b5aec2ef7888f0376b79265905ad21d8fc3fb7"
+# Exact upstream pins for Electron 45.7.0 (DEPS identical to 45.6.1).
+FAST_TARGET="e3346b5878e1ca426eb1b5d3ea235584d8eb694c"
+FAST_CHROMIUM="1a2e4e6fe632976b81792a677a258fff32de7c05"
+FAST_NODE="77ab945455a12bfcef0b1dc6c4a0b1dc6c76cee5"
 NPM="https://registry.npmjs.org/electron/latest"
 RELEASES="https://releases.electronjs.org/releases.json"
 GITHUB="https://api.github.com/repos/electron/electron/releases/tags/v"
@@ -182,6 +186,13 @@ def probe(exe,script,out,env,markers):
     content=log.read_text(encoding="utf-8",errors="replace");print(content,flush=True)
     require(r.returncode==0 and all(m in content for m in markers),"Probe failed "+script.name)
 
+def sync_args(gclient,plan):
+    args=[gclient,"sync","--no-bootstrap","--no-history","--jobs","1","--revision","src/electron@"+plan["electronCommit"]]
+    if plan["electronCommit"]==FAST_TARGET:
+        require(plan["chromium"]==BASE_CHROME and plan["node"].lstrip("v")=="24.23.0","Fast path version mismatch")
+        args += ["--revision","src@"+FAST_CHROMIUM,"--revision","src/third_party/electron_node@"+FAST_NODE]
+    return args
+
 def build(root,plan,allow_download):
     require(os.name=="nt","Use Windows Python from WSL")
     require(plan["status"]=="UPDATE_AVAILABLE" and allow_download,"Explicit --allow-download required")
@@ -217,7 +228,8 @@ def build(root,plan,allow_download):
         require(not values.get("target_os") and not values.get("target_cpu") and not values.get("target_os_only"),"Unexpected platform override")
         require(Path(values.get("cache_dir") or "").resolve()==Path(env["GIT_CACHE_PATH"]).resolve(),"Candidate cache configuration mismatch")
         # No Chromium or V8 override: Electron's official DEPS chooses the tuple.
-        run([gclient,"sync","--no-history","--jobs","1","--revision","src/electron@"+plan["electronCommit"]],work,env)
+        require("--no-bootstrap" in (depot/"gclient.py").read_text(encoding="utf-8"),"Installed gclient missing --no-bootstrap")
+        run(sync_args(gclient,plan),work,env)
         heads=source_heads(src)
         require(heads["electron"]==plan["electronCommit"],"Electron tag mismatch")
         state={"electronCommit":plan["electronCommit"],"heads":heads,"configHash":sha(work/".gclient")}

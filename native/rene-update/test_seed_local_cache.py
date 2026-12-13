@@ -52,4 +52,29 @@ class Seed(unittest.TestCase):
                 self.assertEqual(S.git("-C",dest,"status","--porcelain").stdout.strip(),"")
             self.assertEqual(S.git("--git-dir",mirror,"config","remote.origin.url").stdout.strip(),url)
 
+    def test_interrupted_mirror_preserved(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);src=root/"src";src.mkdir();cache=root/"cache";cache.mkdir()
+            S.git("init",src)
+            (src/"hello").write_text("test")
+            S.git("-C",src,"add","hello")
+            S.git("-C",src,"-c","user.name=Test","-c","user.email=test@example.com","-c","commit.gpgsign=false","commit","-m","fixture")
+            head=S.git("-C",src,"rev-parse","HEAD").stdout.strip()
+            url="https://github.com/electron/test.git";mirror=cache/S.cache_name(url)
+            mirror.mkdir();(mirror/"partial-pack").write_bytes(b"keep")
+            self.assertEqual(S.seed_one(src,cache,url,head),"SEEDED")
+            saved=list(cache.glob(mirror.name+".interrupted-*"))
+            self.assertEqual(len(saved),1)
+            self.assertEqual((saved[0]/"partial-pack").read_bytes(),b"keep")
+            self.assertTrue(S.has_commit(mirror,head))
+            self.assertEqual(S.git("--git-dir",mirror,"rev-parse","HEAD").stdout.strip(),head)
+            self.assertEqual(S.git("-C",src,"rev-parse","HEAD").stdout.strip(),head)
+
+    def test_sync_pins_and_no_bootstrap(self):
+        p={"electronCommit":S.U.FAST_TARGET,"chromium":S.U.BASE_CHROME,"node":"24.23.0"}
+        a=S.U.sync_args("gclient",p)
+        self.assertIn("--no-bootstrap",a)
+        self.assertIn("src@"+S.U.FAST_CHROMIUM,a)
+        self.assertIn("src/third_party/electron_node@"+S.U.FAST_NODE,a)
+
 if __name__=="__main__":unittest.main()

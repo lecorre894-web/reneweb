@@ -10,6 +10,7 @@ CORE={
  "src":("https://chromium.googlesource.com/chromium/src.git",R.PINS["chromium.googlesource.com-chromium-src"]),
  "src/v8":("https://chromium.googlesource.com/v8/v8.git",R.PINS["chromium.googlesource.com-v8-v8"]),
  "src/electron":(U.ORIGIN,"5be310e6f2e0fe786f6496fb7cfbf113f99c8139"),
+ "src/third_party/electron_node":("https://github.com/nodejs/node.git",U.FAST_NODE),
 }
 
 def local_env():
@@ -56,7 +57,15 @@ def seed_one(src,cache,url,pin=None):
     wanted=pin or head
     U.require(re.fullmatch("[0-9a-f]{40}",wanted) and re.fullmatch("[0-9a-f]{40}",head),"Invalid local commit")
     if target.exists():
-        U.require(git("--git-dir",target,"rev-parse","--is-bare-repository").stdout.strip()=="true","Existing cache is not bare")
+        r=git("--git-dir",target,"rev-parse","--is-bare-repository",check=False)
+        if r.returncode or r.stdout.strip()!="true":
+            # Never delete a partially downloaded mirror. Keep it alongside
+            # the repaired one, after confirming the original pin is local.
+            U.require(git("-C",src,"cat-file","-e",wanted+"^{commit}",check=False).returncode==0,"Original source missing required commit")
+            saved=cache/(target.name+".interrupted-"+uuid.uuid4().hex)
+            target.rename(saved)
+            print("CACHE_QUARANTINE "+str(saved),flush=True)
+    if target.exists():
         U.require(not (target/"objects/info/alternates").exists(),"Existing cache uses external objects")
         origin=git("--git-dir",target,"config","--get","remote.origin.url").stdout.strip()
         U.require(cache_name(origin)==target.name,"Existing cache origin mismatch")
@@ -84,6 +93,8 @@ def seed_one(src,cache,url,pin=None):
     U.require(has_commit(temp,wanted),"Local mirror missing pinned commit "+wanted)
     git("--git-dir",temp,"update-ref","refs/rene-seed/base",wanted)
     git("--git-dir",temp,"update-ref","refs/rene-seed/local-head",head)
+    # Ensure HEAD cannot be a dangling symbolic ref inherited from a shallow checkout.
+    git("--git-dir",temp,"update-ref","--no-deref","HEAD",wanted)
     git("--git-dir",temp,"config","remote.origin.url",url)
     git("--git-dir",temp,"config","--replace-all","remote.origin.fetch","+refs/heads/*:refs/heads/*")
     git("--git-dir",temp,"config","--unset-all","remote.origin.mirror",check=False)
@@ -115,6 +126,7 @@ def seed(root):
         result=seed_one(p,cache,url,pin);count+=1
         print(result+" "+rel,flush=True)
     U.require(R.usable(cache,root),"Required Chromium/V8 pins not present in seeded cache")
+    U.require(has_commit(cache/cache_name(CORE["src/third_party/electron_node"][0]),U.FAST_NODE),"Node pin absent")
     U.save(cache.parent/"seed-proof.json",{"cache":str(cache),"mirrors":count,"skipped":skips,"network":"DISABLED_DURING_SEED","stable":"UNCHANGED"})
     print("CACHE_LOCAL=PASS\nDEPOTS="+str(count)+"\nCACHE="+str(cache),flush=True)
     return cache
