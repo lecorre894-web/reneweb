@@ -7,6 +7,8 @@ function memoryPolicy(total,free){
 }
 function allowNetwork(s){
  if(!s||s.pending>=16)return false;
+ const media=s.types?.media;
+ if(media&&(media.completed+media.errors)>=4&&(media.meanMs>2500||media.errors/(media.completed+media.errors)>=.2))return false;
  const x=s.types?.mainFrame;
  return !x||((x.completed||0)<4)||((x.meanMs??0)<2500&&(x.errors||0)/(x.completed+x.errors)<.2);
 }

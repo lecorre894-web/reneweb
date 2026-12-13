@@ -10,5 +10,14 @@ function bufferPolicy(phase,deviceMemory=globalThis.navigator?.deviceMemory){
  if(phase==='PERFORMANCE')return {maxBufferLength:40,maxMaxBufferLength:90,maxBufferSize:64*1024*1024,backBufferLength:90};
  return {maxBufferLength:24,maxMaxBufferLength:60,maxBufferSize:48*1024*1024,backBufferLength:90};
 }
-return {config,enableAuto,bufferPolicy};
+// Advisory HLS policy: preserve manual quality; never invent bandwidth.
+function adaptive(phase,deviceMemory,estimate,bitrate,auto,buffer){
+ const base=bufferPolicy(phase,deviceMemory);
+ if(!auto||!Number.isFinite(estimate)||estimate<=0||!Number.isFinite(bitrate)||bitrate<=0||!Number.isFinite(buffer))return base;
+ if(buffer<4||estimate<bitrate*1.35){
+   return {...bufferPolicy('PROTECTION',deviceMemory),abrBandWidthFactor:0.60,abrBandWidthUpFactor:0.45,startFragPrefetch:false};
+ }
+ return base;
+}
+return {config,enableAuto,bufferPolicy,adaptive};
 });

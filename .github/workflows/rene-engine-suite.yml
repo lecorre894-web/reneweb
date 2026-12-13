@@ -1,0 +1,16 @@
+name: Rene Engine Suite V2
+on:
+  push:
+    branches: ['experiment/rene-engine-suite-v2']
+  workflow_dispatch:
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 -m py_compile native/rene-suite/build.py native/rene-suite/native_plan.py native/rene-suite/analyze.py
+      - run: node --check main.js && node --check rw-media-policy.js && node --check rw-repair-observer.cjs && node --check rw-turbo-plus.cjs
+      - run: node --test test-engine-suite.cjs test-autorepair.cjs test-turbo-plus.cjs test-live-plus.cjs test-youtube-continuity.cjs test-youtube-ignorer.cjs test-engine.cjs test-scheduler.cjs test-multi-engine.cjs test-media-continuity.cjs test-remote-preview.cjs

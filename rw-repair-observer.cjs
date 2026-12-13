@@ -34,7 +34,7 @@ function install({app,session,webContents,engine,privateMode}){
    }
    if(!permitted())return;
    const net=engine.networkSnapshot(),sum=s=>Object.values(s?.types||{}).reduce((a,v)=>({completed:a.completed+(v.completed||0),errors:a.errors+(v.errors||0),cached:a.cached+(v.cached||0)}),{completed:0,errors:0,cached:0});
-   write(root,{time:new Date().toISOString(),media:aggregate(rows),navigationFailures:failures,rendererCrashes:crashes,network:{web:sum(net.normal),tv:sum(net.tv)},freeBytes:os.freemem(),processCount:app.getAppMetrics().length});
+   write(root,{time:new Date().toISOString(),networkProfile:require('./rw-repair-network.cjs').mode(app.commandLine.hasSwitch('disable-http2')&&app.commandLine.hasSwitch('disable-quic')?'http1':app.commandLine.hasSwitch('disable-quic')?'compatibility':'standard'),media:aggregate(rows),navigationFailures:failures,rendererCrashes:crashes,network:{web:sum(net.normal),tv:sum(net.tv)},freeBytes:os.freemem(),processCount:app.getAppMetrics().length});
    failures=0;crashes=0;
   }catch{}finally{busy=false}
  };

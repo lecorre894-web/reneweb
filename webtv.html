@@ -86,7 +86,7 @@ function regulate(){
    c.abrBandWidthFactor=0.70;
    c.abrBandWidthUpFactor=0.55;
  }
- Object.assign(c,window.RWMediaPolicy.bufferPolicy(phase));
+ Object.assign(c,window.RWMediaPolicy.adaptive(phase,navigator.deviceMemory,h.bandwidthEstimate,h.levels?.[h.currentLevel]?.bitrate,h.autoLevelEnabled,b));
 }
 
 function create(HlsClass,config){
