@@ -65,7 +65,7 @@ def discover(requested=None,fetch=get_json,resolve=tag_sha):
     target=requested or newest
     if version(target)<=version(BASE_VERSION):
         require(requested is None or target==BASE_VERSION,"Downgrade refused")
-        return {"status":"CURRENT_OR_FEED_OLDER","current":BASE_VERSION,"latest":newest}
+        return {"status":"CURRENT" if target==BASE_VERSION else "FEED_OLDER","current":BASE_VERSION,"latest":newest}
     require(version(target)<=version(newest),"Version is newer than official stable dist-tag")
     release=fetch(GITHUB+target)
     require(release.get("tag_name")=="v"+target and release.get("draft") is False and release.get("prerelease") is False,"Not an official stable release")
@@ -81,10 +81,13 @@ def discover(requested=None,fetch=get_json,resolve=tag_sha):
         require(isinstance(row.get(k),str) and 0<len(row[k])<80,"Missing "+k+" version")
     commit=resolve(target)
     require(isinstance(commit,str) and re.fullmatch("[0-9a-f]{40}",commit),"Invalid official commit")
+    notes=release.get("body") or ""
+    cves=sorted(set(re.findall(r"\bCVE-\d{4}-\d{4,}\b",notes,re.I)))
+    security=bool(cves or re.search(r"\bsecurity (?:fix(?:es)?|update(?:s)?|patch(?:es)?|vulnerabilit(?:y|ies))\b",notes,re.I))
     return {"status":"UPDATE_AVAILABLE","current":BASE_VERSION,"latest":newest,"target":target,
             "chromium":chrome,"node":row["node"],"v8":row["v8"],"electronCommit":commit,
             "published":release["published_at"],"releaseNotes":"https://github.com/electron/electron/releases/tag/v"+target,
-            "majorChange":version(target)[0]!=version(BASE_VERSION)[0],"securityReview":"NOT_CLASSIFIED",
+            "majorChange":version(target)[0]!=version(BASE_VERSION)[0],"securityReview":"SECURITY_MENTIONED" if security else "NOT_CLASSIFIED","cveMentions":cves,
             "install":"DISABLED"}
 
 def run(args,cwd=None,env=None,timeout=None):
@@ -112,9 +115,11 @@ def contained(path,parent):
 
 def paths(root,plan):
     version(plan["target"])
-    work=root/"UpdateEngine"/("electron-"+plan["target"])
-    require(contained(work,root/"UpdateEngine") and not work.is_symlink(),"Unsafe candidate path")
-    require(not (work/"src").exists() or contained(work/"src",work),"Unsafe source path")
+    update=root/"UpdateEngine"
+    require(update.resolve()==root.resolve()/"UpdateEngine","Update root redirected")
+    work=update/("electron-"+plan["target"])
+    require(work.resolve()==update.resolve()/work.name and contained(work,update),"Unsafe candidate path")
+    require(not (work/"src").exists() or (work/"src").resolve()==work.resolve()/"src","Unsafe source path")
     return work
 
 def environment(root,work):
@@ -127,7 +132,7 @@ def environment(root,work):
         require(p.exists(),"Missing prerequisite "+str(p))
     cache=Path(env.get("GIT_CACHE_PATH") or str(root/"UpdateEngine/git-cache")).resolve()
     # Do not place shared cache within the live checkout or candidate sources.
-    require(not cache.is_relative_to((root/"electron").resolve()) and not cache.is_relative_to(work.resolve()),"Unsafe Git cache")
+    require(not any(cache.is_relative_to((root/p).resolve()) for p in ("electron","reneweb","Turbo-Plus-9.2.8")) and not cache.is_relative_to(work.resolve()),"Unsafe Git cache")
     cache.mkdir(parents=True,exist_ok=True)
     env.update(PATH=";".join(map(str,(depot,node,py.parent)))+";"+env["PATH"],
         DEPOT_TOOLS_UPDATE="0",DEPOT_TOOLS_WIN_TOOLCHAIN="0",GIT_CACHE_PATH=str(cache),
@@ -181,8 +186,15 @@ def build(root,plan,allow_download):
     require(os.name=="nt","Use Windows Python from WSL")
     require(plan["status"]=="UPDATE_AVAILABLE" and allow_download,"Explicit --allow-download required")
     prior,proof=baseline(root)
-    work=paths(root,plan);work.mkdir(parents=True,exist_ok=True)
+    work=paths(root,plan)
+    owner=work/"owner.json"; identity={"electronCommit":plan["electronCommit"],"target":plan["target"]}
+    if work.exists():
+        require(owner.is_file() and read(owner)==identity,"Unknown or different candidate directory")
+    else:
+        work.mkdir(parents=True);save(owner,identity)
     src=work/"src"; checkpoint=work/"sync.json"
+    for p in (src,src/"electron",src/"v8",work/".gclient",checkpoint,owner):
+        require(not p.exists() or p.resolve()==work.resolve()/p.relative_to(work),"Redirected candidate path: "+str(p))
     env,py,node,depot=environment(root,work)
     # Resume only the identical version and commit. Never reset live sources.
     if checkpoint.exists():
@@ -236,6 +248,14 @@ def build(root,plan,allow_download):
     probe(exe,probes/"native_probe.cjs",result,env,["RENE_NATIVE_RENDERER=PASS","RENE_NATIVE_BLINK=PASS "+plan["target"]+" "+plan["chromium"]])
     probe(exe,probes/"video_probe.cjs",result,env,["RENE_VIDEO_NATIVE=PASS"])
     probe(exe,probes/"graphics_probe.cjs",result,env,["RENE_GRAPHICS=PASS"])
+    runtime=probes/"runtime.cjs"
+    runtime.write_text("const {app}=require('electron');console.log('RUNTIME_VERSIONS='+JSON.stringify(process.versions));app.exit(0);",encoding="utf-8")
+    probe(exe,runtime,result,env,["RUNTIME_VERSIONS="])
+    runtime_line=next(l for l in (result/"runtime.log").read_text(encoding="utf-8",errors="replace").splitlines() if l.startswith("RUNTIME_VERSIONS="))
+    actual=json.loads(runtime_line.split("=",1)[1])
+    for key,expected in (("electron",plan["target"]),("chrome",plan["chromium"]),("node",plan["node"])):
+        require(actual.get(key)==expected.lstrip("v"),"Runtime version mismatch: "+key)
+    require(actual.get("v8","").split("-",1)[0]==plan["v8"].split("-",1)[0],"Runtime V8 mismatch")
     # The existing application is the exact reference, not the 9.2.9 remote.
     stage=result/"app";shutil.copytree(prior/"app",stage)
     pkg=read(stage/"package.json")
@@ -256,7 +276,7 @@ def build(root,plan,allow_download):
         require(marker in data,"Native marker missing in packaged engine")
     save(result/"candidate-proof.json",{"plan":plan,"heads":state["heads"],"nativeArchiveSha256":sha(archive),
         "exeSha256":sha(packexe),"asarSha256":sha(asar),"baselineAsarSha256":proof["asarSha256"],
-        "native":"PASS","video":"PASS","graphics":"PASS","unitTests":"PASS","fullRegression":"NOT_RUN","install":"DISABLED"})
+        "runtimeVersions":actual,"native":"PASS","video":"PASS","graphics":"PASS","unitTests":"PASS","fullRegression":"NOT_RUN","install":"DISABLED"})
     print("CANDIDATE_NATIVE=PASS\nAPPLICATION_IDENTICAL=PASS\nFULL_REGRESSION=NOT_RUN\nINSTALLATION=DISABLED\nCANDIDATE="+str(result),flush=True)
 
 @contextlib.contextmanager
@@ -277,6 +297,8 @@ def main():
     cli.add_argument("--allow-download",action="store_true")
     args=cli.parse_args()
     require(args.root.is_dir(),"Workspace missing")
+    args.root=args.root.resolve()
+    require((args.root/"UpdateEngine").resolve()==args.root/"UpdateEngine","Update root redirected")
     plan=discover(args.version)
     print(json.dumps(plan,indent=2),flush=True)
     save(args.root/"UpdateEngine/last-check.json",plan)

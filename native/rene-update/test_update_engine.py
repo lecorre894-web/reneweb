@@ -14,7 +14,7 @@ class UpdateTests(unittest.TestCase):
         self.assertFalse(p["majorChange"])
     def test_current(self):
         p=U.discover(fetch=fake_feed("45.6.1"),resolve=lambda v:self.fail("must not resolve tag"))
-        self.assertEqual(p["status"],"CURRENT_OR_FEED_OLDER")
+        self.assertEqual(p["status"],"CURRENT")
     def test_prerelease(self):
         for v in ("46.0.0-beta.1","v46.0.0","45.06.2","../45.6.2"):
             with self.assertRaises(RuntimeError):U.version(v)
@@ -32,6 +32,17 @@ class UpdateTests(unittest.TestCase):
             self.assertEqual(U.read(p),{"a":2})
             self.assertEqual(U.paths(root,{"target":"45.6.2"}),root/"UpdateEngine/electron-45.6.2")
             with self.assertRaises(RuntimeError):U.paths(root,{"target":"../../bad"})
+    def test_security_mentions(self):
+        f=fake_feed()
+        def feed(url):
+            x=f(url)
+            if url.startswith(U.GITHUB):x["body"]="Security fixes: CVE-2026-12345"
+            return x
+        p=U.discover(fetch=feed,resolve=lambda v:"a"*40)
+        self.assertEqual(p["securityReview"],"SECURITY_MENTIONED")
+        self.assertEqual(p["cveMentions"],["CVE-2026-12345"])
+    def test_old_feed(self):
+        self.assertEqual(U.discover(fetch=fake_feed("45.6.0"))["status"],"FEED_OLDER")
     def test_major(self):
         p=U.discover(fetch=fake_feed("46.0.0","158.0.1.1"),resolve=lambda v:"b"*40)
         self.assertTrue(p["majorChange"])
