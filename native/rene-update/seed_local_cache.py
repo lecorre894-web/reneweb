@@ -54,10 +54,27 @@ def seed_one(src,cache,url,pin=None):
     U.require(target.resolve()==cache.resolve()/target.name,"Redirected mirror")
     head=git("-C",src,"rev-parse","HEAD").stdout.strip()
     wanted=pin or head
-    U.require(re.fullmatch("[0-9a-f]{40}",wanted),"Invalid local commit")
+    U.require(re.fullmatch("[0-9a-f]{40}",wanted) and re.fullmatch("[0-9a-f]{40}",head),"Invalid local commit")
     if target.exists():
-        U.require(has_commit(target,wanted),"Existing cache mirror missing required object: "+str(target))
-        return "REUSED"
+        U.require(git("--git-dir",target,"rev-parse","--is-bare-repository").stdout.strip()=="true","Existing cache is not bare")
+        U.require(not (target/"objects/info/alternates").exists(),"Existing cache uses external objects")
+        origin=git("--git-dir",target,"config","--get","remote.origin.url").stdout.strip()
+        U.require(cache_name(origin)==target.name,"Existing cache origin mismatch")
+        added=False
+        for commit in dict.fromkeys((wanted,head)):
+            ref="refs/rene-seed/commits/"+commit
+            if not has_commit(target,commit):
+                # Multiple gclient paths may share an origin but use different,
+                # shallow, detached revisions. Import the missing revision only.
+                print("LOCAL_MERGE "+str(src)+" -> "+target.name+" "+commit,flush=True)
+                r=git("--git-dir",target,"fetch","--no-tags","--no-auto-gc",
+                      "--no-write-fetch-head","--update-shallow","--refmap=",
+                      src.resolve().as_uri(),"+"+commit+":"+ref,check=False)
+                U.require(r.returncode==0,"Local revision import failed: "+r.stderr[-2000:])
+                U.require(has_commit(target,commit),"Local revision still missing: "+commit)
+                added=True
+            git("--git-dir",target,"update-ref",ref,commit)
+        return "MERGED" if added else "REUSED"
     # Local clone copies object files without hardlinks; no fetch, checkout or write to original.
     temp=cache/(target.name+".partial-"+uuid.uuid4().hex)
     print("LOCAL_COPY "+str(src)+" -> "+target.name,flush=True)
