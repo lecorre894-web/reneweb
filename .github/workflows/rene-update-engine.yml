@@ -17,3 +17,5 @@ jobs:
       - run: python native/rene-electron/test_renderer.py
       - run: python -m py_compile native/rene-update/reuse_cache.py
       - run: python native/rene-update/test_reuse_cache.py
+      - run: python -m py_compile native/rene-update/seed_local_cache.py
+      - run: python native/rene-update/test_seed_local_cache.py

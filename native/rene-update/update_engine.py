@@ -204,7 +204,7 @@ def build(root,plan,allow_download):
     else:
         gclient=depot/"gclient.bat"
         if not (work/".gclient").exists():
-            run([gclient,"config","--name","src/electron","--unmanaged",ORIGIN],work,env)
+            run([gclient,"config","--name","src/electron","--unmanaged","--cache-dir",env["GIT_CACHE_PATH"],ORIGIN],work,env)
         # Existing config must contain only the expected solution.
         import ast
         parsed=ast.parse((work/".gclient").read_text(encoding="utf-8"))
@@ -215,6 +215,7 @@ def build(root,plan,allow_download):
         solutions=values.get("solutions",[])
         require(len(solutions)==1 and solutions[0].get("name")=="src/electron" and solutions[0].get("url","").rstrip("/").removesuffix(".git")==ORIGIN.removesuffix(".git") and solutions[0].get("managed") is False and not solutions[0].get("custom_deps") and not solutions[0].get("custom_vars"),"Unexpected gclient solution")
         require(not values.get("target_os") and not values.get("target_cpu") and not values.get("target_os_only"),"Unexpected platform override")
+        require(Path(values.get("cache_dir") or "").resolve()==Path(env["GIT_CACHE_PATH"]).resolve(),"Candidate cache configuration mismatch")
         # No Chromium or V8 override: Electron's official DEPS chooses the tuple.
         run([gclient,"sync","--no-history","--jobs","1","--revision","src/electron@"+plan["electronCommit"]],work,env)
         heads=source_heads(src)
