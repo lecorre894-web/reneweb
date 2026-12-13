@@ -501,10 +501,11 @@ require('./rw-biper.cjs').install({BrowserWindow,ipcMain,session,getMain:()=>W,c
  app.on('web-contents-created',(_e,wc)=>{if(wc.getType()!=='webview')return;const inject=()=>{try{const u=new URL(wc.getURL());if(!global.RW_ZS&&wc.session===session.defaultSession&&u.protocol==='https:'&&['www.youtube.com','m.youtube.com'].includes(u.hostname)&&u.pathname==='/watch')wc.executeJavaScript(source).catch(()=>{})}catch{}};wc.on('dom-ready',inject);wc.on('did-navigate-in-page',inject)})}
 
 /* Multi-engine: trusted local navigation launcher, separate processes. */
-require('./rw-multi-engine.cjs').install({ipcMain,getMain:()=>W,root:__dirname,isSensitive:()=>!!global.RW_ZS});
+require('./rw-multi-engine.cjs').install({ipcMain,getMain:()=>W,root:__dirname,isSensitive:()=>!!global.RW_ZS,openExternal:u=>require('electron').shell.openExternal(u)});
 
 /* Turbo Plus: diagnostic local, aucune nouvelle interception réseau. */
 RWTurboPlus.install({app,ipcMain,session,webContents,getMain:()=>W,root:__dirname,sensitive:()=>!!global.RW_ZS,scheduler:rwScheduler,engine:rwEngine,settings:rwPlusSettings,cacheMiB:()=>rwCacheMiB});
+require('./rw-repair-observer.cjs').install({app,session,webContents,engine:rwEngine,privateMode:()=>!!global.RW_ZS||rwScheduler.refresh()==='private'});
 
 require('./rw-youtube-continuity.cjs').install({app,ipcMain,session,webContents,getMain:()=>W,root:__dirname,sensitive:()=>!!global.RW_ZS,scheduler:rwScheduler});
 

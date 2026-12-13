@@ -17,11 +17,12 @@ function summary(s){
 }
 function startup(app,sensitive){
  if(sensitive)return {memory:null,quic:'native default'};
+ const networkProfile=require('./rw-repair-network.cjs').startup(app);
  const m=memoryPolicy(os.totalmem(),os.freemem());
  if(m&&!app.commandLine.hasSwitch('js-flags'))app.commandLine.appendSwitch('js-flags','--max-old-space-size='+m.oldMiB+' --max-semi-space-size='+m.semiMiB);
  const quic=!app.commandLine.hasSwitch('disable-quic');
  if(quic&&!app.commandLine.hasSwitch('enable-quic'))app.commandLine.appendSwitch('enable-quic');
- return {memory:m,jsFlags:app.commandLine.getSwitchValue('js-flags')||null,quic:quic?'enabled; negotiated by Chromium':'explicitly disabled'};
+ return {networkProfile,memory:m,jsFlags:app.commandLine.getSwitchValue('js-flags')||null,quic:quic?'enabled; negotiated by Chromium':'explicitly disabled'};
 }
 const pageCode=String.raw`(()=>{
  const p=performance,rs=p.getEntriesByType('resource').slice(-200),nav=p.getEntriesByType('navigation')[0];

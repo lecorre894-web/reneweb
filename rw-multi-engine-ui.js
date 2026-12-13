@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const button=document.createElement('button');button.id='bMultiEngine';button.textContent='Moteurs';button.title='Comparer les moteurs dans des fenêtres séparées';
- document.getElementById('bConnect').after(button);
+ const anchor=document.getElementById('bConnect');if(!anchor||document.getElementById('bMultiEngine'))return;anchor.after(button);
  button.onclick=async()=>{
   if(document.getElementById('rwMultiPanel'))return;
   const dialog=document.createElement('dialog');dialog.id='rwMultiPanel';

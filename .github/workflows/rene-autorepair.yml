@@ -1,0 +1,16 @@
+name: Rene AutoRepair V1
+on:
+  push:
+    branches: ['experiment/rene-autorepair-v1']
+  workflow_dispatch:
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 -m py_compile native/rene-repair/prepare.py
+      - run: node --check main.js && node --check rw-multi-engine.cjs && node --check rw-multi-engine-ui.js && node --check rw-turbo-plus.cjs && node --check rw-turbo-plus-ui.js && node --check rw-repair-network.cjs && node --check rw-repair-observer.cjs
+      - run: node --test test-autorepair.cjs test-turbo-plus.cjs test-live-plus.cjs test-youtube-continuity.cjs test-youtube-ignorer.cjs test-engine.cjs test-scheduler.cjs test-multi-engine.cjs test-media-continuity.cjs test-remote-preview.cjs
