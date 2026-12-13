@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Combine verified Electron 45.7.0 with the V2 application. Local only."""
-import argparse,datetime,hashlib,json,os,shutil,subprocess
+import argparse,datetime,hashlib,json,os,shutil,subprocess,zipfile
 from pathlib import Path
 ROOT=Path(r"G:\ReneChromiumV1")
 HERE=Path(__file__).resolve().parent
@@ -35,6 +35,13 @@ def main():
     node=Path(os.environ["LOCALAPPDATA"])/"ReneChromium-tools/node-v22.24.0-win-x64/node.exe"
     out=root/"EngineSuite-V2"/datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     out.mkdir(parents=True)
+    engine=out/"engine"
+    with zipfile.ZipFile(archive) as z:
+        require(z.testzip() is None,"Corrupt verified native archive")
+        for item in z.infolist():
+            require((engine/item.filename).resolve().is_relative_to(engine.resolve()),"Unsafe archive member")
+        z.extractall(engine)
+    require((engine/"electron.exe").is_file(),"Native engine missing")
     stage=out/"app";shutil.copytree(old/"app",stage)
     # Compare ALL existing files we will alter to verified ASAR first.
     verify=out/"verify.cjs"
@@ -48,7 +55,7 @@ def main():
     mainfile=stage/"main.js";s=mainfile.read_text(encoding="utf-8")
     anchor="const {app,BrowserWindow,ipcMain,session,webContents}=require('electron');"
     changes=[
-      (anchor,anchor+"{const p=require('path').join(app.getPath('appData'),'ReneWeb-EngineSuite-V2');require('fs').mkdirSync(p,{recursive:true});app.setPath('userData',p);}"),
+      (anchor,anchor+"{const p=require('path').join(app.getPath('appData'),'ReneWeb-EngineSuite-V2');require('fs').mkdirSync(p,{recursive:true});app.setPath('userData',p);app.setPath('sessionData',p);}"),
       ("require('./rw-multi-engine.cjs').install({ipcMain,getMain:()=>W,root:__dirname,isSensitive:()=>!!global.RW_ZS});",
        "require('./rw-multi-engine.cjs').install({ipcMain,getMain:()=>W,root:__dirname,isSensitive:()=>!!global.RW_ZS,openExternal:u=>require('electron').shell.openExternal(u)});"),
       ("RWTurboPlus.install({app,ipcMain,session,webContents,getMain:()=>W,root:__dirname,sensitive:()=>!!global.RW_ZS,scheduler:rwScheduler,engine:rwEngine,settings:rwPlusSettings,cacheMiB:()=>rwCacheMiB});",
@@ -58,7 +65,7 @@ def main():
     mainfile.write_text(s,encoding="utf-8")
     for name in CHANGED+ADDED:shutil.copy2(REPO/name,stage/name)
     pkg=read(stage/"package.json");pkg["version"]="9.3.0";pkg["productName"]="Rene Web Engine Suite V2"
-    cfg=pkg["build"];cfg.update(appId="org.reneweb.enginesuite.v2",productName=pkg["productName"],electronDist=str(native/"engine"),electronVersion="45.7.0",npmRebuild=False)
+    cfg=pkg["build"];cfg.update(appId="org.reneweb.enginesuite.v2",productName=pkg["productName"],electronDist=str(engine),electronVersion="45.7.0",npmRebuild=False)
     cfg["directories"]={**cfg.get("directories",{}),"output":str(out/"dist")}
     cfg["win"]["target"]=["dir"];cfg.pop("publish",None);cfg.pop("nsis",None)
     cfg["files"].extend(["!"+x for x in TESTS])
@@ -80,7 +87,7 @@ def main():
         data=f.read()
     for marker in (b"ReneStylePreDOM",b"ReneRendererFramePrepare",b"ReneVideoFrameReady"):
         require(marker in data,"Native marker missing")
-    require(sha(asar)==b["asarSha256"],"Stable archive modified")
+    require(sha(asar)==b["asarSha256"] and sha(archive)==n["nativeArchiveSha256"],"Stable archive modified")
     (out/"suite-proof.json").write_text(json.dumps({"engine":"45.7.0","app":"9.3.0","tests":"PASS","nativeMarkers":"PASS","remoteSourceUnchanged":remote,"exeSha256":sha(exe),"asarSha256":sha(newasar),"liveRegression":"NOT_RUN","install":"DISABLED"},indent=2),encoding="utf-8")
     print("ENGINE_SUITE_V2=PASS\nINSTALLATION=NON\nEXE="+str(exe),flush=True)
 if __name__=="__main__":
