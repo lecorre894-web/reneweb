@@ -47,34 +47,58 @@ class CDP{
 // A separate, newly created directory per launch. Do not copy or mount any
 // personal browser profile. CDP loopback is temporary; it is not an auth boundary.
 class Browser{
- constructor(engine,confirm=approval){this.engine=engine;this.confirm=confirm;this.cdp=null;this.child=null;this.dir=null;this.tab=null;this.sid=null;this.last=null;}
+ constructor(engine,confirm=approval){this.engine=engine;this.confirm=confirm;this.cdp=null;this.child=null;this.dir=null;this.tab=null;this.sid=null;this.last=null;this.logDir=null;this.started=false;}
  async start(){
   if(process.platform!=='win32')throw Error('Run using Windows Node.js');
   const exe=await executable(this.engine);
   if(!await this.confirm('Ouvrir une nouvelle session IA visible dans '+this.engine+' ?\nProfil distinct, sans import de cookies ni de mots de passe.'))throw Error('Launch declined');
-  const root=path.join(os.tmpdir(),'ReneAI-Browser-');this.dir=await fs.mkdtemp(root);
-  this.child=spawn(exe,['--user-data-dir='+this.dir,'--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--no-first-run','--no-default-browser-check','about:blank'],{shell:false,stdio:'ignore',windowsHide:false});
-  let failed=null;this.child.once('error',e=>{failed=e});
+  const root=path.join(process.env.LOCALAPPDATA||os.tmpdir(),'ReneAI-Browser','sessions');
+  await fs.mkdir(root,{recursive:true});
+  this.logDir=await fs.mkdtemp(path.join(root,this.engine+'-'));
+  this.dir=path.join(this.logDir,'profile');await fs.mkdir(this.dir);
+  const stdout=await fs.open(path.join(this.logDir,'process.log'),'a');
+  let failed=null;
   try{
+   const env={...process.env,CHROME_LOG_FILE:path.join(this.logDir,'browser.log')};
+   delete env.ELECTRON_RUN_AS_NODE;
+   try{
+    this.child=spawn(exe,['--user-data-dir='+this.dir,'--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--no-first-run','--no-default-browser-check','--enable-logging','--log-file='+path.join(this.logDir,'browser.log'),'about:blank'],{cwd:path.dirname(exe),env,shell:false,stdio:['ignore',stdout.fd,stdout.fd],windowsHide:false});
+    this.child.once('error',e=>{failed=e});
+   }finally{await stdout.close()}
+   console.error('BROWSER_START '+this.engine+' PID='+this.child.pid+' EXE='+exe);
+   console.error('BROWSER_LOG_DIR='+this.logDir);
    let endpoint;
-   for(let i=0;i<120;i++){
+   // A launcher can exit while the browser is still starting. Only the
+   // endpoint inside this newly created profile establishes readiness.
+   let reported=false;
+   for(let i=0;i<180;i++){
     if(failed)throw failed;
-    if(this.child.exitCode!==null)throw Error('Browser exited');
+    if(!reported&&(this.child.exitCode!==null||this.child.signalCode!==null)){
+     reported=true;console.error('BROWSER_LAUNCHER_EXIT code='+this.child.exitCode+' signal='+this.child.signalCode);
+    }
     try{
      const [port,route]=(await fs.readFile(path.join(this.dir,'DevToolsActivePort'),'utf8')).trim().split(/\r?\n/);
      if(/^\d+$/.test(port)&&+port>0&&+port<65536&&/^\/devtools\/browser\/[a-zA-Z0-9-]+$/.test(route)){endpoint='ws://127.0.0.1:'+port+route;break;}
     }catch{}
     await sleep(250);
    }
-   if(!endpoint)throw Error('DevTools port not available (browser policy or startup timeout)');
+   if(!endpoint)throw Error('DevToolsActivePort absent after 45s; launcher exit='+this.child.exitCode+' signal='+this.child.signalCode+'; see '+this.logDir);
    this.cdp=await CDP.connect(endpoint);
    const v=await this.cdp.call('Browser.getVersion');this.version=v.product;
    const t=await this.cdp.call('Target.createTarget',{url:'about:blank'});this.tab=t.targetId;
    const s=await this.cdp.call('Target.attachToTarget',{targetId:this.tab,flatten:true});this.sid=s.sessionId;
    await this.call('Page.enable');await this.call('Runtime.enable');
    await this.call('Page.bringToFront');
+   this.started=true;
    return this.version;
-  }catch(e){await this.close();throw e}
+  }catch(e){
+   // Logs and the failed isolated profile are deliberately retained for
+   // diagnosis. Never touch normal browser profiles or policy settings.
+   for(const name of ['process.log','browser.log']){
+    try{const p=path.join(this.logDir,name),h=await fs.open(p,'r');try{const st=await h.stat(),n=Math.min(st.size,8192),b=Buffer.alloc(n);await h.read(b,0,n,st.size-n);console.error(name+' (tail):\n'+b.toString('utf8'))}finally{await h.close()}}catch{}
+   }
+   await this.close();throw e
+  }
  }
  call(method,params={}){if(!this.cdp||!this.sid)throw Error('Open a browser first');return this.cdp.call(method,params,this.sid)}
  async evaluate(expression){
@@ -118,7 +142,12 @@ class Browser{
   // Only kill our directly spawned process if still alive. No taskkill by name.
   if(this.child&&this.child.exitCode===null){await sleep(700);try{this.child.kill()}catch{}}
   this.child=null;this.sid=null;
-  if(this.dir){try{await fs.rm(this.dir,{recursive:true,force:true,maxRetries:3,retryDelay:200})}catch{console.error('Temporary AI profile remains:',this.dir)}this.dir=null}
+  if(this.dir){
+   if(this.started){try{await fs.rm(this.dir,{recursive:true,force:true,maxRetries:3,retryDelay:200})}catch{console.error('Temporary AI profile remains:',this.dir)}}
+   else console.error('Failed AI profile retained for diagnosis:',this.dir);
+   this.dir=null;
+  }
+  this.started=false;
   return {closed:true};
  }
 }
