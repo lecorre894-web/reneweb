@@ -4,6 +4,11 @@ const fs=require('node:fs/promises'),path=require('node:path'),os=require('node:
 const {spawn,execFile}=require('node:child_process'),{promisify}=require('node:util');
 const {isIP}=require('node:net');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function networkFlags(mode){
+ if(mode==='standard')return [];
+ if(mode==='compatibility')return ['--disable-quic'];
+ throw Error('Unknown network profile');
+}
 function address(raw){
  if(typeof raw!=='string'||raw.length>4096)throw Error('Invalid URL');
  const u=new URL(raw);
@@ -47,7 +52,7 @@ class CDP{
 // A separate, newly created directory per launch. Do not copy or mount any
 // personal browser profile. CDP loopback is temporary; it is not an auth boundary.
 class Browser{
- constructor(engine,confirm=approval){this.engine=engine;this.confirm=confirm;this.cdp=null;this.child=null;this.dir=null;this.tab=null;this.sid=null;this.last=null;this.logDir=null;this.started=false;}
+ constructor(engine,confirm=approval,network='standard'){networkFlags(network);this.network=network;this.engine=engine;this.confirm=confirm;this.cdp=null;this.child=null;this.dir=null;this.tab=null;this.sid=null;this.last=null;this.logDir=null;this.started=false;}
  async start(){
   if(process.platform!=='win32')throw Error('Run using Windows Node.js');
   const exe=await executable(this.engine);
@@ -62,11 +67,11 @@ class Browser{
    const env={...process.env,CHROME_LOG_FILE:path.join(this.logDir,'browser.log')};
    delete env.ELECTRON_RUN_AS_NODE;
    try{
-    this.child=spawn(exe,['--user-data-dir='+this.dir,'--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--no-first-run','--no-default-browser-check','--enable-logging','--log-file='+path.join(this.logDir,'browser.log'),'about:blank'],{cwd:path.dirname(exe),env,shell:false,stdio:['ignore',stdout.fd,stdout.fd],windowsHide:false});
+    this.child=spawn(exe,['--user-data-dir='+this.dir,'--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--no-first-run','--no-default-browser-check','--enable-logging','--log-file='+path.join(this.logDir,'browser.log'),...networkFlags(this.network),'about:blank'],{cwd:path.dirname(exe),env,shell:false,stdio:['ignore',stdout.fd,stdout.fd],windowsHide:false});
     this.child.once('error',e=>{failed=e});
    }finally{await stdout.close()}
    console.error('BROWSER_START '+this.engine+' PID='+this.child.pid+' EXE='+exe);
-   console.error('BROWSER_LOG_DIR='+this.logDir);
+   console.error('BROWSER_LOG_DIR='+this.logDir);console.error('NETWORK_PROFILE='+this.network);
    let endpoint;
    // A launcher can exit while the browser is still starting. Only the
    // endpoint inside this newly created profile establishes readiness.
@@ -151,4 +156,4 @@ class Browser{
   return {closed:true};
  }
 }
-module.exports={address,locate,CDP,Browser};
+module.exports={address,locate,CDP,Browser,networkFlags};

@@ -24,7 +24,7 @@ async function call(name,args){
  const a=validate(name,args);
  if(name==='browser_open'||name==='google_search'){
   const url=name==='google_search'?'https://www.google.com/search?q='+encodeURIComponent(a.query):address(a.url);
-  let b=browsers.get(a.engine);if(!b){b=new Browser(a.engine);await b.start();browsers.set(a.engine,b)}
+  let b=browsers.get(a.engine);if(!b){b=new Browser(a.engine,undefined,process.env.RENE_AI_NETWORK_PROFILE||'standard');await b.start();browsers.set(a.engine,b)}
   return b.navigate(url);
  }
  const b=browsers.get(a.engine);if(!b)throw Error('Open browser first');

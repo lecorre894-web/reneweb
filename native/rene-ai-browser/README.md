@@ -11,3 +11,7 @@ No new Chromium compilation. No automated publishing or installation. Tests are 
 ## Startup diagnostics V1.1
 
 Session directories and startup logs are stored under `%LOCALAPPDATA%/ReneAI-Browser/sessions`. Failed launches preserve their isolated profile for diagnosis; successful closes remove only the temporary profile best-effort. The launcher exit status is reported, but the readiness test waits for the unique DevToolsActivePort file. No enterprise policy change or sandbox bypass. Startup logs may contain local paths; review before sharing.
+
+## V1.2 — independent network validation
+
+The demo uses a temporary compatibility profile (only --disable-quic), checks CDP and a fixed synthetic DOM without network, then separately validates HTTPS on example.com and Google. It reports actual negotiated protocol and response status where available. Google consent or a different page is not counted as a pass; at least one target must pass per browser. The MCP default remains standard; the trusted local client may set RENE_AI_NETWORK_PROFILE=compatibility. No system proxy, DNS, policy, TLS or sandbox modifications. Do not infer bandwidth improvement from these tests.
