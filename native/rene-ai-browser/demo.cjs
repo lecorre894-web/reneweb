@@ -1,0 +1,3 @@
+'use strict';
+const {Browser}=require('./browser.cjs');
+(async()=>{let failed=false;for(const engine of ['chrome','edge']){const b=new Browser(engine);try{await b.start();await b.navigate('https://example.com/');let page;for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,500));try{page=await b.snapshot();if(page.text.includes('Example Domain'))break}catch{}}if(!page?.text.includes('Example Domain'))throw Error('Test page not confirmed');console.log(engine.toUpperCase()+'_REAL_NAVIGATION=PASS '+b.version)}catch(e){failed=true;console.error(engine.toUpperCase()+'_REAL_NAVIGATION=NOT_VALIDATED '+e.message)}finally{await b.close()}}if(failed)process.exitCode=1})().catch(e=>{console.error(e);process.exitCode=1});
