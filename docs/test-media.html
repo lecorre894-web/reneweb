@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Test Média+</title>
+<style>body{background:#0b0f14;color:#e8eef6;font-family:system-ui;padding:20px}video{width:640px;background:#000}</style></head><body>
+<h1>Test René Média+</h1><p id="e">Fabrication d'une vidéo de test (6 s)…</p><video id="v" controls loop playsinline muted></video>
+<script>
+(async()=>{const cv=document.createElement('canvas');cv.width=1280;cv.height=720;const x=cv.getContext('2d');let t0=performance.now();
+const ac=new AudioContext();const o=ac.createOscillator();o.frequency.value=440;const g=ac.createGain();g.gain.value=.15;const dst=ac.createMediaStreamDestination();o.connect(g);g.connect(dst);o.start();
+const st=cv.captureStream(30);st.addTrack(dst.stream.getAudioTracks()[0]);const rec=new MediaRecorder(st,{mimeType:'video/webm'});const ch=[];rec.ondataavailable=e=>ch.push(e.data);
+let run=true;(function anim(){if(!run)return;const s=(performance.now()-t0)/1000;x.fillStyle='hsl('+(s*60%360)+',70%,40%)';x.fillRect(0,0,1280,720);x.fillStyle='#fff';x.font='bold 120px sans-serif';x.fillText('René Média+ '+s.toFixed(1),80,400);requestAnimationFrame(anim)})();
+rec.start();await new Promise(r=>setTimeout(r,6000));rec.stop();await new Promise(r=>rec.onstop=r);run=false;o.stop();
+const v=document.getElementById('v');v.muted=true;v.src=URL.createObjectURL(new Blob(ch,{type:'video/webm'}));document.getElementById('e').textContent='Vidéo prête : lecture (son coupé pour le test).';v.play().catch(()=>{});
+window.__RWMP_CFG={audio:1,img:'normale',pico:true};const s=document.createElement('script');s.textContent=document.getElementById('mp').textContent;document.body.appendChild(s)})();
+</script>
+<script type="text/plain" id="mp">/*v9.3.6 René Média+ : panneau PICO, Audio ×2 / ×4, Image Max / netteté — sur toutes les pages (YouTube, radios, vidéos)*/
+(()=>{if(window.__rwmp)return;window.__rwmp=1;
+const C=Object.assign({audio:1,img:'normale',pico:false},window.__RWMP_CFG||{});
+const save=()=>{try{console.log('__rwmp__'+JSON.stringify(C))}catch(e){}};
+const IMGS=['normale','max','netteté'],AUD=[1,2,4];
+const G=new WeakMap(),S=new WeakMap();let ctx=null,cur=null,appliqueA=0,lastImg=0;
+/* --- mesures --- */
+function stats(m){let s=S.get(m);if(s)return s;s={t0:performance.now(),start:null,stalls:0,stallT:0,ws:null};S.set(m,s);
+ m.addEventListener('loadstart',()=>{s.t0=performance.now();s.start=null;s.stalls=0;s.stallT=0;s.ws=null});
+ m.addEventListener('playing',()=>{if(s.start==null)s.start=performance.now()-s.t0;if(s.ws!=null){s.stallT+=performance.now()-s.ws;s.ws=null}});
+ m.addEventListener('waiting',()=>{if(s.start!=null&&s.ws==null){s.stalls++;s.ws=performance.now()}});
+ if(!m.paused&&m.readyState>2)s.start=0;return s}
+const octets=[];try{new PerformanceObserver(l=>{for(const e of l.getEntries()){const b=e.transferSize||e.encodedBodySize||0;if(b>0)octets.push([performance.timeOrigin+e.responseEnd,b])}}).observe({type:'resource',buffered:false})}catch(e){}
+function debit(){const t=Date.now()-10000;while(octets.length&&octets[0][0]<t)octets.shift();let b=0;for(const o of octets)b+=o[1];return b?b*8/10/1e6:null}
+/* --- choix du média principal --- */
+function pick(){let best=null,sc=-1;for(const m of document.querySelectorAll('video,audio')){if(!(m.currentSrc||m.src||m.srcObject))continue;
+ const r=m.getBoundingClientRect();const v=(m.paused?0:1e9)+r.width*r.height+(m.tagName==='AUDIO'?1:0);if(v>sc){sc=v;best=m}}return best}
+/* --- audio --- */
+function protege(m){const u=m.currentSrc||m.src||'';if(m.srcObject||!u||u.startsWith('blob:')||u.startsWith('data:'))return false;
+ try{return new URL(u,location.href).origin!==location.origin&&!m.crossOrigin}catch(e){return true}}
+function gain(m,n){let g=G.get(m);if(n===1&&!g)return true;if(!g&&protege(m))return false;
+ try{if(!g){ctx=ctx||new AudioContext();const src=ctx.createMediaElementSource(m);const gn=ctx.createGain();const lim=ctx.createDynamicsCompressor();
+  lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.003;lim.release.value=.12;/* limiteur : pas de saturation */
+  src.connect(gn);gn.connect(lim);lim.connect(ctx.destination);g={gn};G.set(m,g)}
+  if(ctx.state==='suspended'){ctx.resume().catch(()=>{});const r=()=>ctx.resume().catch(()=>{});addEventListener('pointerdown',r,{capture:true,once:true});addEventListener('keydown',r,{capture:true,once:true})}
+  g.gn.gain.value=n;return true}catch(e){return false}}
+/* --- image --- */
+function yt(){return /(^|\.)youtube\.com$/.test(location.hostname)?document.getElementById('movie_player'):null}
+function image(m){if(m.tagName!=='VIDEO')return;m.style.filter=C.img==='netteté'?'contrast(1.08) saturate(1.12)':'';
+ const p=yt();if(!p||C.img==='normale')return;try{const q=(p.getAvailableQualityLevels&&p.getAvailableQualityLevels())||[];
+  if(q.length&&p.getPlaybackQuality&&p.getPlaybackQuality()!==q[0]){p.setPlaybackQualityRange&&p.setPlaybackQualityRange(q[0],q[0]);p.setPlaybackQuality&&p.setPlaybackQuality(q[0])}}catch(e){}}
+/* --- interface (Shadow DOM, n'abîme pas le site) --- */
+const hote=document.createElement('div');hote.style.cssText='position:fixed;left:10px;bottom:10px;z-index:2147483647;display:none';
+const sh=hote.attachShadow({mode:'closed'});
+sh.innerHTML='<style>.b{display:flex;gap:6px;flex-wrap:wrap;font:12px system-ui,Segoe UI,sans-serif}.b button{background:rgba(11,15,20,.82);color:#e8eef6;border:1px solid #2f8cff;border-radius:8px;padding:4px 8px;cursor:pointer;opacity:.75}.b button:hover{opacity:1}.b button.on{background:#2f8cff}#p{display:none;margin-bottom:6px;background:rgba(11,15,20,.88);color:#e8eef6;border:1px solid #223041;border-radius:10px;padding:8px 10px;font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre}</style><div id="p"></div><div class="b"><button id="bp" title="Panneau de mesure (F8)">PICO</button><button id="ba"></button><button id="bi"></button></div>';
+const $=i=>sh.getElementById(i);let bloque=false;
+function libelles(){$('bp').classList.toggle('on',C.pico);$('p').style.display=C.pico?'block':'none';
+ $('ba').textContent='Audio ×'+C.audio+(bloque?' (protégé)':'');$('ba').title=bloque?'Ce site protège son flux audio : amplification impossible ici':'Amplifier le son (limiteur anti-saturation)';
+ $('bi').textContent='Image : '+(C.img==='max'?'max (8K/4K si dispo)':C.img);$('bi').title=yt()?'max = YouTube passe à la plus haute qualité disponible (jusqu\'à 8K/4K)':'netteté = contraste et couleurs renforcés'}
+$('bp').onclick=()=>{C.pico=!C.pico;save();libelles();maj()};
+$('ba').onclick=()=>{C.audio=AUD[(AUD.indexOf(C.audio)+1)%AUD.length];save();appliqueA=0;maj()};
+$('bi').onclick=()=>{C.img=IMGS[(IMGS.indexOf(C.img)+1)%IMGS.length];save();lastImg=0;maj()};
+addEventListener('keydown',e=>{if(e.key==='F8'&&cur){e.preventDefault();$('bp').click()}},true);
+function monte(){if(!hote.isConnected&&document.body)document.body.appendChild(hote)}
+function maj(){const m=pick();if(m!==cur){cur=m;appliqueA=0;lastImg=0}
+ if(!m||document.fullscreenElement){hote.style.display='none';return}monte();hote.style.display='block';
+ const s=stats(m);if(!appliqueA){bloque=!gain(m,C.audio);appliqueA=1}
+ if(Date.now()-lastImg>5000){image(m);lastImg=Date.now()}libelles();
+ if(!C.pico)return;const L=[];const v=m.tagName==='VIDEO';
+ L.push('PICO · '+(v?'vidéo':'audio')+' · '+location.hostname);
+ if(v)L.push('Image       : '+(m.videoWidth?m.videoWidth+'×'+m.videoHeight:'—'));
+ L.push('Démarrage   : '+(s.start==null?'en cours…':Math.round(s.start)+' ms'));
+ L.push('Coupures    : '+s.stalls+(s.stallT?' ('+(s.stallT/1000).toFixed(1)+' s)':''));
+ if(v&&m.getVideoPlaybackQuality){const q=m.getVideoPlaybackQuality();const t=q.totalVideoFrames||0,d=q.droppedVideoFrames||0;L.push('Images      : '+t+' · perdues '+d+(t?' ('+(100*d/t).toFixed(1)+' %)':''))}
+ let res=0;try{for(let i=0;i<m.buffered.length;i++)if(m.buffered.start(i)<=m.currentTime&&m.buffered.end(i)>=m.currentTime)res=m.buffered.end(i)-m.currentTime}catch(e){}
+ L.push('Réserve     : '+res.toFixed(1)+' s');const d=debit();L.push('Débit estimé: '+(d?d.toFixed(2)+' Mb/s':'non mesurable ici'));
+ L.push('Réglages    : Audio ×'+C.audio+(bloque?' (protégé)':'')+' · Image '+C.img);$('p').textContent=L.join('\n')}
+window.__rwmpSet=c=>{if(!c)return;Object.assign(C,c);appliqueA=0;lastImg=0;maj()};/* réglages poussés par la télécommande */
+setInterval(maj,1000);document.addEventListener('play',()=>{appliqueA=0;setTimeout(maj,50)},true);
+})();
+</script></body></html>
