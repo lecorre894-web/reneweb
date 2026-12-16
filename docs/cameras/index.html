@@ -66,14 +66,14 @@ const FAM={terre:'🌍 Terre',ciel:'🛰️ Ciel',mer:'🌊 Mer',animaux:'🐾 A
 const CAMS=[
 {id:'goes-e',f:'ciel',n:'GOES-Est — Amériques & Atlantique',l:'Satellite NOAA, 75° O',t:'img',img:'https://cdn.star.nesdis.noaa.gov/GOES19/ABI/FD/GEOCOLOR/678x678.jpg',big:'https://cdn.star.nesdis.noaa.gov/GOES19/ABI/FD/GEOCOLOR/1808x1808.jpg',ic:'🛰️'},
 {id:'goes-w',f:'ciel',n:'GOES-Ouest — Pacifique',l:'Satellite NOAA, 137° O',t:'img',img:'https://cdn.star.nesdis.noaa.gov/GOES18/ABI/FD/GEOCOLOR/678x678.jpg',big:'https://cdn.star.nesdis.noaa.gov/GOES18/ABI/FD/GEOCOLOR/1808x1808.jpg',ic:'🛰️'},
-{id:'wv-europe',f:'ciel',n:'Europe vue du ciel (hier)',l:'NASA Worldview, satellite Terra',t:'img',img:'https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&TIME='+hier+'&BBOX=35,-15,62,30&CRS=EPSG:4326&LAYERS=MODIS_Terra_CorrectedReflectance_TrueColor,Coastlines_15m&WRAP=day,x&FORMAT=image/jpeg&WIDTH=640&HEIGHT=384',big:'https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&TIME='+hier+'&BBOX=35,-15,62,30&CRS=EPSG:4326&LAYERS=MODIS_Terra_CorrectedReflectance_TrueColor,Coastlines_15m&WRAP=day,x&FORMAT=image/jpeg&WIDTH=1600&HEIGHT=960',ic:'🛰️'},
-{id:'wv-france',f:'ciel',n:'France vue du ciel (hier)',l:'NASA Worldview, satellite Terra',t:'img',img:'https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&TIME='+hier+'&BBOX=41,-5.5,51.5,10&CRS=EPSG:4326&LAYERS=MODIS_Terra_CorrectedReflectance_TrueColor,Coastlines_15m&WRAP=day,x&FORMAT=image/jpeg&WIDTH=640&HEIGHT=440',big:'https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&TIME='+hier+'&BBOX=41,-5.5,51.5,10&CRS=EPSG:4326&LAYERS=MODIS_Terra_CorrectedReflectance_TrueColor,Coastlines_15m&WRAP=day,x&FORMAT=image/jpeg&WIDTH=1500&HEIGHT=1030',ic:'🛰️'},
+{id:'wv-europe',f:'ciel',n:'Europe vue du ciel (hier)',l:'NASA Worldview, satellite NOAA-20',t:'img',img:'https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&TIME='+hier+'&BBOX=35,-15,62,30&CRS=EPSG:4326&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor,Coastlines_15m&WRAP=day,x&FORMAT=image/jpeg&WIDTH=640&HEIGHT=384',big:'https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&TIME='+hier+'&BBOX=35,-15,62,30&CRS=EPSG:4326&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor,Coastlines_15m&WRAP=day,x&FORMAT=image/jpeg&WIDTH=1600&HEIGHT=960',ic:'🛰️'},
+{id:'wv-france',f:'ciel',n:'France vue du ciel (hier)',l:'NASA Worldview, satellite NOAA-20',t:'img',img:'https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&TIME='+hier+'&BBOX=41,-5.5,51.5,10&CRS=EPSG:4326&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor,Coastlines_15m&WRAP=day,x&FORMAT=image/jpeg&WIDTH=640&HEIGHT=440',big:'https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&TIME='+hier+'&BBOX=41,-5.5,51.5,10&CRS=EPSG:4326&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor,Coastlines_15m&WRAP=day,x&FORMAT=image/jpeg&WIDTH=1500&HEIGHT=1030',ic:'🛰️'},
 {id:'epic',f:'ciel',n:'La Terre entière — DSCOVR EPIC',l:'NASA, à 1,5 million de km',t:'page',url:'https://epic.gsfc.nasa.gov/',ic:'🌐'},
 {id:'himawari',f:'ciel',n:'Himawari — Asie & Pacifique',l:'Satellite japonais (RAMMB SLIDER)',t:'page',url:'https://rammb-slider.cira.colostate.edu/?sat=himawari',ic:'🛰️'},
 {id:'meteosat',f:'ciel',n:'Meteosat — Europe & Afrique',l:'EUMETSAT (EUMETView)',t:'page',url:'https://view.eumetsat.int/',ic:'🛰️'},
 {id:'sondehub',f:'ciel',n:'Ballons météo en direct',l:'SondeHub, carte mondiale',t:'page',url:'https://tracker.sondehub.org/',ic:'🎈'},
 {id:'iss',f:'ciel',n:'Station spatiale (ISS) — directs NASA',l:'YouTube, filtre « En direct »',t:'page',url:YTL('NASA ISS live earth view'),ic:'🧑‍🚀'},
-{id:'sdo',f:'nature',n:'Le Soleil en direct (UV 193 Å)',l:'NASA SDO',t:'img',img:'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0193.jpg',big:'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_0193.jpg',ic:'☀️'},
+{id:'soleil',f:'nature',n:'Le Soleil en direct (UV 195 Å)',l:'ESA / NASA SOHO EIT',t:'img',img:'https://soho.nascom.nasa.gov/data/realtime/eit_195/512/latest.jpg',big:'https://soho.nascom.nasa.gov/data/realtime/eit_195/1024/latest.jpg',ic:'☀️'},
 {id:'soho',f:'nature',n:'Couronne solaire — SOHO LASCO C3',l:'ESA / NASA',t:'img',img:'https://soho.nascom.nasa.gov/data/realtime/c3/512/latest.jpg',big:'https://soho.nascom.nasa.gov/data/realtime/c3/1024/latest.jpg',ic:'☀️'},
 {id:'kilauea',f:'nature',n:'Volcan Kīlauea',l:'Hawaï — USGS',t:'page',url:'https://www.usgs.gov/volcanoes/kilauea/webcams',ic:'🌋'},
 {id:'etna',f:'nature',n:'Etna',l:'Sicile — SkylineWebcams',t:'page',url:'https://www.skylinewebcams.com/en/webcam/italia/sicilia/catania/vulcano-etna.html',ic:'🌋'},
@@ -107,6 +107,7 @@ const CAMS=[
 const LS={get(k,d){try{const v=localStorage.getItem('rwcam.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('rwcam.'+k,JSON.stringify(v))}catch{}}};
 let fav=LS.get('fav',{}),hist=LS.get('hist',{}),fam='tout';
 const res={};/* id -> {ok,ms,q} */
+let ytTest=null;/* YouTube vérifié une seule fois pour toutes les recherches en direct */
 const $=s=>document.querySelector(s);
 function score(c){const h=hist[c.id]||[];const r=res[c.id];
  const dispo=h.length?h.filter(Boolean).length/h.length:(r?(r.ok?1:0):.5);
@@ -126,12 +127,12 @@ function testeImg(c){return new Promise(ok=>{const t=performance.now();const i=n
  i.onerror=()=>{/* sans CORS : on revérifie juste la présence */const j=new Image();const t2=performance.now();
   j.onload=()=>{clearTimeout(to);fin({ok:true,ms:performance.now()-t,q:null})};j.onerror=()=>{clearTimeout(to);fin({ok:false,ms:performance.now()-t2})};j.src=c.img+(c.img.includes('?')?'&':'?')+'rw='+Date.now()};
  i.src=c.img+(c.img.includes('?')?'&':'?')+'rw='+Date.now()})}
-async function testePage(c){const t=performance.now();const ac=new AbortController();const to=setTimeout(()=>ac.abort(),12000);
+async function testePage(c){const t=performance.now();const ac=new AbortController();const to=setTimeout(()=>ac.abort(),20000);
  try{await fetch(c.url,{mode:'no-cors',cache:'no-store',signal:ac.signal});clearTimeout(to);return {ok:true,ms:performance.now()-t,q:null}}
  catch(e){clearTimeout(to);return {ok:false,ms:performance.now()-t}}}
 async function verifie(){let fait=0;const N=CAMS.length;$('#etat').textContent='Vérification des caméras… 0 / '+N;
  const file=CAMS.slice();const ouvriers=Array.from({length:4},async()=>{while(file.length){const c=file.shift();
-  const r=c.t==='img'?await testeImg(c):await testePage(c);res[c.id]=r;const h=(hist[c.id]||[]).concat(r.ok?1:0).slice(-10);hist[c.id]=h;
+  const r=c.t==='img'?await testeImg(c):c.url.startsWith('https://www.youtube.com/')?await (ytTest||(ytTest=testePage({url:'https://www.youtube.com/'}))):await testePage(c);res[c.id]=r;const h=(hist[c.id]||[]).concat(r.ok?1:0).slice(-10);hist[c.id]=h;
   fait++;$('#prog i').style.width=(100*fait/N)+'%';$('#etat').textContent='Vérification des caméras… '+fait+' / '+N;rendu()}});
  await Promise.all(ouvriers);LS.set('hist',hist);const ok=CAMS.filter(c=>res[c.id]&&res[c.id].ok).length;
  $('#etat').textContent='100 % — '+ok+' caméras disponibles sur '+N+' · mesuré à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
@@ -159,7 +160,7 @@ $('#pMaj').onclick=()=>{if(courant)$('#pImg').src=courant.big+(courant.big.inclu
 setInterval(()=>{if(courant)$('#pMaj').onclick()},600000);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#pFerme').onclick()});
 const fz=$('#familles');for(const [k,v] of [['tout','Tout'],...Object.entries(FAM)]){const p=document.createElement('button');p.className='puce'+(k==='tout'?' on':'');p.textContent=v;p.onclick=()=>{fam=k;fz.querySelectorAll('.puce').forEach(x=>x.classList.toggle('on',x===p));rendu()};fz.append(p)}
-$('#q').oninput=rendu;$('#tri').onchange=rendu;$('#verif').onclick=()=>{for(const k in res)delete res[k];rendu();verifie()};
+$('#q').oninput=rendu;$('#tri').onchange=rendu;$('#verif').onclick=()=>{for(const k in res)delete res[k];ytTest=null;rendu();verifie()};
 rendu();verifie();
 </script>
 </body>
