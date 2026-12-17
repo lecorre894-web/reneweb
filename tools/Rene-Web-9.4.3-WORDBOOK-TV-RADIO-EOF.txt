@@ -1,0 +1,286 @@
+bash <<'EOF'
+set -euo pipefail
+python3 -u <<'PY'
+import copy, hashlib, io, json, os, re, shutil, struct, subprocess, sys, tempfile, zipfile, difflib
+from datetime import datetime
+from pathlib import Path
+from xml.etree import ElementTree as ET
+from html.parser import HTMLParser
+ROOT=Path('/mnt/g/ReneChromiumV1')
+if not ROOT.is_dir(): raise SystemExit('Disque G: introuvable')
+DEST=ROOT/'Deployment-9.4.3-WordBook-Media'/datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+DEST.mkdir(parents=True)
+AUDIT=DEST/'audit';AUDIT.mkdir()
+if shutil.disk_usage(DEST).free < 3*1024**3: raise SystemExit('3 Gio libres nécessaires')
+print('RENE WEB 9.4.3 - WORD BOOK TV + RADIO / BASE 9.4.2 INTACTE',flush=True)
+def sha(p):
+    h=hashlib.sha256()
+    with p.open('rb') as f:
+        for b in iter(lambda:f.read(1024*1024),b''): h.update(b)
+    return h.hexdigest()
+def asarcontents(data):
+    a,h,_,j=struct.unpack_from('<IIII',data)
+    if a!=4 or h<8 or j>h-8 or 8+h>len(data): raise ValueError('ASAR invalide')
+    tree=json.loads(data[16:16+j]);start=8+h
+    result={}
+    for n,e in tree['files'].items():
+        if 'files' not in e and not e.get('unpacked') and 'link' not in e and n.endswith(('.html','.js','.cjs','.json')):
+            o=start+int(e['offset']); size=int(e['size']); b=data[o:o+size]
+            if len(b)!=size:raise ValueError('ASAR tronqué')
+            result[n]=b
+    return result
+
+def package(p):
+    with zipfile.ZipFile(p) as z:
+        ident=dict(ET.fromstring(z.read('AppxManifest.xml')).find('{*}Identity').attrib)
+        members=[n for n in z.namelist() if n.endswith('/resources/app.asar') or n=='resources/app.asar']
+        if len(members)!=1: raise ValueError('ASAR absent ou multiple')
+        d=asarcontents(z.read(members[0]));v=json.loads(d['package.json'])['version']
+        if ident['Version']!=v+'.0': raise ValueError('Versions internes divergentes')
+        return v,d,ident
+
+def directory(p):
+    d=asarcontents(p.read_bytes());return json.loads(d['package.json'])['version'],d,None
+
+# Use only the local 9.4.2 APPX; do not rebuild from an older checkout.
+BASE_ROOT=ROOT/'Deployment-9.4.2-Universal-Media'
+candidates=sorted(BASE_ROOT.rglob('*.appx'),key=lambda p:p.stat().st_mtime,reverse=True) if BASE_ROOT.is_dir() else []
+BASE=None
+for p in candidates:
+    try:
+        v,d,i=package(p)
+        if v!='9.4.2':continue
+        if not all(n in d for n in ('main.js','webtv.html','rw-turbo-plus.cjs','rw-media-plus.js','telecommande.html','rw-wordbook-world.js','wordbook-world.html')):continue
+        if 'rw941Merge' not in d['webtv.html'].decode():continue
+        BASE,src,identity=p,d,i;break
+    except Exception as e:print('BASE IGNORÉE',p.name,str(e)[:160],flush=True)
+if BASE is None:raise SystemExit('APPX 9.4.2 corrigé introuvable dans '+str(BASE_ROOT)+' ; aucun ancien paquet utilisé.')
+original=sha(BASE)
+print('BASE_9.4.2 =',BASE,flush=True)
+print('SHA256_BASE =',original,flush=True)
+# Turbo+ is a required component, not a replacement for the existing runtime.
+# Check the actual Store candidate locally; a version number alone proves nothing.
+TURBO='rw-turbo-plus.cjs'
+if not src.get(TURBO):raise SystemExit('TURBO_PLUS = ABSENT de la base 9.4.2 : arrêt sans empaquetage. Aucune substitution Electron.')
+base_main=src['main.js'].decode('utf-8')
+for pat in (r"require\s*\(\s*['\"]\./rw-turbo-plus\.cjs['\"]\s*\)",r'\bRWTurboPlus\.startup\s*\(',r'\bRWTurboPlus\.install\s*\('):
+    if not re.search(pat,base_main):raise SystemExit('TURBO_PLUS = initialisation non reconnue dans la base 9.4.2 : '+pat)
+print('TURBO_PLUS_BASE = PRESENT (module + appels startup/install)',flush=True)
+(AUDIT/'turbo-plus-base.sha256').write_text(hashlib.sha256(src[TURBO]).hexdigest()+'  '+TURBO+'\n',encoding='utf-8')
+# Inventory all non-container payloads, including Chromium, Blink, Electron binaries,
+# resource packs, native modules, locales, and unpacked ASAR contents.
+# Only packaging-generated metadata, AppxManifest.xml and app.asar may change.
+GENERATED={'appxblockmap.xml','[content_types].xml','appxsignature.p7x','appxmetadata/codeintegrity.cat'}
+def payload_inventory(p):
+    out={}
+    with zipfile.ZipFile(p) as z:
+        for info in z.infolist():
+            if info.is_dir():continue
+            name=info.filename.replace('\\','/');low=name.lower()
+            if low in GENERATED or low=='appxmanifest.xml' or low=='resources/app.asar' or low.endswith('/resources/app.asar'):continue
+            if low in out:raise ValueError('Entrée APPX dupliquée : '+name)
+            h=hashlib.sha256()
+            with z.open(info) as f:
+                for block in iter(lambda:f.read(1024*1024),b''):h.update(block)
+            out[low]=h.hexdigest()
+    return out
+base_payload=payload_inventory(BASE)
+(AUDIT/'payload-base-sha256.json').write_text(json.dumps(base_payload,indent=2),encoding='utf-8')
+print('PAYLOAD_BASE =',len(base_payload),'fichiers inventoriés',flush=True)
+import re
+def patch_catalogue(s, bridge):
+    def one(a,b):
+        nonlocal s
+        if s.count(a)!=1: raise ValueError('Délimiteur non unique ou absent : '+a[:120])
+        s=s.replace(a,b,1)
+    if 'RW_WB_BASE' in s:raise ValueError('Correctif WordBook déjà présent')
+    start=s.index('/* RENEWEB 9.4.1 CATALOGUE MONDIAL - compatible priorite TV / PICO X4 */')
+    end=s.index('const lettre=',start)
+    before,after=s[:start],s[end:]
+    s=s[start:end]
+    one('const RW941_TARGET_TV=11600;',bridge+'\nconst RW941_TARGET_TV=11600;')
+    # Accès au WordBook intégral depuis le catalogue existant, sans ajout au menu principal.
+    one('host.prepend(badge);', '''host.prepend(badge);
+  const a=document.createElement('a');a.textContent=' · WordBook complet (autres références)';a.href='wordbook-world.html?type='+encodeURIComponent(chip==='Radio'?'radio':'tv')+'&q='+encodeURIComponent($('#q').value||'');a.className='sous';badge.append(a);''')
+    one('function rw941NameSource(u){try{','function rw941NameSource(u){if(u===RW_WB_RADIO)return "WordBook Radios";if(u===RW_WB_TV)return "WordBook TV";try{')
+    one("+' radios · '+rw941Failed.length", "+' radios (dont '+rwWBAddedRadio+' via WordBook'+(rwWBCached[RW_WB_RADIO]?' en cache':'')+') · '+rwWBAddedTV+' TV via WordBook'+(rwWBCached[RW_WB_TV]?' en cache':'')+' · '+rw941Failed.length")
+    one('rw941Total=tvUrls.length+rs.length+RW941_FALLBACK.length;', 'rw941Total=tvUrls.length+rs.length+RW941_FALLBACK.length+2;rwWBAddedRadio=0;rwWBAddedTV=0;rwWBCached={};')
+    anchor=re.search(r'await rwCatWait\(\);rwCatPublish\(\);[ \t]*\n[ \t]*let A=\[\];',s)
+    if not anchor:raise ValueError('Publication TV avant radio introuvable')
+    one(anchor.group(0), '''const wbTV=await step(RW_WB_TV,()=>rwWBLoad(RW_WB_TV));
+   const nativeTV=TV.length;order.push(RW_WB_TV);tvData.set(RW_WB_TV,wbTV);merged();rwWBAddedTV=Math.max(0,TV.length-nativeTV);rw941Status();
+   await rwCatWait();rwCatPublish();
+   let A=[];''')
+    a=s.index('const seen=new Set();RADIO=A.map(')
+    b=s.index('await rwCatWait();rwCatPublish()',a)
+    old=s[a:b]
+    if 'rwRadios' not in old or 'window.__rwRadiosSecours' not in old:raise ValueError('Secours radio de base non reconnu')
+    new="""   const wbRadio=await step(RW_WB_RADIO,()=>rwWBLoad(RW_WB_RADIO));
+   let legacy=[];try{const saved=LS('rwRadios',null);legacy=Array.isArray(saved)?saved:(window.__rwRadiosSecours||[])}catch(e){}
+   const combined=rwWBMergeRadio(A,wbRadio,legacy);RADIO=combined.all;rwWBAddedRadio=combined.added;
+   try{if(RADIO.length>50&&RADIO.length>=legacy.length)SS('rwRadios',RADIO.map(r=>[r.n,r.u,r.logo||'',r.cc||'']))}catch(e){}
+"""
+    s=s[:a]+new+s[b:]
+    result=before+s+after
+    assert result.startswith(before) and result.endswith(after)
+    return result
+
+BRIDGE="/* RENÉ WEB — source WordBook additionnelle. Ni lecteur ni moteur modifiés. */\nconst RW_WB_BASE='https://raw.githubusercontent.com/lecorre894-web/reneweb/wordbook-media-data/media/';\nconst RW_WB_TV=RW_WB_BASE+'tv-playable.json',RW_WB_RADIO=RW_WB_BASE+'radios-5000.json';\nlet rwWBAddedRadio=0,rwWBAddedTV=0,rwWBCached={};\nfunction rwWBUrl(v,radio=false){try{const u=new URL(String(v||''));return (!u.username&&!u.password&&(u.protocol==='https:'||radio&&u.protocol==='http:'))?u.href:''}catch{return ''}}\nfunction rwWBRadioRows(data){\n if(data?.v!==1||!Array.isArray(data.stations)||data.total!==data.stations.length||data.total<1000||data.total>5000)throw Error('WordBook Radios invalide');\n const rows=data.stations.map(x=>({t:'radio',id:String(x?.id||''),n:String(x?.n||'').trim(),u:rwWBUrl(x?.u,true),logo:rwWBUrl(x?.f,true),g:'Radio',cc:String(x?.cc||'').toUpperCase()})).filter(x=>x.n&&x.u);\n if(rows.length<1000)throw Error('WordBook Radios incomplet');return rows\n}\nfunction rwWBTVRows(data){\n if(data?.v!==1||!Array.isArray(data.channels)||data.total!==data.channels.length||data.total<500||data.total>40000)throw Error('WordBook TV invalide');\n const rows=[];\n for(const x of data.channels){const id=String(x?.id||'').trim(),n=String(x?.n||'').trim();if(!id||!n||!rwWBUrl(x.u))continue;for(const u of new Set([x.u,...(Array.isArray(x.alt)?x.alt.slice(0,12):[])].map(v=>rwWBUrl(v)).filter(Boolean)))rows.push({t:'tv',n,u,logo:rwWBUrl(x.f),cc:String(x.cc||'').toUpperCase(),g:String(x.g||'Général'),rw941Id:id})}\n if(new Set(rows.map(x=>x.rw941Id)).size<500)throw Error('WordBook TV incomplet');return rows\n}\n// IndexedDB is stored in the existing persistent WebTV Chromium profile (userData).\nfunction rwWBDB(mode,key,value){\n return new Promise((resolve,reject)=>{\n  let db,done=false,request;const finish=(error,result)=>{if(done)return;done=true;clearTimeout(timer);try{db?.close()}catch{}error?reject(error):resolve(result)};\n  const timer=setTimeout(()=>finish(Error('Cache WordBook indisponible')),3000);\n  try{request=indexedDB.open('rene-wordbook-media-v1',1)}catch(e){finish(e);return}\n  request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('lists'))request.result.createObjectStore('lists')};\n  request.onerror=()=>finish(request.error||Error('Cache WordBook'));request.onsuccess=()=>{\n   db=request.result;if(done){db.close();return}\n   try{const tx=db.transaction('lists',mode),store=tx.objectStore('lists');const q=mode==='readwrite'?store.put(value,key):store.get(key);\n    q.onerror=()=>finish(q.error||Error('Cache WordBook'));tx.onabort=()=>finish(tx.error||Error('Cache WordBook'));tx.oncomplete=()=>finish(null,q.result)\n   }catch(e){finish(e)}\n  }\n })\n}\nasync function rwWBFetch(url){\n const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000),cache:'no-cache'});\n if(!r.ok||!r.body)throw Error('HTTP '+r.status);\n const reader=r.body.getReader(),chunks=[];let n=0;\n try{for(;;){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;if(n>8*1024*1024)throw Error('WordBook > 8 Mio');chunks.push(value)}}\n finally{await reader.cancel().catch(()=>{});reader.releaseLock()}\n const bytes=new Uint8Array(n);let p=0;for(const x of chunks){bytes.set(x,p);p+=x.byteLength}\n return JSON.parse(new TextDecoder().decode(bytes))\n}\nasync function rwWBLoad(url){\n const decode=url===RW_WB_RADIO?rwWBRadioRows:rwWBTVRows;\n const cached=await rwWBDB('readonly',url).catch(()=>null);\n let prior=[];try{prior=decode(cached)}catch{}\n try{\n  await rwCatWait();\n  const data=await rwWBFetch(url),rows=decode(data);\n  if(prior.length&&data.total<cached.total*(url===RW_WB_RADIO?1:.9))throw Error('Catalogue partiel');\n  await rwWBDB('readwrite',url,data).catch(()=>{});\n  rwWBCached[url]=false;return rows\n }catch(e){if(prior.length){rwWBCached[url]=true;return prior}throw e}\n}\nfunction rwWBMergeRadio(direct,wordbook,legacy=[]){\n const all=[],ids=new Set(),urls=new Set();let added=0;\n function add(r,wb=false){if(!r?.n||!r.u)return;const u=rwWBUrl(r.u,true),id=String(r.id||'');if(!u||urls.has(u)||id&&ids.has(id))return;urls.add(u);if(id)ids.add(id);all.push({...r,u,no:1001+all.length});if(wb)added++}\n for(const x of direct) add({t:'radio',id:String(x?.stationuuid||''),n:String(x?.name||'').trim(),u:x?.url_resolved||x?.url,logo:x?.favicon,g:'Radio',cc:String(x?.countrycode||'').toUpperCase()});\n for(const r of wordbook)add(r,true);\n if(all.length<5000)for(const [n,u,logo,cc] of legacy)add({t:'radio',n,u,logo,g:'Radio',cc});\n return {all,added}\n}\n"
+TEST="const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');\nconst script=fs.readFileSync(process.argv[2]||__dirname+'/fixture-patched.js','utf8');\nconst stations=Array.from({length:5000},(_,i)=>({id:'id'+i,n:'Radio '+i,u:'https://radio.example/'+i,cc:'FR'}));\nconst channels=Array.from({length:500},(_,i)=>({id:'TV'+i+'.fr',n:'TV '+i,u:'https://tv.example/'+i+'.m3u8',cc:'FR'}));\nconst radio={v:1,total:stations.length,stations},tv={v:1,total:channels.length,channels};\nconst cache=new Map(),storage=new Map();let offline=false,published=0;\nconst el={hidden:false,innerHTML:'',textContent:'',dataset:{},classList:{toggle(){}}};\nconst context=vm.createContext({console,URL,AbortSignal,TextDecoder,Uint8Array,setInterval:()=>1,clearInterval:()=>{},$ :()=>el,RWT:x=>x,esc:x=>x,\n RWLocal:'FR',RB:'https://all.api.radio-browser.info/json/stations/search?countrycode=FR&limit=400',SRC:[],\n TV:[],RADIO:[],window:{},chip:'Radio',liste:[],favs:{},histo:[],LS:(k,d)=>storage.get(k)||d,SS:(k,v)=>storage.set(k,v),\n rwCatViewing:()=>false,rwCatWait:async()=>{},rwCatPublish:()=>published++,\n parse:()=>[{t:'tv',n:'TV 0',u:'https://tv.example/native.m3u8',rw941Id:'TV0.fr',cc:'FR',g:'General'}],\n rwCatRequest:async(u,json)=>{if(offline)throw Error('offline');return json?[...stations.slice(0,397).map(x=>({stationuuid:x.id,name:x.n,url_resolved:x.u,countrycode:'FR'})),{stationuuid:'extra',name:'Autre radio',url_resolved:'https://radio.example/extra'}]:'#EXTM3U\\n';},\n fetch:async u=>{if(offline)throw Error('offline');return new Response(JSON.stringify(u.includes('radios-5000')?radio:tv))}\n});\nvm.runInContext(script+'\\n;globalThis.audit={charge,radio:()=>RADIO,tv:()=>TV,counts:()=>[rwWBAddedRadio,rwWBAddedTV],urls:()=>[RW_WB_RADIO,RW_WB_TV],merge:rwWBMergeRadio};',context);\ncontext.cache=cache;\nvm.runInContext(\"rwWBDB=async(mode,key,value)=>mode==='readonly'?cache.get(key):cache.set(key,value)\",context);\n(async()=>{\n await context.audit.charge();\n assert.equal(context.audit.radio().length,5001);assert.equal(context.audit.tv().length,500);\n assert.equal(context.audit.radio()[0].no,1001);assert.equal(context.audit.tv()[0].u,'https://tv.example/native.m3u8');\n assert.equal(context.audit.counts()[0],4603);assert.equal(context.audit.counts()[1],499);assert.equal(published,2);\n offline=true;await context.audit.charge();\n assert.equal(context.audit.radio().length,5000);assert.equal(context.audit.tv().length,500);\n assert.equal(context.audit.counts()[0],5000);assert(el.textContent.includes('en cache'));\n const result=context.audit.merge([{stationuuid:'same',name:'Prioritaire',url:'https://one.example'}],[{id:'same',n:'Doublon',u:'https://two.example'},{id:'other',n:'Id différent même flux',u:'https://one.example'}]);assert.equal(result.all.length,1);assert.equal(result.all[0].n,'Prioritaire');\n console.log('INTEGRATION_CATALOGUES = PASS (5001 radios distinctes, source directe prioritaire, TV + cache hors API, doublons ID/URL)');\n})().catch(e=>{console.error(e);process.exitCode=1});\n"
+base_html=src['webtv.html'].decode('utf-8')
+new_html=patch_catalogue(base_html,BRIDGE)
+pkg=src['package.json'].decode('utf-8')
+pkg,n=re.subn(r'("version"\s*:\s*")9\.4\.2(")',r'\g<1>9.4.3\2',pkg,count=1)
+assert n==1 and json.loads(pkg)['version']=='9.4.3'
+# Lien réciproque, avec type et terme de recherche ; le catalogue complet reste distinct.
+wb=src['rw-wordbook-world.js'].decode('utf-8')
+old="l.href='webtv.html?q='+encodeURIComponent(x.name);"
+new="l.href='webtv.html?chip='+encodeURIComponent(type.value==='radio'?'Radio':'Tout')+'&q='+encodeURIComponent(x.name);"
+if wb.count(old)!=1:raise ValueError('Lien WordBook -> WebTV non reconnu')
+wb=wb.replace(old,new,1)
+old="type.addEventListener('change',()=>{scope.disabled=type.value==='youtube';search()});"
+new=old+"""
+// Accès depuis le bouton habituel TV, Radio et plus.
+try{const sp=new URLSearchParams(location.search),t=sp.get('type'),q=sp.get('q');if(['tv','radio','youtube'].includes(t))type.value=t;if(q!==null)$('#q').value=q;scope.disabled=type.value==='youtube';if(t||q!==null)search()}catch(e){}
+"""
+if wb.count(old)!=1:raise ValueError('Recherche WordBook non reconnue')
+wb=wb.replace(old,new,1)
+changes={'webtv.html':new_html.encode(),'rw-wordbook-world.js':wb.encode(),'package.json':pkg.encode()}
+assert set(changes)=={'webtv.html','rw-wordbook-world.js','package.json'}
+
+status={'BASE_9.4.2':str(BASE),'PERIMETRE':'webtv.html : uniquement bloc catalogue ; lien réciproque rw-wordbook-world.js ; version package et manifeste APPX','WORDBOOK_RADIO':'Source additive 5000 + sources existantes, aucun plafond du total, dedup ID et URL','WORDBOOK_TV':'Flux HTTPS du catalogue WordBook TV, priorité sources historiques','CACHE':'IndexedDB persistent WebTV + secours radio existant','LECTURE_REELLE':'A TESTER','PUBLICATION':'NON'}
+def run(args,**kw): return subprocess.run([str(x) for x in args],check=True,**kw)
+def win(p): return subprocess.check_output(['wslpath','-w',str(p)],text=True).strip()
+# SDK already installed; no additional package download.
+sdk=Path('/mnt/c/Program Files (x86)/Windows Kits/10/bin')
+make=sorted(sdk.glob('*/x64/makeappx.exe'),reverse=True)
+if not make: raise SystemExit('MakeAppx x64 introuvable dans le SDK Windows')
+make=make[0]
+node=shutil.which('node') or shutil.which('node.exe')
+if not node:
+    candidates=[Path('/mnt/c/Program Files/nodejs/node.exe')]
+    local=subprocess.check_output(['powershell.exe','-NoProfile','-Command','[Console]::Write($env:LOCALAPPDATA)'],text=True).strip()
+    local=Path(subprocess.check_output(['wslpath','-u',local],text=True).strip())
+    if (local/'ReneChromium-tools').exists(): candidates+=list((local/'ReneChromium-tools').rglob('node.exe'))
+    node=next((str(p) for p in candidates if p.is_file()),None)
+if not node: raise SystemExit('Node.js existant introuvable : compilation arrêtée')
+def check_js(p): run([node,'--check',win(p) if str(node).lower().endswith('.exe') else p])
+def parse_asar(p):
+    data=p.read_bytes(); a,hs,pl,js=struct.unpack_from('<IIII',data)
+    if a!=4 or hs<8 or js>hs-8 or 8+hs>len(data): raise ValueError('ASAR invalide')
+    return json.loads(data[16:16+js]),data,8+hs
+
+def entries(tree,prefix=''):
+    for name,e in tree['files'].items():
+        if name in ('','.','..') or '/' in name or '\\' in name: raise ValueError('Nom ASAR invalide')
+        n=prefix+name
+        if 'files' in e: yield from entries(e,n+'/')
+        else: yield n,e
+
+def get(data,start,e):
+    o=int(e['offset']);s=int(e['size']);b=data[start+o:start+o+s]
+    if len(b)!=s:raise ValueError('ASAR tronqué')
+    return b
+
+def integrity(e,b):
+    if 'integrity' in e:
+        i=e['integrity']; bs=int(i.get('blockSize',4194304))
+        if i.get('algorithm','SHA256')!='SHA256' or bs<=0:raise ValueError('Intégrité ASAR non gérée')
+        i['hash']=hashlib.sha256(b).hexdigest();i['blocks']=[hashlib.sha256(b[j:j+bs]).hexdigest() for j in range(0,len(b),bs)] or [hashlib.sha256(b'').hexdigest()]
+
+def repack(tree,data,start,changes,output):
+    for n in changes:
+        t=tree
+        parts=n.split('/')
+        for part in parts[:-1]: t=t['files'].setdefault(part,{'files':{}})
+        t['files'].setdefault(parts[-1],{'size':0,'offset':'0'})
+    body=io.BytesIO()
+    for n,e in entries(tree):
+        if e.get('unpacked') or 'link' in e:
+            if n in changes:raise ValueError('Fichier modifié non empaqueté : '+n)
+            continue
+        b=changes[n] if n in changes else get(data,start,e)
+        e['offset']=str(body.tell());e['size']=len(b)
+        if n in changes:integrity(e,b)
+        body.write(b)
+    j=json.dumps(tree,ensure_ascii=False,separators=(',',':')).encode(); pad=(-len(j))%4
+    header=struct.pack('<II',4+len(j)+pad,len(j))+j+b'\0'*pad
+    with output.open('wb') as f:f.write(struct.pack('<II',4,len(header)));f.write(header);f.write(body.getbuffer())
+    new,nd,ns=parse_asar(output)
+    for n,e in entries(new):
+        if n in changes and get(nd,ns,e)!=changes[n]:raise ValueError('Vérification ASAR échouée : '+n)
+
+class Scripts(HTMLParser):
+    def __init__(self):super().__init__(convert_charrefs=False);self.active=False;self.parts=[];self.scripts=[]
+    def handle_starttag(self,tag,attrs):
+        if tag=='script':
+            a=dict(attrs);self.active='src' not in a and a.get('type','') in ('','text/javascript','application/javascript','module');self.parts=[]
+    def handle_data(self,data):
+        if self.active:self.parts.append(data)
+    def handle_endtag(self,tag):
+        if tag=='script' and self.active:self.scripts.append(''.join(self.parts));self.active=False
+# Tester le bloc exact extrait du vrai paquet cible (réseau et stockage simulés).
+a=new_html.index('/* RENEWEB 9.4.1 CATALOGUE MONDIAL - compatible priorite TV / PICO X4 */')
+b=new_html.index('const lettre=',a)
+fixture=AUDIT/'catalogue-test.js';fixture.write_text(new_html[a:b]+'\nconst lettre=x=>x;',encoding='utf-8')
+test=AUDIT/'test-bridge.cjs';test.write_text(TEST,encoding='utf-8')
+check_js(fixture)
+run([node,win(test) if str(node).lower().endswith('.exe') else test,win(fixture) if str(node).lower().endswith('.exe') else fixture])
+status['TESTS_SIMULES_CATALOGUES']='PASS'
+with tempfile.TemporaryDirectory(prefix='rene943-',dir=DEST) as tmp:
+    t=Path(tmp);stage=DEST/'win-unpacked';stage.mkdir()
+    for n,b in changes.items():
+        if n.endswith(('.js','.cjs')):f=t/n;f.write_bytes(b);check_js(f)
+        if n.endswith('.html'):
+            parser=Scripts();parser.feed(b.decode());
+            for i,js in enumerate(parser.scripts):
+                f=t/(n+str(i)+'.js');f.write_text(js);check_js(f)
+    run([make,'unpack','/p',win(BASE),'/d',win(stage),'/o'])
+    asars=list(stage.rglob('app.asar'))
+    if len(asars)!=1:raise ValueError('Nombre inattendu de app.asar')
+    asar=asars[0];tree,data,start=parse_asar(asar)
+    packed={n:copy.deepcopy(e) for n,e in entries(tree) if not e.get('unpacked') and 'link' not in e}
+    for n in changes:
+        if get(data,start,packed[n])!=src[n]:raise ValueError('ASAR source divergent '+n)
+    out=asar.with_suffix('.asar.new');repack(tree,data,start,changes,out)
+    new,nd,ns=parse_asar(out);np={n:e for n,e in entries(new) if not e.get('unpacked') and 'link' not in e}
+    if np.keys()!=packed.keys():raise ValueError('Liste ASAR modifiée')
+    for n in packed:
+        if n not in changes and get(nd,ns,np[n])!=get(data,start,packed[n]):raise ValueError('Ressource hors périmètre modifiée '+n)
+    # The ASAR inventory above protects every untouched module, including Turbo+,
+    # scheduler, engine, PICO resources, and remote control HTML.
+    for n in (TURBO,'telecommande.html','main.js','rw-media-plus.js','preload.js'):
+        if n not in packed or n in changes or get(nd,ns,np[n])!=get(data,start,packed[n]):raise ValueError('Module protégé altéré ou absent : '+n)
+    protected={n:hashlib.sha256(get(nd,ns,np[n])).hexdigest() for n in packed if n not in changes}
+    (AUDIT/'asar-ressources-conservees-sha256.json').write_text(json.dumps(protected,indent=2),encoding='utf-8')
+    out.replace(asar)
+    manifest=stage/'AppxManifest.xml';raw=manifest.read_bytes();enc='utf-16' if raw[:2] in (b'\xff\xfe',b'\xfe\xff') else 'utf-8-sig' if raw.startswith(b'\xef\xbb\xbf') else 'utf-8';text=raw.decode(enc)
+    text,n=re.subn(r'(<(?:\w+:)?Identity\b[^>]*?\bVersion\s*=\s*["\'])9\.4\.2\.0(["\'])',r'\g<1>9.4.3.0\2',text,count=1)
+    if n!=1 or dict(ET.fromstring(text).find('{*}Identity').attrib)!=dict(identity,Version='9.4.3.0'):raise ValueError('Identité Store divergente')
+    manifest.write_bytes(text.encode(enc))
+    for f in ('AppxBlockMap.xml','[Content_Types].xml','AppxSignature.p7x','AppxMetadata/CodeIntegrity.cat'):(stage/f).unlink(missing_ok=True)
+    # Candidate naming intentionally avoids accidental upload as a fully validated release.
+    appx=t/'verification.appx';run([make,'pack','/d',win(stage),'/p',win(appx),'/o'])
+    with zipfile.ZipFile(appx) as z:
+        if z.testzip() is not None:raise ValueError('CRC APPX invalide')
+        if dict(ET.fromstring(z.read('AppxManifest.xml')).find('{*}Identity').attrib)!=dict(identity,Version='9.4.3.0'):raise ValueError('Identité APPX divergente')
+        if hashlib.sha256(z.read(asar.relative_to(stage).as_posix())).hexdigest()!=sha(asar):raise ValueError('ASAR empaqueté différent')
+    new_payload=payload_inventory(appx)
+    if new_payload!=base_payload:
+        mismatch=sorted(n for n in base_payload.keys()|new_payload.keys() if base_payload.get(n)!=new_payload.get(n))
+        (AUDIT/'payload-divergences.json').write_text(json.dumps(mismatch,indent=2),encoding='utf-8')
+        appx.unlink(missing_ok=True)
+        raise ValueError('Binaires ou ressources externes altérés : '+', '.join(mismatch[:10]))
+    (AUDIT/'payload-candidat-sha256.json').write_text(json.dumps(new_payload,indent=2),encoding='utf-8')
+    if sha(BASE)!=original:raise ValueError('Base modifiée')
+    final=DEST/'Rene-Web-9.4.3-WORDBOOK-CANDIDAT-x64.appx';appx.replace(final);appx=final
+    for n,b in changes.items():
+        (AUDIT/('9.4.3-'+n)).write_bytes(b)
+        (AUDIT/('9.4.2-vers-9.4.3-'+n+'.diff')).write_text(''.join(difflib.unified_diff(src[n].decode().splitlines(True),b.decode().splitlines(True),fromfile='9.4.2/'+n,tofile='9.4.3/'+n)),encoding='utf-8')
+    status.update({'MOTEUR':'PASS - binaires exactement identiques','TELECOMMANDE':'PASS - identique','MEDIA_PLUS':'PASS - main.js et rw-media-plus.js identiques','PICO':'PASS - tout code en dehors du bloc catalogue identique','INTEGRITE_ASAR':'PASS','SYNTAXE_JS':'PASS','IDENTITE_STORE':'PASS','APPX_STRUCTURE':'PASS','SIGNATURE':'NON SIGNE','BASE_ORIGINALE':'INTACTE','APPX':win(appx),'SHA256':sha(appx)})
+    (AUDIT/'rapport.json').write_text(json.dumps(status,ensure_ascii=False,indent=2),encoding='utf-8')
+    for k,v in status.items():print(k,'=',v)
+    print('Ne pas publier avant disponibilité des catalogues GitHub et test réel TV/Radio.')
+    subprocess.Popen(['explorer.exe','/select,'+win(appx)])
+PY
+EOF
