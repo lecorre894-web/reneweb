@@ -1,0 +1,33 @@
+name: WordBook radios 5000
+# A placer sur la branche principale (main) : GitHub ne lance les tâches planifiées que depuis main.
+on:
+  schedule:
+    - cron: '17 4 * * *'   # chaque nuit vers 5 h (Paris)
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: [tools/build-radios-5000.mjs, .github/workflows/radios-5000.yml]
+permissions:
+  contents: write
+concurrency: { group: wordbook-media-data, cancel-in-progress: false }
+jobs:
+  radios:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: wordbook-media-data, path: data }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Construire media/radios-5000.json
+        working-directory: data
+        run: node ../tools/build-radios-5000.mjs
+      - name: Publier si changement
+        working-directory: data
+        run: |
+          git config user.name "René Web"
+          git config user.email "reneweb@users.noreply.github.com"
+          git add media/radios-5000.json media/radios-monde.json
+          git diff --cached --quiet || git commit -m "WordBook : radios-5000 mis à jour"
+          git pull --rebase origin wordbook-media-data
+          git push origin HEAD:wordbook-media-data
