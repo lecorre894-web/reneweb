@@ -16,13 +16,9 @@ const SOURCES = [
   ['iptv-org-pays', 'https://iptv-org.github.io/iptv/index.country.m3u'],
   ['free-tv', 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8'],
   ['tdtchannels', 'https://www.tdtchannels.com/lists/tv.m3u8'],
-  ['pluto', 'https://i.mjh.nz/PlutoTV/all.m3u8'],
-  ['samsung', 'https://i.mjh.nz/SamsungTVPlus/all.m3u8'],
-  ['plex', 'https://i.mjh.nz/Plex/all.m3u8'],
-  ['roku', 'https://i.mjh.nz/Roku/all.m3u8'],
 ];
-const CONCURRENCE = Number(process.env.RW_CONC || 160);
-const DELAI = Number(process.env.RW_TIMEOUT || 8000);
+const CONCURRENCE = Number(process.env.RW_CONC || 40);
+const DELAI = Number(process.env.RW_TIMEOUT || 15000);
 // Découpage en parts testées en parallèle par GitHub (RW_PART=0..RW_PARTS-1), puis fusion (RW_MODE=fusion)
 const PART = Number(process.env.RW_PART || 0), PARTS = Number(process.env.RW_PARTS || 1), MODE = process.env.RW_MODE || 'tout';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 ReneWeb/9.4.8';
@@ -141,6 +137,10 @@ export async function main() {
     const flux = tous.filter((_, i) => i % PARTS === PART);
     console.log(`= part ${PART + 1}/${PARTS} : ${flux.length} flux à tester sur ${tous.length} (concurrence ${CONCURRENCE}, délai ${DELAI} ms)`);
     await pool(flux, CONCURRENCE, x => teste(x.u));
+    // 2e chance, plus doucement, pour les flux lents ou saturés
+    const rate = flux.filter(x => !x.ok);
+    console.log(`= 2e passage sur ${rate.length} flux (concurrence 16)`);
+    await pool(rate, 16, x => teste(x.u));
     vivants = flux.filter(x => x.ok);
     console.log(`= ${vivants.length} flux vivants / ${flux.length}`);
     if (MODE === 'part') { mkdirSync('parts', { recursive: true }); writeFileSync(`parts/part-${PART}.json`, JSON.stringify(vivants)); console.log(`>> parts/part-${PART}.json`); return; }
