@@ -1,5 +1,5 @@
 name: WordBook TV verifiees
-# Robot nocturne : teste tous les flux TV publics gratuits et publie media/tv-verifiees.json
+# Robot : 8 testeurs en parallèle (≈ 10-20 min), puis fusion et publication de media/tv-verifiees.json
 on:
   schedule:
     - cron: '41 2 * * *'   # chaque nuit vers 3 h 40 (Paris)
@@ -9,23 +9,50 @@ on:
     paths: [tools/build-tv-verifiees.mjs, .github/workflows/tv-verifiees.yml]
 permissions:
   contents: write
-concurrency: { group: wordbook-media-data, cancel-in-progress: false }
+concurrency: { group: tv-verifiees, cancel-in-progress: true }
 jobs:
-  tv:
+  tester:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Tester la part ${{ matrix.part }}
+        env:
+          RW_MODE: part
+          RW_PART: ${{ matrix.part }}
+          RW_PARTS: '8'
+        run: mkdir -p w && cd w && node ../tools/build-tv-verifiees.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.part }}
+          path: w/parts/part-${{ matrix.part }}.json
+          retention-days: 1
+  publier:
+    needs: tester
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with: { ref: wordbook-media-data, path: data }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
-      - name: Tester les flux et construire media/tv-verifiees.json
+      - uses: actions/download-artifact@v4
+        with: { path: data/parts, pattern: 'part-*', merge-multiple: true }
+      - name: Fusion + media/tv-verifiees.json
         working-directory: data
+        env: { RW_MODE: fusion, RW_PARTS: '8' }
         run: node ../tools/build-tv-verifiees.mjs
       - name: Publier si changement
         working-directory: data
         run: |
+          rm -rf parts
           git config user.name "René Web"
           git config user.email "reneweb@users.noreply.github.com"
           git add media/tv-verifiees.json

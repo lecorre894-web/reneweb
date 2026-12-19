@@ -21,8 +21,10 @@ const SOURCES = [
   ['plex', 'https://i.mjh.nz/Plex/all.m3u8'],
   ['roku', 'https://i.mjh.nz/Roku/all.m3u8'],
 ];
-const CONCURRENCE = Number(process.env.RW_CONC || 96);
-const DELAI = Number(process.env.RW_TIMEOUT || 12000);
+const CONCURRENCE = Number(process.env.RW_CONC || 160);
+const DELAI = Number(process.env.RW_TIMEOUT || 8000);
+// Découpage en parts testées en parallèle par GitHub (RW_PART=0..RW_PARTS-1), puis fusion (RW_MODE=fusion)
+const PART = Number(process.env.RW_PART || 0), PARTS = Number(process.env.RW_PARTS || 1), MODE = process.env.RW_MODE || 'tout';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36 ReneWeb/9.4.8';
 const ISO = /^[A-Z]{2}$/;
 
@@ -129,12 +131,20 @@ export async function main() {
     if (!parUrl.has(x.u)) parUrl.set(x.u, { ...x, cc: x.cc || paysParUrl.get(x.u) || '' });
     else { const y = parUrl.get(x.u); if (!y.cc && x.cc) y.cc = x.cc; if (!y.f && x.f) y.f = x.f; if ((!y.g || y.source === 'iptv-org-pays') && x.g && x.source !== 'iptv-org-pays') y.g = x.g; }
   }
-  const flux = [...parUrl.values()];
-  console.log(`= ${flux.length} flux uniques à tester (concurrence ${CONCURRENCE})`);
-  // 3. Test
-  await pool(flux, CONCURRENCE, x => teste(x.u));
-  const vivants = flux.filter(x => x.ok);
-  console.log(`= ${vivants.length} flux vivants / ${flux.length}`);
+  const tous = [...parUrl.values()].sort((x, y) => x.u < y.u ? -1 : 1);
+  let vivants;
+  if (MODE === 'fusion') {
+    vivants = [];
+    for (let i = 0; i < PARTS; i++) { try { vivants.push(...JSON.parse(readFileSync(`parts/part-${i}.json`, 'utf8'))); } catch (e) { console.log(`! part ${i} absente : ${e.message}`); } }
+    console.log(`= fusion : ${vivants.length} flux vivants venant de ${PARTS} parts`);
+  } else {
+    const flux = tous.filter((_, i) => i % PARTS === PART);
+    console.log(`= part ${PART + 1}/${PARTS} : ${flux.length} flux à tester sur ${tous.length} (concurrence ${CONCURRENCE}, délai ${DELAI} ms)`);
+    await pool(flux, CONCURRENCE, x => teste(x.u));
+    vivants = flux.filter(x => x.ok);
+    console.log(`= ${vivants.length} flux vivants / ${flux.length}`);
+    if (MODE === 'part') { mkdirSync('parts', { recursive: true }); writeFileSync(`parts/part-${PART}.json`, JSON.stringify(vivants)); console.log(`>> parts/part-${PART}.json`); return; }
+  }
   // 4. Regroupement en chaînes (alt = flux de secours vivants)
   const chaines = new Map();
   for (const x of vivants) {
